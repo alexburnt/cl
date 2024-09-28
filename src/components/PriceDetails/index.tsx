@@ -1,0 +1,99 @@
+import { COLORS } from "@/app/Theme";
+import { currency } from "@/app/utils/mocks";
+import Divider from "@mui/material/Divider";
+import Skeleton from "@mui/material/Skeleton";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import React from "react";
+
+const PriceDetails = ({
+  sub_total,
+  tax,
+  total,
+  isLoading,
+}: {
+  sub_total: string;
+  tax: string;
+  total: string;
+  isLoading: boolean;
+}) => {
+  return (
+    <Stack alignItems={"flex-end"} gap={1} py={2}>
+      <Stack gap={0.5}>
+        <Stack direction={"row"} gap={2}>
+          <Typography
+            variant="body1"
+            textAlign={"right"}
+            flex={1}
+            color={"text.secondary"}
+            minWidth={64}
+          >
+            Subtotal:
+          </Typography>
+
+          <Typography variant="body1" color={"text.secondary"} flex={1}>
+            {isLoading ? (
+              <Skeleton variant="text" width={30} />
+            ) : (
+              <>
+                {currency}
+                {sub_total}
+              </>
+            )}
+          </Typography>
+        </Stack>
+        <Stack direction={"row"} gap={2}>
+          <Typography
+            variant="body1"
+            textAlign={"right"}
+            flex={1}
+            color={"text.secondary"}
+            minWidth={64}
+          >
+            Tax:
+          </Typography>
+
+          <Typography variant="body1" color={"text.secondary"} flex={1}>
+            {isLoading ? (
+              <Skeleton variant="text" width={30} />
+            ) : (
+              <>
+                {currency}
+                {tax}
+              </>
+            )}
+          </Typography>
+        </Stack>
+        <Divider />
+        <Stack direction={"row"} gap={2}>
+          <Typography
+            variant="body1"
+            textAlign={"right"}
+            flex={1}
+            sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
+            minWidth={64}
+          >
+            Total:
+          </Typography>
+
+          <Typography
+            variant="body1"
+            sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
+            flex={1}
+          >
+            {isLoading ? (
+              <Skeleton variant="text" width={30} />
+            ) : (
+              <>
+                {currency}
+                {total}
+              </>
+            )}
+          </Typography>
+        </Stack>
+      </Stack>
+    </Stack>
+  );
+};
+
+export default PriceDetails;

@@ -14,7 +14,7 @@ export const theme: ThemeOptions = createTheme({
     },
   },
   typography: {
-    fontFamily: "Clash Display, sans-serif",
+    fontFamily: "Lato, sans-serif",
   },
   components: {
     MuiButton: {
@@ -22,6 +22,7 @@ export const theme: ThemeOptions = createTheme({
         containedPrimary: {
           backgroundColor: "#142F08",
           borderRadius: "50px",
+          textTransform: "none",
           "&:active": {
             backgroundColor: "#142F08",
             opacity: 0.6,
@@ -35,6 +36,7 @@ export const theme: ThemeOptions = createTheme({
           borderColor: "#142F08",
           color: "#142F08",
           borderRadius: "50px",
+          textTransform: "none",
           "&:active": {
             borderColor: "#142F08",
             opacity: 0.6,
@@ -47,6 +49,7 @@ export const theme: ThemeOptions = createTheme({
         textPrimary: {
           color: "#142F08",
           borderRadius: "50px",
+          textTransform: "none",
           "&:active": {
             color: "#142F08",
             opacity: 0.6,
@@ -62,7 +65,7 @@ export const theme: ThemeOptions = createTheme({
       styleOverrides: {
         root: {
           "& .MuiOutlinedInput-root": {
-            borderRadius: 50,
+            borderRadius: 8,
           },
         },
       },
@@ -110,9 +113,24 @@ export const theme: ThemeOptions = createTheme({
       },
     },
     MuiCssBaseline: {},
+    MuiSelect: {
+      styleOverrides: {
+        root: {
+          borderRadius: 10,
+        },
+      },
+    },
+    MuiSkeleton: {
+      styleOverrides: {
+        root: {
+          borderRadius: "8px",
+        },
+      },
+    },
   },
 });
 export const COLORS = {
+  DARK_GREY: "#898a8d",
   SELECTED_LISTITEM_BACKGROUND: "#D9D9D9",
   SELECTED_CARD: "#d5dacd",
   TABLE_PILL_BACKGROUND: "#f7f7f7",
@@ -120,4 +138,7 @@ export const COLORS = {
   INVENTORY_CARDS: "#D1D6C85E",
   ORANGE_COLOR: "#F15723",
   GREEN_COLOR: "#559F32",
+  RED_COLOR: "#FE3C00",
+  BLUE_COLOR: "#3D6DE8",
+  LIGHT_BLUE_COLOR: "#546C9A",
 };
