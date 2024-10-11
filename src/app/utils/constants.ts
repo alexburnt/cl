@@ -2,7 +2,7 @@ enum Status {
   VALIDATION_NEEDED = "validation needed",
   PROCESSING = "processing",
   LOGGED = "logged",
-  CUSTOMER_VALIDATION = "customer validation",
+  CUSTOMER_VALIDATION_NEEDED = "customer validation",
 }
 
 const deliveryTimeOptions = [

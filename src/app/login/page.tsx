@@ -1,22 +1,24 @@
 "use client";
-import React, { useState } from "react";
+import React, { FormEvent, useState } from "react";
 import Image from "next/image";
 import {
   Stack,
-  Button,
   TextField,
   useTheme,
   Checkbox,
   FormControlLabel,
 } from "@mui/material";
-import { COLORS } from "../Theme";
 import { useLogin } from "../api";
+import { useRouter } from "next/navigation";
+import { Button } from "@nextui-org/button";
 
 const Login = () => {
   const theme = useTheme();
+  const router = useRouter();
   const [email, setEmail] = useState("");
+  const [submitted, setSubmitted] = useState(false);
   const [password, setPassword] = useState("");
-  const { mutate: login } = useLogin();
+  const { mutate: login, isPending, isSuccess } = useLogin();
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setEmail(e.target.value);
@@ -26,24 +28,43 @@ const Login = () => {
     setPassword(e.target.value);
   };
 
-  const handleSubmit = () => {
-    login({ email, password });
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitted(true);
+    if (!!email && !!password)
+      login(
+        { email, password },
+        {
+          onSuccess: () => router.push("/"),
+          onError: () => {
+            setSubmitted(false);
+          },
+        }
+      );
   };
-
   return (
-    <Stack direction={"row"} p={2} flex={1}>
-      <Stack flex={1} justifyContent={"center"} alignItems={"center"}>
+    <Stack direction={"row"} p={2} flex={1} sx={{ overflow: "hidden" }}>
+      {/* Left side - Image section */}
+      <Stack
+        flex={1}
+        justifyContent={"center"}
+        alignItems={"center"}
+        sx={{ overflow: "hidden" }}
+      >
         <Image
           src="/images/login.png"
           alt="Login"
-          width={0}
+          layout="responsive"
+          objectFit="contain"
+          width={theme.breakpoints.values.sm}
           height={0}
-          sizes="100vw"
-          style={{ objectFit: "contain", height: "100%", width: "100%" }}
         />
       </Stack>
+
+      {/* Right side - Form and logo section */}
       <Stack flex={1} justifyContent={"center"} alignItems={"center"}>
         <Stack
+          component={"form"}
           py={8}
           px={5}
           borderRadius={4}
@@ -54,7 +75,9 @@ const Login = () => {
           minHeight={700}
           minWidth={490}
           gap={4}
+          onSubmit={handleSubmit}
         >
+          {/* Logo section */}
           <Stack direction="row" justifyContent="center" alignItems="center">
             <Image
               src="/images/logo.png"
@@ -64,11 +87,13 @@ const Login = () => {
               style={{ marginBottom: "20px", objectFit: "contain" }}
             />
           </Stack>
+          {/* Email input */}
           <TextField
             label="Email"
             variant="outlined"
             fullWidth
             autoComplete="new-email"
+            className="!mt-0"
             sx={{
               backgroundColor: theme.palette.primary.light,
               borderRadius: 3,
@@ -77,8 +102,13 @@ const Login = () => {
               },
             }}
             onChange={handleEmailChange}
+            disabled={isPending}
+            error={submitted && !email}
+            helperText={submitted && !email ? "Please enter an email" : ""}
           />
-          <Stack>
+
+          {/* Password input */}
+          <Stack className="!mt-0">
             <TextField
               label="Password"
               type="password"
@@ -93,7 +123,14 @@ const Login = () => {
                 },
               }}
               onChange={handlePasswordChange}
+              disabled={isPending}
+              error={submitted && !password}
+              helperText={
+                submitted && !password ? "Please enter a password" : ""
+              }
             />
+
+            {/* Remember me and Forgot password */}
             <Stack
               direction="row"
               justifyContent="space-between"
@@ -103,7 +140,7 @@ const Login = () => {
                 control={<Checkbox size="small" />}
                 label="Remember me"
               />
-              <Button
+              {/* <Button
                 sx={{
                   color: COLORS.BLUE_COLOR,
                   textTransform: "none",
@@ -116,18 +153,22 @@ const Login = () => {
                 disableRipple
               >
                 Forgot password?
-              </Button>
+              </Button> */}
             </Stack>
           </Stack>
-          <Stack gap={1} sx={{ mt: "0 !important" }}>
+
+          {/* Sign In and Sign Up buttons */}
+          <Stack gap={1} className="!mt-0">
             <Button
-              variant="contained"
-              sx={{ borderRadius: 3, minWidth: 400, minHeight: 44 }}
-              onClick={handleSubmit}
+              type="submit"
+              isLoading={isPending}
+              variant="solid"
+              size="md"
+              className="bg-primary-dark text-white min-h-11 disabled:opacity-50"
             >
-              Sign in
+              {submitted && isSuccess ? "Welcome back!" : "Sign in"}
             </Button>
-            <Button
+            {/* <Button
               sx={{
                 justifyContent: "flex-start",
                 color: COLORS.BLUE_COLOR,
@@ -141,7 +182,7 @@ const Login = () => {
               disableRipple
             >
               Sign up as an admin
-            </Button>
+            </Button> */}
           </Stack>
         </Stack>
       </Stack>

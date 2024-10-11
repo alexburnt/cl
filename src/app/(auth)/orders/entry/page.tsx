@@ -135,16 +135,11 @@ const OrderEntry: React.FC = () => {
               label="Customer"
               sx={{ borderRadius: 3 }}
             >
-              {customers?.map(
-                (customer: { customerId: string; customerName: string }) => (
-                  <MenuItem
-                    key={customer.customerId}
-                    value={customer.customerId}
-                  >
-                    {customer.customerName}
-                  </MenuItem>
-                )
-              )}
+              {customers?.data?.map((customer) => (
+                <MenuItem key={customer.id} value={customer.id}>
+                  {customer.name}
+                </MenuItem>
+              ))}
             </Select>
           </FormControl>
           <Tabs onSelectionChange={handleOptionChange}>
@@ -231,6 +226,7 @@ const OrderEntry: React.FC = () => {
                   rows={10}
                   sx={{
                     backgroundColor: (theme) => theme.palette.common.white,
+                    my: 0,
                   }}
                   placeholder="Type or paste your text here..."
                   value={textValue}

@@ -10,19 +10,59 @@ export interface IResponse<T> {
 }
 export interface Customer {
   id: string;
-  customer_name: string;
+  name: string;
+  shipping_address: string;
+  customer_emails: {
+    id: string;
+    email: string;
+  }[];
+  billing_address: string;
 }
-export interface SalesOrderItem {
+export interface CustomerItems {
+  code: string;
+  description: string;
+  external_id: string;
   id: string;
   name: string;
-  price: string;
-  quantity: string;
-  total: string;
+  price: number;
+  score: number;
+  uom: string;
+}
+export interface Country {
+  key: string;
+  label: string;
+  countryCode: string;
+  currencyCode: string;
+  currencySymbol: string;
+}
+export interface Company {
+  name: string;
+  phone: string;
+  address: {
+    city: string;
+    state: string;
+    country: string;
+    address_line1: string;
+    address_line2?: string;
+    zip_code: string;
+    full_address?: string;
+  };
+  tax_number: string;
+  customer_range: string;
+  employee_range: string;
+  annual_revenue: string;
+  id: string;
+  delivery_details?: DeliveryDetails;
+}
+export interface DeliveryDetails {
+  minimum_order_amount: string;
+  order_cutoff_time: string;
+  delivery_days: string[];
 }
 export interface InputDetails {
   text: string;
   file: string;
-  type: "text" | "file" | "pdf";
+  type: "TEXT" | "AUDIO" | "PDF";
 }
 export interface FilterData {
   customers: Customer[];
@@ -37,6 +77,16 @@ export interface PriceDetails {
   tax: string;
   total: string;
 }
+export interface SalesOrderItem {
+  line_item_id: string;
+  code: string;
+  description: string;
+  item_id: string;
+  uom: string;
+  price: string;
+  quantity: string;
+  total: string;
+}
 export interface SalesOrder {
   id: string;
   customer_id: string;
@@ -47,9 +97,10 @@ export interface SalesOrder {
   total: string;
   status: keyof typeof Status;
   price_details: PriceDetails;
-  items: SalesOrderItem[];
+  line_items: (SalesOrderItem & {
+    line_item_suggestions: SalesOrderItem[];
+  })[];
   shipping_address: string;
-  suggestions: SalesOrderItem[];
   input_details: InputDetails;
 }
 

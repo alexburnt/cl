@@ -1,42 +1,92 @@
-import React, { useState } from "react";
+import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import Stack from "@mui/material/Stack";
-import CircleIcon from "@mui/icons-material/Circle";
 import Search from "@mui/icons-material/Search";
-import { COLORS } from "@/app/Theme";
 import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
-import Select from "@mui/material/Select";
+import Select, { SelectChangeEvent } from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
-import IconButton from "@mui/material/IconButton";
-import AddIcon from "@mui/icons-material/Add";
-import Box from "@mui/material/Box";
+import CheckIcon from "@mui/icons-material/Check";
+import CloseIcon from "@mui/icons-material/Close";
+import { useCustomerItems, useUnits, useUpdateSalesOrderItem } from "@/app/api";
+import { Button } from "@nextui-org/button";
+import { toast } from "sonner";
+import { useParams } from "next/navigation";
 
-const AddNewItem = ({ handleClose }: { handleClose: () => void }) => {
-  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
-  const [selectedUnit, setSelectedUnit] = useState<any | null>(null);
+interface AddNewItemProps {
+  customerId: string;
+  handleClose: () => void;
+}
+type Item = {
+  itemId: string;
+  quantity: number;
+  uom: string;
+};
+const AddNewItem = ({ customerId, handleClose }: AddNewItemProps) => {
+  const params = useParams();
+  const ref = useRef<HTMLDivElement>(null);
+  const { data: units, isLoading: unitsLoading } = useUnits({
+    id: customerId,
+    enabled: !!customerId,
+  });
+  const { data: items, isLoading: itemsLoading } = useCustomerItems(customerId);
+  const [product, setProduct] = useState<Item>();
+  const {
+    mutate: addSalesOrderItem,
+    isPending: addItemLoading,
+    isSuccess: addItemSuccess,
+  } = useUpdateSalesOrderItem();
+  const handleValueChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent
+  ) => {
+    const value = e.target.value;
+    const name = e.target.name;
+    setProduct((prev) => ({ ...(prev as Item), [name]: value }));
+  };
+  const handleSubmit = () => {
+    if (!product) return;
+    addSalesOrderItem(
+      { salesOrderId: params.id as string, data: product },
+      {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message);
+        },
+        onError: (error) => {
+          toast.error(error.message);
+          console.error("Failed to add sales order item", error);
+        },
+      }
+    );
+  };
+  useEffect(() => {
+    if (addItemSuccess) {
+      handleClose();
+    }
+  }, [addItemSuccess]);
+  useEffect(() => {
+    if (ref.current) ref.current.scrollIntoView({ behavior: "smooth" });
+  }, []);
   return (
     <Stack
+      ref={ref}
       direction={"row"}
       justifyContent={"space-between"}
       alignItems={"center"}
       gap={2}
     >
       <span className="relative flex h-3 w-3">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-        <span className="relative inline-flex rounded-full h-3 w-3 bg-success"></span>
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-700 opacity-75"></span>
+        <span className="relative inline-flex rounded-full h-3 w-3 bg-green-700"></span>
       </span>
       <Autocomplete
-        size="medium"
+        size="small"
         disablePortal
-        id="combo-box-demo"
-        options={[{ name: "Product 1" }, { name: "Product 2" }]}
-        loading={false}
+        options={items?.data || []}
         getOptionLabel={(row: any) => row?.name}
         sx={{
           flex: 1,
-          fontSize: 14,
+          fontSize: 12,
         }}
         renderInput={(params) => (
           <TextField
@@ -57,10 +107,14 @@ const AddNewItem = ({ handleClose }: { handleClose: () => void }) => {
                 padding: 0,
               },
             }}
-            size="medium"
+            size="small"
           />
         )}
-        onChange={(_, product) => setSelectedProduct(product)}
+        disabled={itemsLoading}
+        onChange={(_, product) => {
+          if (product)
+            setProduct((prev) => ({ ...(prev as Item), item_id: product.id }));
+        }}
       />
       <FormControl variant="outlined" size="small" sx={{ minWidth: 80 }}>
         <InputLabel sx={{ fontSize: 12 }}>Unit</InputLabel>
@@ -68,56 +122,55 @@ const AddNewItem = ({ handleClose }: { handleClose: () => void }) => {
           variant="outlined"
           sx={{
             fontSize: 12,
+            maxHeight: 34,
           }}
           label="Unit"
-          onChange={(e) => setSelectedUnit(e.target.value)}
-          value={selectedUnit}
+          name="uom"
+          onChange={handleValueChange}
+          value={product?.uom}
+          disabled={unitsLoading}
         >
-          {[{ uom: "Unit" }, { uom: "Box" }].map((unit: { uom: string }) => (
-            <MenuItem key={unit.uom} value={unit.uom}>
-              {unit.uom}
+          {units?.data?.map((unit) => (
+            <MenuItem key={unit} value={unit} sx={{ fontSize: 12 }}>
+              {unit}
             </MenuItem>
           ))}
         </Select>
       </FormControl>
 
-      <FormControl variant="outlined" size="small" sx={{ minWidth: 90 }}>
-        <InputLabel sx={{ fontSize: 12 }}>Quantity</InputLabel>
-        <Select
-          size="small"
-          variant="outlined"
-          sx={{
-            fontSize: 12,
-            height: "100%",
-          }}
-          label="Quantity"
-          onChange={(e) => setSelectedUnit(e.target.value)}
-          value={selectedUnit}
+      <TextField
+        type="number"
+        size="small"
+        label="Quantity"
+        name="quantity"
+        variant="outlined"
+        sx={{ width: 100 }}
+        InputLabelProps={{ style: { fontSize: 12 } }}
+        inputProps={{ style: { fontSize: 12 } }}
+        value={product?.quantity}
+        onChange={handleValueChange}
+      />
+      <Stack direction={"row"} gap={0.5}>
+        <Button
+          className="bg-primary-main border"
+          size="sm"
+          radius="full"
+          isIconOnly
+          onPress={handleSubmit}
+          isLoading={addItemLoading}
         >
-          {[{ uom: "Unit" }, { uom: "Box" }].map((unit: { uom: string }) => (
-            <MenuItem key={unit.uom} value={unit.uom}>
-              {unit.uom}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-      <IconButton
-        size="small"
-        sx={{ backgroundColor: (theme) => theme.palette.grey[100] }}
-      >
-        <AddIcon />
-      </IconButton>
-      <IconButton
-        size="small"
-        sx={{ backgroundColor: (theme) => theme.palette.grey[100], p: 1 }}
-        onClick={handleClose}
-      >
-        <Box
-          component="img"
-          src="/icons/trash.png"
-          sx={{ width: 18, height: 18, objectFit: "contain" }}
-        />
-      </IconButton>
+          <CheckIcon className="text-white" fontSize="small" />
+        </Button>
+        <Button
+          className="bg-primary-light border"
+          size="sm"
+          radius="full"
+          isIconOnly
+          onPress={handleClose}
+        >
+          <CloseIcon className="text-black" fontSize="small" />
+        </Button>
+      </Stack>
     </Stack>
   );
 };

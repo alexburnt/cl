@@ -1,23 +1,60 @@
-import { useCustomers } from "@/app/api";
+import {
+  useCustomerConfirm,
+  useCustomers,
+  useRefreshCustomers,
+} from "@/app/api";
 import { COLORS } from "@/app/Theme";
+import { Customer } from "@/app/types";
 import { Refresh } from "@mui/icons-material";
 import Autocomplete from "@mui/material/Autocomplete";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { Button } from "@nextui-org/button";
-import React from "react";
+import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
 
-const CustomerUnavailable = ({
-  handleSubmit,
-  handleRefresh,
-  style,
-}: {
-  handleSubmit: () => void;
-  handleRefresh: () => void;
-  style: any;
-}) => {
-  const { data } = useCustomers();
+const CustomerUnavailable = ({ style }: { style: any }) => {
+  const router = useRouter();
+  const { mutate: refresh } = useRefreshCustomers();
+  const [customer, setCustomer] = useState<Customer>();
+  const { data, isLoading: customerLoading } = useCustomers();
+  const {
+    mutate: confirm,
+    isPending: confirming,
+    isSuccess: confirmed,
+  } = useCustomerConfirm();
+  const handleRefresh = () => {
+    refresh(undefined, {
+      onSuccess: ({ display_message }) => {
+        toast.success(display_message);
+      },
+      onError: (error) => {
+        toast.error(error.message);
+        console.error("Failed to refresh customers", error);
+      },
+    });
+  };
+  const handleSubmit = () => {
+    if (customer) {
+      confirm(customer.id, {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message);
+        },
+        onError: (error) => {
+          toast.error(error.message);
+          console.error("Failed to confirm customer", error);
+        },
+      });
+    }
+  };
+  useEffect(() => {
+    if (confirmed) {
+      router.push("/");
+    }
+  }, [confirmed]);
+
   return (
     <Stack gap={2} sx={style}>
       <Typography variant="h6">
@@ -34,8 +71,16 @@ const CustomerUnavailable = ({
         <Autocomplete
           sx={{ flex: 1 }}
           size="small"
-          options={data?.data}
+          value={customer}
+          options={data?.data || []}
+          getOptionLabel={(option) => option.name}
           renderInput={(params) => <TextField {...params} label="Customer" />}
+          onChange={(_e, newValue) => {
+            if (newValue) {
+              setCustomer(newValue);
+            }
+          }}
+          disabled={customerLoading}
         />
         <Button
           isIconOnly
@@ -57,6 +102,7 @@ const CustomerUnavailable = ({
           variant="solid"
           className="bg-primary-dark text-white"
           onClick={handleSubmit}
+          isLoading={confirming}
         >
           Confirm
         </Button>

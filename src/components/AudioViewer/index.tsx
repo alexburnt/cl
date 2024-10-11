@@ -3,7 +3,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import React from "react";
 
-const AudioViewer = ({ text }: { text: string }) => {
+const AudioViewer = ({ url, text }: { url: string; text: string }) => {
   return (
     <>
       <Stack direction={"row"} gap={1} alignItems={"center"} mb={2}>
@@ -17,13 +17,7 @@ const AudioViewer = ({ text }: { text: string }) => {
             borderRadius: 4,
           }}
         >
-          <audio
-            style={{ width: "100%" }}
-            src={
-              "https://www2.cs.uic.edu/~i101/SoundFiles/BabyElephantWalk60.wav"
-            }
-            controls
-          />
+          <audio style={{ width: "100%" }} src={url} controls />
         </Stack>
         <Stack
           sx={{

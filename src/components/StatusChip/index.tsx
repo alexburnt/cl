@@ -6,11 +6,11 @@ import React from "react";
 
 const index = ({ status }: { status: keyof typeof Status }) => {
   const getChipColor = (status: keyof typeof Status) => {
-    const colors = {
+    const colors: Record<keyof typeof Status, string> = {
       VALIDATION_NEEDED: COLORS.RED_COLOR,
       PROCESSING: COLORS.DARK_GREY,
       LOGGED: COLORS.GREEN_COLOR,
-      CUSTOMER_VALIDATION: COLORS.RED_COLOR,
+      CUSTOMER_VALIDATION_NEEDED: COLORS.RED_COLOR,
     };
     return colors[status] || COLORS.DARK_GREY;
   };

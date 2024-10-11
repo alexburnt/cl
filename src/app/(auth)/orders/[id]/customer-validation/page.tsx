@@ -1,20 +1,29 @@
 "use client";
-import { Loader } from "@/components/Loader";
 import { Box, Stack } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import { orderDetailsMock } from "@/app/utils/mocks";
 import AudioViewer from "@/components/AudioViewer";
 import CustomerUnavailable from "@/components/CustomerUnavailable";
 import TextViewer from "@/components/TextViewer";
 import PDFViewer from "@/components/PDFViewer";
+import { useSalesOrder } from "@/app/api";
+import { useParams } from "next/navigation";
+import { SalesOrder } from "@/app/types";
 
 const CustomerValidationPage = () => {
-  const [loading, setLoading] = useState(false);
-  useEffect(() => {}, []);
+  const params = useParams();
+  const [inputDetails, setInputDetails] =
+    useState<SalesOrder["input_details"]>();
+  const { data: order, isSuccess: orderSuccess } = useSalesOrder(
+    params.id as string
+  );
 
+  useEffect(() => {
+    if (orderSuccess) {
+      setInputDetails(order?.data?.input_details);
+    }
+  }, [orderSuccess]);
   return (
     <Stack flex={1}>
-      {loading && <Loader />}
       <Box
         sx={{
           display: "flex",
@@ -35,15 +44,20 @@ const CustomerValidationPage = () => {
             height: "100%",
           }}
         >
-          {/* <TextViewer text={orderDetailsMock.input_details.text} /> */}
-          {/* <AudioViewer text={orderDetailsMock.input_details.text} /> */}
-          <PDFViewer url={orderDetailsMock.input_details.file} />
+          {inputDetails?.type === "PDF" && (
+            <PDFViewer url={inputDetails?.file} />
+          )}
+          {inputDetails?.type === "TEXT" && (
+            <TextViewer text={inputDetails?.text} />
+          )}
+          {inputDetails?.type === "AUDIO" && (
+            <AudioViewer
+              url={inputDetails?.file}
+              text={inputDetails?.text || ""}
+            />
+          )}
         </Stack>
-        <CustomerUnavailable
-          handleSubmit={() => {}}
-          handleRefresh={() => {}}
-          style={{ flex: 2 }}
-        />
+        <CustomerUnavailable style={{ flex: 2 }} />
       </Box>
     </Stack>
   );

@@ -5,10 +5,13 @@ import Stack from "@mui/material/Stack";
 
 export const formatDate = (
   dateString?: string,
-  justifyContent: string = "center"
+  justifyContent: string = "center",
+  isEpoch?: boolean
 ) => {
   if (!dateString) return null;
-  const formattedDate = format(new Date(dateString), "dd/MM/yy HH:mm");
+  const formattedDate = isEpoch
+    ? format(new Date(dateString), "dd/MM/yy HH:mm")
+    : dateString.replace("T", " ");
   const [date, time] = formattedDate.split(" ");
   return (
     <Stack direction={"row"} gap={2} justifyContent={justifyContent}>

@@ -1,21 +1,28 @@
 // apiService.js
-const BASE_URL = "https://api.example.com";
 const apiFetch = async (endpoint: string, options?: any) => {
   const { method = "GET", body } = options;
+  const metaData = JSON.parse(localStorage.getItem("metaData") || "{}");
   const headers = {
     "Content-Type": "application/json",
+    Authorization: `Bearer ${metaData?.access_token}`,
+    "X-TENANT-ID": metaData?.tenant_id,
     ...(options.headers || {}),
   };
 
   try {
-    const response = await fetch(`${BASE_URL}${endpoint}`, {
-      method,
-      headers,
-      ...(body && { body: JSON.stringify(body) }),
-    });
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_BASE_URL}${endpoint}`,
+      {
+        method,
+        headers,
+        ...(body && { body: JSON.stringify(body) }),
+      }
+    );
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.message || "API Error");
+      if (error.http_status === "UNAUTHORIZED") {
+        window.location.href = "/login";
+      } else throw new Error(error.message || "API Error");
     }
 
     return await response.json();
@@ -42,22 +49,46 @@ export const postData = (
 // Functions
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ANNUAL_REVENUE,
+  COMPANY,
   CONFIRM,
+  CONSTANT_RANGE,
+  COUNTRY,
+  CUSTOMER_RANGE,
+  CUSTOMER_VALIDATION,
   CUSTOMERS,
+  DELIVERY_DETAILS,
+  EMPLOYEE_RANGE,
   ITEMS,
+  LINE_ITEMS,
   LOGIN,
+  REFRESH,
   SALES_ORDERS,
-  UNITS,
+  UOM,
+  USERS,
+  VERSION1,
 } from "./utils/apiUrls";
-import { IResponse, LoginCredentials, SalesOrder } from "./types";
+import {
+  Company,
+  Country,
+  Customer,
+  CustomerItems,
+  DeliveryDetails,
+  IResponse,
+  LoginCredentials,
+  SalesOrder,
+} from "./types";
 
 export const useLogin = () => {
   return useMutation({
     mutationFn: (credentials: LoginCredentials) =>
-      postData(LOGIN, "POST", credentials),
+      postData(VERSION1 + USERS + LOGIN, "POST", credentials),
     onSuccess: (data) => {
-      // store in local storage
-      localStorage.setItem("user", JSON.stringify(data));
+      const metaData = data?.data;
+      if (metaData) {
+        // store in local storage
+        localStorage.setItem("metaData", JSON.stringify(metaData));
+      }
     },
     onError: (error) => {
       // Handle login error
@@ -65,39 +96,74 @@ export const useLogin = () => {
     },
   });
 };
-// get customers
-export const useCustomers = () => {
-  return useQuery({
-    queryKey: ["customers"],
-    queryFn: () => getData(CUSTOMERS),
+
+// get countries
+export const useCountries = () => {
+  return useQuery<IResponse<Country[]>>({
+    queryKey: ["countries"],
+    queryFn: () => getData(VERSION1 + COUNTRY),
     refetchOnWindowFocus: false,
   });
 };
-
-// get units
-export const useUnits = () => {
-  return useQuery({
-    queryKey: ["units"],
-    queryFn: () => getData(UNITS),
+// get customer ranges
+export const useCustomerRanges = () => {
+  return useQuery<IResponse<{ key: string; label: string }[]>>({
+    queryKey: ["customers"],
+    queryFn: () =>
+      getData(VERSION1 + COMPANY + CONSTANT_RANGE + CUSTOMER_RANGE),
+    refetchOnWindowFocus: false,
   });
 };
-
+// get employee ranges
+export const useEmployeeRanges = () => {
+  return useQuery<IResponse<{ key: string; label: string }[]>>({
+    queryKey: ["employees"],
+    queryFn: () =>
+      getData(VERSION1 + COMPANY + CONSTANT_RANGE + EMPLOYEE_RANGE),
+    refetchOnWindowFocus: false,
+  });
+};
+// get Annual revenue
+export const useAnnualRevenue = () => {
+  return useQuery<IResponse<{ key: string; label: string }[]>>({
+    queryKey: ["annual_revenue"],
+    queryFn: () =>
+      getData(VERSION1 + COMPANY + CONSTANT_RANGE + ANNUAL_REVENUE),
+    refetchOnWindowFocus: false,
+  });
+};
+// get units
+export const useUnits = ({
+  id,
+  enabled = true,
+}: {
+  id: string;
+  enabled?: boolean;
+}) => {
+  return useQuery<IResponse<string[]>>({
+    queryKey: ["units"],
+    queryFn: () => getData(VERSION1 + COMPANY + CUSTOMERS + `/${id}` + UOM),
+    enabled: enabled,
+  });
+};
 // get sales orders
 export const useSalesOrders = (filters?: any) => {
   return useQuery({
     queryKey: ["saleorders"],
     queryFn: () =>
       getData(
-        SALES_ORDERS + (filters ? "?" + new URLSearchParams(filters) : "")
+        VERSION1 +
+          COMPANY +
+          SALES_ORDERS +
+          (filters ? "?" + new URLSearchParams(filters) : "")
       ),
   });
 };
-
 // get sales order
 export const useSalesOrder = (id: string) => {
   return useQuery<IResponse<SalesOrder>>({
     queryKey: ["saleorder", id],
-    queryFn: () => getData(`${SALES_ORDERS}/${id}`),
+    queryFn: () => getData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}`),
   });
 };
 
@@ -114,26 +180,17 @@ export const useCreateSalesOrder = () => {
     },
   });
 };
-
 // update sales order item
 export const useUpdateSalesOrderItem = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      salesOrderId,
-      itemId,
-      data,
-    }: {
-      salesOrderId: string;
-      itemId: string;
-      data: any;
-    }) =>
+    mutationFn: ({ salesOrderId, data }: { salesOrderId: string; data: any }) =>
       postData(
-        `${SALES_ORDERS}/${salesOrderId}/${ITEMS}/${itemId}`,
+        `${VERSION1 + COMPANY + SALES_ORDERS}/${salesOrderId}`,
         "PUT",
         data
       ),
-    onSuccess: ({ salesOrderId }) => {
+    onSuccess: (_, { salesOrderId }) => {
       queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
     },
     onError: (error) => {
@@ -141,20 +198,24 @@ export const useUpdateSalesOrderItem = () => {
     },
   });
 };
-
 // delete sales order item
 export const useDeleteSalesOrderItem = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
       salesOrderId,
-      itemId,
+      line_item_id,
     }: {
       salesOrderId: string;
-      itemId: string;
+      line_item_id: string;
     }) =>
-      postData(`${SALES_ORDERS}/${salesOrderId}/${ITEMS}/${itemId}`, "DELETE"),
-    onSuccess: ({ salesOrderId }) => {
+      postData(
+        `${
+          VERSION1 + COMPANY + SALES_ORDERS
+        }/${salesOrderId}${LINE_ITEMS}/${line_item_id}`,
+        "DELETE"
+      ),
+    onSuccess: (_, { salesOrderId }) => {
       queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
     },
     onError: (error) => {
@@ -162,18 +223,106 @@ export const useDeleteSalesOrderItem = () => {
     },
   });
 };
-
 // confirm sales order
 export const useConfirmSalesOrder = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
-      postData(`${SALES_ORDERS}/${id}${CONFIRM}`, "POST"),
+      postData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}${CONFIRM}`, "POST"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["saleorders"] });
     },
     onError: (error) => {
       console.error("Failed to create sales order", error);
     },
+  });
+};
+
+// company
+export const useCompany = () => {
+  return useQuery<IResponse<Company>>({
+    queryKey: ["company"],
+    queryFn: () => getData(VERSION1 + COMPANY),
+    refetchOnWindowFocus: false,
+  });
+};
+// update company
+export const useUpdateCompany = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (company: Company) =>
+      postData(VERSION1 + COMPANY, "PUT", company),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["company"] });
+    },
+    onError: (error) => {
+      console.error("Failed to update company", error);
+    },
+  });
+};
+// update delivery details
+export const useUpdateDeliveryDetails = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (details: DeliveryDetails) =>
+      postData(VERSION1 + COMPANY + DELIVERY_DETAILS, "PUT", details),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["company"] });
+    },
+    onError: (error) => {
+      console.error("Failed to update delivery details", error);
+    },
+  });
+};
+// customers
+export const useCustomers = () => {
+  return useQuery<IResponse<Customer[]>>({
+    queryKey: ["customers"],
+    queryFn: () => getData(VERSION1 + COMPANY + CUSTOMERS),
+    refetchOnWindowFocus: false,
+  });
+};
+// refresh customers
+export const useRefreshCustomers = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => getData(VERSION1 + COMPANY + CUSTOMERS + REFRESH),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (error) => {
+      console.error("Failed to refresh customers", error);
+    },
+  });
+};
+// customer confirm
+export const useCustomerConfirm = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (customerId: string) =>
+      postData(
+        VERSION1 +
+          COMPANY +
+          SALES_ORDERS +
+          `/${customerId}` +
+          CUSTOMER_VALIDATION +
+          CONFIRM,
+        "PUT"
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (error) => {
+      console.error("Failed to confirm customer", error);
+    },
+  });
+};
+// get customer items
+export const useCustomerItems = (customerId: string) => {
+  return useQuery<IResponse<CustomerItems[]>>({
+    queryKey: ["customerItems", customerId],
+    queryFn: () =>
+      getData(VERSION1 + COMPANY + CUSTOMERS + `/${customerId}` + ITEMS),
+    refetchOnWindowFocus: false,
   });
 };

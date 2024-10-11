@@ -36,6 +36,7 @@ interface ITable {
     | undefined;
   styles?: any | Record<string, string | number>;
   isPagination?: boolean;
+  noHoverHighlight?: boolean;
   page?: number;
   totalPages?: number;
   handleChangePage?: (
@@ -44,6 +45,7 @@ interface ITable {
   ) => void;
   showAddNewItem?: boolean;
   handleCloseAddNewItem?: () => void;
+  customerId?: string;
 }
 
 const Table = ({
@@ -58,6 +60,8 @@ const Table = ({
   handleChangePage,
   showAddNewItem = false,
   handleCloseAddNewItem,
+  noHoverHighlight,
+  customerId,
 }: ITable) => {
   const theme = useTheme();
   const ref = useRef<HTMLTableElement>(null);
@@ -133,7 +137,7 @@ const Table = ({
               data?.map((row, i, arr) => (
                 <TableRow
                   key={row.id + i.toString()}
-                  className={`hover:bg-primary-light`}
+                  className={noHoverHighlight ? "" : `hover:bg-primary-light`}
                 >
                   {headers?.map(({ field, renderCell, styles }, index) => (
                     <TableCell
@@ -175,7 +179,10 @@ const Table = ({
             {showAddNewItem && !!handleCloseAddNewItem && (
               <TableRow>
                 <TableCell colSpan={headers.length}>
-                  <AddNewItem handleClose={handleCloseAddNewItem} />
+                  <AddNewItem
+                    handleClose={handleCloseAddNewItem}
+                    customerId={customerId || ""}
+                  />
                 </TableCell>
               </TableRow>
             )}

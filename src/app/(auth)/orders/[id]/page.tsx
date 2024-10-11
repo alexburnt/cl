@@ -183,15 +183,15 @@ const OrderPage = () => {
       <Table
         headers={headers}
         isLoading={isLoading}
-        data={data?.data?.items}
+        data={data?.data?.line_items}
         isPagination={false}
       />
       {/* Price details */}
       <PriceDetails
         isLoading={isLoading}
-        sub_total={data?.data?.price_details?.sub_total || ""}
-        tax={data?.data?.price_details?.tax || ""}
-        total={data?.data?.price_details?.total || ""}
+        sub_total={data?.data?.price_details?.sub_total || "0"}
+        tax={data?.data?.price_details?.tax || "0"}
+        total={data?.data?.price_details?.total || "0"}
       />
     </Stack>
   );

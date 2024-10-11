@@ -1,39 +1,33 @@
 "use client";
 import Table from "@/components/Table";
-import { Add } from "@mui/icons-material";
+import { Add, Delete, Edit } from "@mui/icons-material";
 import {
-  Autocomplete,
   Box,
   Collapse,
-  FormControl,
   IconButton,
-  MenuItem,
-  Select,
   Skeleton,
   Stack,
   styled,
-  TextField,
   Typography,
 } from "@mui/material";
-import { useParams } from "next/navigation";
-import React, { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
 import { lightBlue } from "@mui/material/colors";
 import Switch from "@mui/material/Switch";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import { COLORS } from "@/app/Theme";
-import { orderDetailsMock } from "@/app/utils/mocks";
 import PDFViewer from "@/components/PDFViewer";
 import TextViewer from "@/components/TextViewer";
 import AudioViewer from "@/components/AudioViewer";
 import PriceDetails from "@/components/PriceDetails";
-import {
-  useConfirmSalesOrder,
-  useDeleteSalesOrderItem,
-  useSalesOrder,
-  useUnits,
-  useUpdateSalesOrderItem,
-} from "@/app/api";
+import { useConfirmSalesOrder, useSalesOrder } from "@/app/api";
 import { Button } from "@nextui-org/button";
+import { SalesOrder } from "@/app/types";
+import { EditLineItem } from "@/components/Modals/EditLineItem";
+import { useDisclosure } from "@nextui-org/modal";
+import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
+import { ModalDialog } from "@/components/Modals/ModalDialog";
+import { toast } from "sonner";
 const AntSwitch = styled(Switch)(({ theme }) => ({
   width: 28,
   height: 16,
@@ -82,20 +76,34 @@ const AntSwitch = styled(Switch)(({ theme }) => ({
 }));
 
 const VerificationPage = () => {
+  const router = useRouter();
   const params = useParams();
+  const [inputDetails, setInputDetails] =
+    useState<SalesOrder["input_details"]>();
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const [modalMode, setModalMode] = useState("");
+  const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
   const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
   const [docCompare, setDocCompare] = useState<boolean>(false);
-  const { data: units } = useUnits();
-  const { data: order, isLoading } = useSalesOrder(params.id as string);
-  const { mutate: updateSalesOrderItem } = useUpdateSalesOrderItem();
-  const { mutate: deleteSalesOrderItem } = useDeleteSalesOrderItem();
-  const { mutate: confirmSalesOrder } = useConfirmSalesOrder();
+  const {
+    data: order,
+    isLoading: orderLoading,
+    isSuccess: orderSuccess,
+  } = useSalesOrder(params.id as string);
+  const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
+    useConfirmSalesOrder();
 
-  const onValueChange = (row: any) => {
-    console.log(row);
-  };
   const handleConfirm = () => {
-    confirmSalesOrder(params.id as string);
+    confirmSalesOrder(params.id as string, {
+      onSuccess: ({ display_message }) => {
+        toast.success(display_message);
+        router.push("/");
+      },
+      onError: (error) => {
+        toast.error(error.message);
+        console.error("Failed to update sales order item", error);
+      },
+    });
   };
   const handleAddNewItem = () => {
     setShowAddNewItem(true);
@@ -103,11 +111,16 @@ const VerificationPage = () => {
   const handleCloseAddNewItem = () => {
     setShowAddNewItem(false);
   };
+  useEffect(() => {
+    if (orderSuccess) {
+      setInputDetails(order?.data?.input_details);
+    }
+  }, [orderSuccess]);
   const headers = [
     {
       field: "code",
       headerName: "Item Code",
-      width: 100,
+      width: 120,
       headerStyles: {
         fontSize: 14,
       },
@@ -121,34 +134,6 @@ const VerificationPage = () => {
       styles: {
         px: 1,
       },
-      renderCell: ({ row }: { row: any }) => (
-        <Autocomplete
-          size="small"
-          disablePortal
-          options={row?.suggestions}
-          value={row}
-          getOptionLabel={(option: any) => option?.description}
-          isOptionEqualToValue={(option, value) =>
-            option.itemId === value.itemId
-          }
-          onChange={(e, newValue) => onValueChange({ row, newValue })}
-          sx={{
-            fontSize: 14,
-          }}
-          renderInput={(params) => (
-            <TextField
-              placeholder="Search"
-              {...params}
-              size="small"
-              inputProps={{
-                ...params.inputProps,
-                style: { fontSize: 14 },
-              }}
-              sx={{ verticalAlign: "middle" }}
-            />
-          )}
-        />
-      ),
     },
     {
       field: "uom",
@@ -158,25 +143,6 @@ const VerificationPage = () => {
         fontSize: 14,
       },
       width: 50,
-      renderCell: ({ row }: { row: any }) => (
-        <FormControl variant="outlined" size="small">
-          <Select
-            variant="outlined"
-            size="small"
-            sx={{
-              fontSize: 12,
-            }}
-            value={row?.uom}
-            onChange={(e) => onValueChange({ row, newValue: e.target.value })}
-          >
-            {units?.map((unit: string) => (
-              <MenuItem key={unit} value={unit}>
-                {unit}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      ),
     },
     {
       field: "price",
@@ -200,24 +166,6 @@ const VerificationPage = () => {
         textAlign: "center",
       },
       width: 50,
-      renderCell: ({ row }: { row: any }) => (
-        <TextField
-          size="small"
-          variant="outlined"
-          defaultValue={row?.orderedQuantity}
-          inputProps={{
-            style: {
-              textAlign: "center",
-              fontSize: 14,
-              paddingTop: 4,
-              paddingBottom: 4,
-            },
-          }}
-          sx={{ verticalAlign: "middle" }}
-          value={row?.quantity}
-          onChange={(e) => onValueChange({ row, newValue: e.target.value })}
-        />
-      ),
     },
     {
       field: "total",
@@ -243,10 +191,51 @@ const VerificationPage = () => {
         </Typography>
       ),
     },
+    {
+      field: "",
+      headerName: "",
+      headerStyles: {
+        textAlign: "center",
+        fontSize: 14,
+      },
+      styles: {
+        textAlign: "center",
+      },
+      width: 100,
+      renderCell: ({ row }: { row: any }) => (
+        <Stack direction={"row"} alignItems={"center"} gap={1}>
+          <Button
+            className="bg-white border"
+            isIconOnly
+            size="sm"
+            radius="full"
+            onClick={() => {
+              setEditItem(row);
+              setModalMode("edit");
+              onOpen();
+            }}
+          >
+            <Edit className="text-primary-main" fontSize="small" />
+          </Button>
+          <Button
+            className="bg-white border"
+            isIconOnly
+            size="sm"
+            radius="full"
+            onClick={() => {
+              setEditItem(row);
+              setModalMode("delete");
+              onOpen();
+            }}
+          >
+            <Delete className="text-primary-main" fontSize="small" />
+          </Button>
+        </Stack>
+      ),
+    },
   ];
   return (
     <Stack>
-      {/* {isLoading && <Loader />} */}
       <Box
         sx={{ display: "flex", justifyContent: "space-between", mt: 2, mb: 4 }}
       >
@@ -265,7 +254,7 @@ const VerificationPage = () => {
               Customer
             </Typography>
             <Typography variant="body2">
-              {isLoading ? (
+              {orderLoading ? (
                 <Skeleton variant="text" />
               ) : (
                 order?.data?.customer_name
@@ -280,7 +269,7 @@ const VerificationPage = () => {
               Shipping Address
             </Typography>
             <Typography variant="body2" maxWidth={200}>
-              {isLoading ? (
+              {orderLoading ? (
                 <Skeleton variant="text" />
               ) : (
                 order?.data?.shipping_address
@@ -331,27 +320,40 @@ const VerificationPage = () => {
               backgroundColor: (theme) => theme.palette.grey[100],
               borderRadius: 3,
               p: 4,
+              maxWidth: 520,
+              ...(!docCompare && { maxHeight: 10 }),
             }}
           >
-            {/* <TextViewer text={order.input_details.text} /> */}
-            {/* <AudioViewer text={order?.data?.input_details.text || ""} /> */}
-            <PDFViewer url={orderDetailsMock.input_details.file} />
+            {inputDetails?.type === "PDF" && (
+              <PDFViewer url={inputDetails?.file} />
+            )}
+            {inputDetails?.type === "TEXT" && (
+              <TextViewer text={inputDetails?.text} />
+            )}
+            {inputDetails?.type === "AUDIO" && (
+              <AudioViewer
+                url={inputDetails?.file}
+                text={inputDetails?.text || ""}
+              />
+            )}
           </Stack>
         </Collapse>
         <Stack sx={{ flex: 2 }}>
           <Table
             headers={headers}
-            isLoading={isLoading}
-            data={orderDetailsMock.items}
+            isLoading={orderLoading}
+            data={order?.data?.line_items}
             isPagination={false}
+            noHoverHighlight={true}
             showAddNewItem={showAddNewItem}
             handleCloseAddNewItem={handleCloseAddNewItem}
+            customerId={order?.data?.customer_id}
           />
           <PriceDetails
-            isLoading={isLoading}
-            sub_total={order?.data?.price_details.sub_total || ""}
-            tax={order?.data?.price_details.tax || ""}
-            total={order?.data?.price_details.total || ""}
+            isLoading={orderLoading}
+            sub_total={order?.data?.price_details.sub_total || "0"}
+            tax={order?.data?.price_details.tax || "0"}
+            total={order?.data?.price_details.total || "0"}
           />
           <Stack
             direction={"row"}
@@ -364,12 +366,39 @@ const VerificationPage = () => {
               size="md"
               className="bg-primary-dark text-white"
               onClick={handleConfirm}
+              isLoading={confirmingOrder}
             >
               Confirm Orders
             </Button>
           </Stack>
         </Stack>
       </Stack>
+      <ModalDialog
+        open={isOpen}
+        onClose={onClose}
+        handleOpenChange={(open) => {
+          if (!open) setModalMode("");
+        }}
+      >
+        {modalMode === "edit" ? (
+          <EditLineItem
+            {...{
+              onClose,
+              data: editItem,
+              customerId: order?.data?.customer_id || "",
+              salesOrderId: order?.data?.id || "",
+            }}
+          />
+        ) : (
+          <DeleteLineItem
+            {...{
+              onClose,
+              salesOrderId: order?.data?.id || "",
+              line_item_id: editItem?.line_item_id || "",
+            }}
+          />
+        )}
+      </ModalDialog>
     </Stack>
   );
 };

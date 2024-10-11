@@ -1,5 +1,5 @@
+import { useAppContext } from "@/app/hooks/useAppContext";
 import { COLORS } from "@/app/Theme";
-import { currency } from "@/app/utils/mocks";
 import Divider from "@mui/material/Divider";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
@@ -17,6 +17,7 @@ const PriceDetails = ({
   total: string;
   isLoading: boolean;
 }) => {
+  const [{ currency }] = useAppContext();
   return (
     <Stack alignItems={"flex-end"} gap={1} py={2}>
       <Stack gap={0.5}>
@@ -36,8 +37,7 @@ const PriceDetails = ({
               <Skeleton variant="text" width={30} />
             ) : (
               <>
-                {currency}
-                {sub_total}
+                {currency} {sub_total}
               </>
             )}
           </Typography>
@@ -58,8 +58,7 @@ const PriceDetails = ({
               <Skeleton variant="text" width={30} />
             ) : (
               <>
-                {currency}
-                {tax}
+                {currency} {tax}
               </>
             )}
           </Typography>
@@ -85,8 +84,7 @@ const PriceDetails = ({
               <Skeleton variant="text" width={30} />
             ) : (
               <>
-                {currency}
-                {total}
+                {currency} {total}
               </>
             )}
           </Typography>

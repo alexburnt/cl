@@ -1,21 +1,21 @@
 "use client";
 import Table from "@/components/Table";
-import { Box, Fab, IconButton, Typography } from "@mui/material";
+import { Fab, IconButton, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { Add, ArrowForwardIos } from "@mui/icons-material";
-import { useEffect, useState } from "react";
-import { Loader } from "@/components/Loader";
-import { ordersMock } from "@/app/utils/mocks";
 import { Status } from "@/app/utils/constants";
 import StatusChip from "@/components/StatusChip";
 import { formatDate } from "@/components/date";
 import { useSalesOrders } from "@/app/api";
 import { SalesOrder } from "@/app/types";
+import { useLocalStorage } from "@/app/hooks/useLocalStorage";
+import { useAppContext } from "@/app/hooks/useAppContext";
+
 export default function Orders() {
   const router = useRouter();
-  // const { data, isLoading, isError, error } = useSalesOrders();
-  const data = {},
-    isLoading = false;
+  const [{ currency }] = useAppContext();
+  const { data, isLoading, isError, error } = useSalesOrders();
+
   const headers = [
     {
       field: "customer_name",
@@ -65,7 +65,7 @@ export default function Orders() {
           justifyContent={"center"}
           height={"100%"}
         >
-          ${row?.total}
+          {currency} {row?.price_details?.total}
         </Typography>
       ),
     },
@@ -73,7 +73,8 @@ export default function Orders() {
       field: "sales_order_date",
       headerName: "Sales order date",
       headerStyles: { textAlign: "center" },
-      renderCell: ({ row }: { row: any }) => formatDate(row?.sales_order_date),
+      renderCell: ({ row }: { row: any }) =>
+        formatDate(row?.sales_order_date, "center", false),
     },
     {
       field: "status",
@@ -98,12 +99,12 @@ export default function Orders() {
             }}
             onClick={() =>
               router.push(
-                `/orders/${row.sales_order_id}/${
+                `/orders/${row.id}/${
                   Status[row?.status as keyof typeof Status] ===
                   Status.VALIDATION_NEEDED
                     ? "validate"
                     : Status[row?.status as keyof typeof Status] ===
-                      Status.CUSTOMER_VALIDATION
+                      Status.CUSTOMER_VALIDATION_NEEDED
                     ? "customer-validation"
                     : ""
                 }`
@@ -130,9 +131,9 @@ export default function Orders() {
         key={Math.random()}
         headers={headers}
         isLoading={isLoading}
-        data={ordersMock}
-        totalPages={1}
-        page={1}
+        data={data?.data?.content}
+        totalPages={data?.data?.totalPages}
+        page={data?.data?.pageable?.pageNumber + 1}
         handleChangePage={() => {}}
       />
       <Fab
