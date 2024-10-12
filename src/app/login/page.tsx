@@ -7,6 +7,7 @@ import {
   useTheme,
   Checkbox,
   FormControlLabel,
+  Typography,
 } from "@mui/material";
 import { useLogin } from "../api";
 import { useRouter } from "next/navigation";
@@ -18,7 +19,7 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [password, setPassword] = useState("");
-  const { mutate: login, isPending, isSuccess } = useLogin();
+  const { mutate: login, isPending, isSuccess, error } = useLogin();
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setEmail(e.target.value);
@@ -36,7 +37,7 @@ const Login = () => {
         { email, password },
         {
           onSuccess: () => router.push("/"),
-          onError: () => {
+          onError: (err) => {
             setSubmitted(false);
           },
         }
@@ -168,6 +169,11 @@ const Login = () => {
             >
               {submitted && isSuccess ? "Welcome back!" : "Sign in"}
             </Button>
+            {!!error && (
+              <Typography color="error" textAlign={"center"}>
+                {(error as any)?.display_message}
+              </Typography>
+            )}
             {/* <Button
               sx={{
                 justifyContent: "flex-start",

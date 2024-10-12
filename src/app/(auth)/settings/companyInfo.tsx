@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useState } from "react";
 import {
   Stack,
   Typography,
@@ -7,98 +7,146 @@ import {
   Select,
   MenuItem,
   FormControl,
-  Button,
-  InputLabel,
   FormHelperText,
+  SelectChangeEvent,
 } from "@mui/material";
+import {
+  useAnnualRevenue,
+  useCompany,
+  useCountries,
+  useCustomerRanges,
+  useEmployeeRanges,
+  useUpdateCompany,
+} from "@/app/api";
+import { Company } from "@/app/types";
+import { Button } from "@nextui-org/button";
+import { toast } from "sonner";
 
-type CompanyInfoProps = {
-  name: string;
-  address: {
-    addressLine1: string;
-    addressLine2: string;
-    city: string;
-    state: string;
-    country: string;
-    zip: string;
-  };
-  phone: string;
-  tax: string;
-  annualRevenue: string;
-  customerCount: string;
-  numberOfEmployees: string;
-};
-
-const annualRevenueOptions = ["$0 - $1M", "$1M - $5M", "$5M - $10M", "$10M+"];
-
-const customerCountOptions = ["0 - 100", "101 - 500", "501 - 999", "1000+"];
-
-const countryOptions = [
-  "United States",
-  "Canada",
-  "United Kingdom",
-  "Australia",
-  "Germany",
-  "France",
-  "Japan",
-  "China",
-  "India",
-  "Brazil",
-];
-const CompanyInfo = ({
-  name,
-  address,
-  phone,
-  tax,
-  annualRevenue,
-  customerCount,
-  numberOfEmployees,
-}: CompanyInfoProps) => {
-  const [info, setInfo] = useState({
-    name,
-    address,
-    phone,
-    tax,
-    annualRevenue,
-    customerCount,
-    numberOfEmployees,
+const CompanyInfo = () => {
+  const [info, setInfo] = useState<Partial<Company>>({
+    annual_revenue: "",
+    employee_range: "",
+    customer_range: "",
+    phone: "",
+    name: "",
+    address: {
+      address_line1: "",
+      address_line2: "",
+      zip_code: "",
+      country: "",
+      city: "",
+      state: "",
+      full_address: "",
+    },
+    tax_number: "",
   });
+  const [isChanged, setIsChanged] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState({
     name: false,
-    addressLine1: false,
+    address_line1: false,
     city: false,
     state: false,
     country: false,
-    zip: false,
+    zip_code: false,
     phone: false,
-    tax: false,
-    annualRevenue: false,
-    customerCount: false,
-    numberOfEmployees: false,
+    tax_number: false,
+    annual_revenue: false,
+    customer_range: false,
+    employee_range: false,
   });
-  const handleSubmit = () => {
-    setSubmitted(true);
+  const { data } = useCompany();
+  const { data: customerRanges, isSuccess: isCustomerRangesSuccess } =
+    useCustomerRanges();
+  const { data: annualRevenues, isSuccess: isAnnualRevenueSuccess } =
+    useAnnualRevenue();
+  const { data: employeeRanges, isSuccess: isEmployeeRangesSuccess } =
+    useEmployeeRanges();
+  const { data: countries, isSuccess: isCountriesSuccess } = useCountries();
+  const { mutate: updateCompany, isPending: isUpdatingCompany } =
+    useUpdateCompany();
 
-    console.log(info);
+  const onValueChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent
+  ) => {
+    if (!isChanged) setIsChanged(!isChanged);
+    setInfo((prev) => ({
+      ...(prev as Company),
+      [e.target.name]: e.target.value,
+    }));
   };
+
+  const onAddressValueChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent
+  ) => {
+    if (!isChanged) setIsChanged(!isChanged);
+    setInfo((prev) => ({
+      ...(prev as Company),
+      address: {
+        ...(prev.address as Company["address"]),
+        [e.target.name]: e.target.value,
+      },
+    }));
+  };
+  const handleSubmit = () => {
+    const completeInfo = {
+      id: info?.id || "",
+      name: info?.name || "",
+      address: {
+        ...info?.address,
+        address_line1: info?.address?.address_line1 || "",
+        city: info?.address?.city || "",
+        state: info?.address?.state || "",
+        country: info?.address?.country || "",
+        zip_code: info?.address?.zip_code || "",
+      },
+      phone: info?.phone || "",
+      tax_number: info?.tax_number || "",
+      annual_revenue: info?.annual_revenue || "",
+      customer_range: info?.customer_range || "",
+      employee_range: info?.employee_range || "",
+    };
+    updateCompany(completeInfo, {
+      onSuccess: ({ display_message }) => toast.success(display_message),
+      onError: (error) => {
+        console.error("Failed to update company information", error);
+        toast.error(
+          (error as any).display_message || (error as any).internal_message
+        );
+      },
+    });
+  };
+  useEffect(() => {
+    if (
+      isCustomerRangesSuccess &&
+      isAnnualRevenueSuccess &&
+      isEmployeeRangesSuccess &&
+      isCountriesSuccess
+    )
+      setInfo(data?.data || {}); // TODO: Set only the required values, disable fields on data load
+  }, [
+    data?.data,
+    isCustomerRangesSuccess,
+    isAnnualRevenueSuccess,
+    isEmployeeRangesSuccess,
+  ]);
   useEffect(() => {
     if (submitted) {
       setError({
-        name: !info.name,
-        addressLine1: !info.address.addressLine1,
-        city: !info.address.city,
-        state: !info.address.state,
-        country: !info.address.country,
-        zip: !info.address.zip,
-        phone: !info.phone,
-        tax: !info.tax,
-        annualRevenue: !info.annualRevenue,
-        customerCount: !info.customerCount,
-        numberOfEmployees: !info.numberOfEmployees,
+        name: !info?.name,
+        address_line1: !info?.address?.address_line1,
+        city: !info?.address?.city,
+        state: !info?.address?.state,
+        country: !info?.address?.country,
+        zip_code: !info?.address?.zip_code,
+        phone: !info?.phone,
+        tax_number: !info?.tax_number,
+        annual_revenue: !info?.annual_revenue,
+        customer_range: !info?.customer_range,
+        employee_range: !info?.employee_range,
       });
     }
-  }, [info, submitted]);
+  }, [submitted, info]);
   return (
     <Stack width={"100%"} gap={2}>
       <Typography variant="h5">Company Info</Typography>
@@ -110,8 +158,9 @@ const CompanyInfo = ({
         <TextField
           size="small"
           sx={{ flex: 0.65 }}
-          value={info.name}
-          onChange={(e) => setInfo({ ...info, name: e.target.value })}
+          name="name"
+          value={info?.name}
+          onChange={onValueChange}
           error={error.name}
           helperText={error.name ? "Please enter a company name" : ""}
         />
@@ -124,41 +173,29 @@ const CompanyInfo = ({
           <TextField
             size="small"
             placeholder="Address line 1"
-            value={info.address.addressLine1}
-            onChange={(e) =>
-              setInfo({
-                ...info,
-                address: { ...info.address, addressLine1: e.target.value },
-              })
-            }
-            error={error.addressLine1}
+            name="address_line1"
+            value={info?.address?.address_line1}
+            onChange={onAddressValueChange}
+            error={error.address_line1}
             helperText={
-              error.addressLine1 ? "Please enter an address line 1" : ""
+              error.address_line1 ? "Please enter an address line 1" : ""
             }
           />
           <TextField
             size="small"
+            name="address_line2"
             placeholder="Address line 2 (Optional)"
-            value={info.address.addressLine2}
-            onChange={(e) =>
-              setInfo({
-                ...info,
-                address: { ...info.address, addressLine2: e.target.value },
-              })
-            }
+            value={info?.address?.address_line2}
+            onChange={onAddressValueChange}
           />
           <Stack direction="row" gap={2}>
             <TextField
               size="small"
               sx={{ flex: 1 }}
               placeholder="City"
-              value={info.address.city}
-              onChange={(e) =>
-                setInfo({
-                  ...info,
-                  address: { ...info.address, city: e.target.value },
-                })
-              }
+              name="city"
+              value={info?.address?.city}
+              onChange={onAddressValueChange}
               error={error.city}
               helperText={error.city ? "Please enter a city" : ""}
             />
@@ -166,34 +203,25 @@ const CompanyInfo = ({
               size="small"
               sx={{ flex: 1 }}
               placeholder="State"
-              value={info.address.state}
-              onChange={(e) =>
-                setInfo({
-                  ...info,
-                  address: { ...info.address, state: e.target.value },
-                })
-              }
+              name="state"
+              value={info?.address?.state}
+              onChange={onAddressValueChange}
               error={error.state}
               helperText={error.state ? "Please enter a state" : ""}
             />
           </Stack>
           <Stack direction="row" gap={2}>
             <FormControl sx={{ flex: 1 }} size="small">
-              <InputLabel id="country-label">Country</InputLabel>
               <Select
-                label="Country"
-                value={info.address.country}
-                onChange={(e) =>
-                  setInfo({
-                    ...info,
-                    address: { ...info.address, country: e.target.value },
-                  })
-                }
+                placeholder="Country"
+                name="country"
+                value={info?.address?.country}
+                onChange={onAddressValueChange}
                 error={error.country}
               >
-                {countryOptions.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
+                {countries?.data?.map((option) => (
+                  <MenuItem key={option.key} value={option.key}>
+                    {option.label}
                   </MenuItem>
                 ))}
               </Select>
@@ -206,16 +234,12 @@ const CompanyInfo = ({
             <TextField
               size="small"
               sx={{ flex: 1 }}
+              name="zip_code"
               placeholder="Zip Code / Postal Code"
-              value={info.address.zip}
-              onChange={(e) =>
-                setInfo({
-                  ...info,
-                  address: { ...info.address, zip: e.target.value },
-                })
-              }
-              error={error.zip}
-              helperText={error.zip ? "Please enter a zip code" : ""}
+              value={info?.address?.zip_code}
+              onChange={onAddressValueChange}
+              error={error.zip_code}
+              helperText={error.zip_code ? "Please enter a zip code" : ""}
             />
           </Stack>
         </Stack>
@@ -227,8 +251,9 @@ const CompanyInfo = ({
         <TextField
           size="small"
           sx={{ width: "25%" }}
-          value={info.phone}
-          onChange={(e) => setInfo({ ...info, phone: e.target.value })}
+          value={info?.phone}
+          name="phone"
+          onChange={onValueChange}
           error={error.phone}
           helperText={error.phone ? "Please enter a phone number" : ""}
         />
@@ -239,11 +264,12 @@ const CompanyInfo = ({
         <Typography sx={{ minWidth: 200, marginTop: 1 }}>Tax #</Typography>
         <TextField
           size="small"
+          name="tax_number"
           sx={{ width: "25%" }}
-          value={info.tax}
-          onChange={(e) => setInfo({ ...info, tax: e.target.value })}
-          error={error.tax}
-          helperText={error.tax ? "Please enter a tax number" : ""}
+          value={info?.tax_number}
+          onChange={onValueChange}
+          error={error.tax_number}
+          helperText={error.tax_number ? "Please enter a tax number" : ""}
         />
       </Stack>
 
@@ -255,20 +281,18 @@ const CompanyInfo = ({
         <FormControl sx={{ minWidth: "25%" }}>
           <Select
             size="small"
-            defaultValue={info.annualRevenue}
-            value={info.annualRevenue}
-            onChange={(e) =>
-              setInfo({ ...info, annualRevenue: e.target.value })
-            }
-            error={error.annualRevenue}
+            name="annual_revenue"
+            value={info?.annual_revenue}
+            onChange={onValueChange}
+            error={error.annual_revenue}
           >
-            {annualRevenueOptions.map((option) => (
-              <MenuItem key={option} value={option}>
-                {option}
+            {annualRevenues?.data?.map((option) => (
+              <MenuItem key={option.key} value={option.key}>
+                {option.label}
               </MenuItem>
             ))}
           </Select>
-          {error.annualRevenue && (
+          {error.annual_revenue && (
             <FormHelperText sx={{ color: "" }}>
               Please select an annual revenue
             </FormHelperText>
@@ -284,20 +308,18 @@ const CompanyInfo = ({
         <FormControl sx={{ minWidth: "25%" }}>
           <Select
             size="small"
-            defaultValue={info.customerCount}
-            value={info.customerCount}
-            onChange={(e) =>
-              setInfo({ ...info, customerCount: e.target.value })
-            }
-            error={error.customerCount}
+            name="customer_range"
+            value={info?.customer_range}
+            onChange={onValueChange}
+            error={error.customer_range}
           >
-            {customerCountOptions.map((option) => (
-              <MenuItem key={option} value={option}>
-                {option}
+            {customerRanges?.data?.map((option) => (
+              <MenuItem key={option.key} value={option.key}>
+                {option.label}
               </MenuItem>
             ))}
           </Select>
-          {error.customerCount && (
+          {error.customer_range && (
             <FormHelperText sx={{ color: "" }}>
               Please select a customer count
             </FormHelperText>
@@ -313,20 +335,18 @@ const CompanyInfo = ({
         <FormControl sx={{ minWidth: "25%" }}>
           <Select
             size="small"
-            defaultValue={info.numberOfEmployees}
-            value={info.numberOfEmployees}
-            onChange={(e) =>
-              setInfo({ ...info, numberOfEmployees: e.target.value })
-            }
-            error={error.numberOfEmployees}
+            name="employee_range"
+            value={info?.employee_range}
+            onChange={onValueChange}
+            error={error.employee_range}
           >
-            {customerCountOptions.map((option) => (
-              <MenuItem key={option} value={option}>
-                {option}
+            {employeeRanges?.data.map((option) => (
+              <MenuItem key={option.key} value={option.key}>
+                {option.label}
               </MenuItem>
             ))}
           </Select>
-          {error.numberOfEmployees && (
+          {error.employee_range && (
             <FormHelperText sx={{ color: "" }}>
               Please select a number of employees
             </FormHelperText>
@@ -343,11 +363,13 @@ const CompanyInfo = ({
         justifyContent="flex-end"
       >
         <Button
-          variant="contained"
-          sx={{ minWidth: 120 }}
-          onClick={handleSubmit}
+          variant="solid"
+          isLoading={isUpdatingCompany}
+          className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+          onPress={handleSubmit}
+          disabled={!isChanged}
         >
-          Save Changes
+          {isUpdatingCompany ? "Saving..." : "Save Changes"}
         </Button>
       </Stack>
     </Stack>

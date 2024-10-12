@@ -8,39 +8,58 @@ import {
   Select,
   MenuItem,
   Divider,
-  Button,
 } from "@mui/material";
 import DeliveryDays from "@/components/DeliveryDays";
 import { deliveryTimeOptions } from "@/app/utils/constants";
 import { currency } from "@/app/utils/mocks";
 import { COLORS } from "@/app/Theme";
-type DeliveryDetailsProps = {
-  minimumOrderValue: string;
-  cutOffTime: string;
-  deliveryDays: string[];
-};
+import { useCompany, useUpdateDeliveryDetails } from "@/app/api";
+import { Button } from "@nextui-org/button";
+import { toast } from "sonner";
 
-const DeliveryDetails = (props: DeliveryDetailsProps) => {
-  const [cutOffTime, setCutOffTime] = useState(props.cutOffTime);
-  const [minimumOrderValue, setMinimumOrderValue] = useState(
-    props.minimumOrderValue
-  );
-  const [deliveryDays, setDeliveryDays] = useState(props.deliveryDays);
+const DeliveryDetails = () => {
+  const { data, isSuccess } = useCompany();
+  const { mutate: updateDeliveryDetails } = useUpdateDeliveryDetails();
+  const [cutOffTime, setCutOffTime] = useState("");
+  const [minimumOrderValue, setMinimumOrderValue] = useState("");
+  const [deliveryDays, setDeliveryDays] = useState<string[]>([]);
   const [isDirty, setIsDirty] = useState(false);
   const handleSubmit = () => {
-    console.log({
-      order_cut_off: cutOffTime,
-      minimum_order_value: minimumOrderValue,
-      delivery_days: deliveryDays,
-    });
+    updateDeliveryDetails(
+      {
+        minimum_order_amount: minimumOrderValue,
+        order_cutoff_time: cutOffTime,
+        delivery_days: deliveryDays,
+      },
+      {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message);
+        },
+        onError: (error) => {
+          toast.error(
+            (error as any).display_message || (error as any).internal_message
+          );
+          console.error("Failed to update delivery details", error);
+        },
+      }
+    );
   };
   useEffect(() => {
+    const props = data?.data?.delivery_details;
     setIsDirty(
-      cutOffTime !== props.cutOffTime ||
-        minimumOrderValue !== props.minimumOrderValue ||
-        deliveryDays !== props.deliveryDays
+      cutOffTime !== props?.order_cutoff_time ||
+        minimumOrderValue !== props?.minimum_order_amount ||
+        deliveryDays !== props?.delivery_days
     );
   }, [cutOffTime, minimumOrderValue, deliveryDays]);
+  useEffect(() => {
+    if (isSuccess) {
+      const delivery = data?.data?.delivery_details;
+      setCutOffTime(delivery?.order_cutoff_time || "");
+      setMinimumOrderValue(delivery?.minimum_order_amount || "");
+      setDeliveryDays(delivery?.delivery_days || []);
+    }
+  }, [isSuccess]);
   return (
     <Stack width={"100%"} gap={2}>
       <Typography variant="h6">Delivery details</Typography>
@@ -94,9 +113,8 @@ const DeliveryDetails = (props: DeliveryDetailsProps) => {
         my={2}
       >
         <Button
-          variant="contained"
-          sx={{ minWidth: 120 }}
-          onClick={handleSubmit}
+          className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+          onPress={handleSubmit}
           disabled={!isDirty}
         >
           Save changes

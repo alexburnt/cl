@@ -19,9 +19,9 @@ const PriceDetails = ({
 }) => {
   const [{ currency }] = useAppContext();
   return (
-    <Stack alignItems={"flex-end"} gap={1} py={2}>
-      <Stack gap={0.5}>
-        <Stack direction={"row"} gap={2}>
+    <Stack alignItems={"flex-end"} gap={1} py={4}>
+      <Stack gap={1}>
+        <Stack direction={"row"} gap={4}>
           <Typography
             variant="body1"
             textAlign={"right"}
@@ -42,7 +42,7 @@ const PriceDetails = ({
             )}
           </Typography>
         </Stack>
-        <Stack direction={"row"} gap={2}>
+        <Stack direction={"row"} gap={4}>
           <Typography
             variant="body1"
             textAlign={"right"}
@@ -64,7 +64,7 @@ const PriceDetails = ({
           </Typography>
         </Stack>
         <Divider />
-        <Stack direction={"row"} gap={2}>
+        <Stack direction={"row"} gap={4}>
           <Typography
             variant="body1"
             textAlign={"right"}

@@ -6,10 +6,10 @@ import {
   Divider,
   Select,
   MenuItem,
-  Button,
   TextField,
   SelectChangeEvent,
 } from "@mui/material";
+import { Button } from "@nextui-org/button";
 
 interface TeamMember {
   id: string;
@@ -220,17 +220,16 @@ const Team = ({ members }: { members: TeamMember[] }) => {
         <Divider />
         <Stack direction="row" justifyContent="flex-end" gap={1} sx={{ mt: 2 }}>
           <Button
-            sx={{ width: 100 }}
-            variant="outlined"
-            onClick={() => setIsInviting(false)}
+            style={{ width: 100 }}
+            variant="bordered"
+            onPress={() => setIsInviting(false)}
           >
             Cancel
           </Button>
           <Button
-            sx={{ width: 100 }}
-            variant="contained"
+            style={{ width: 100 }}
             color="primary"
-            onClick={handleAdd}
+            onPress={handleAdd}
             disabled={
               !newMember.firstName || !newMember.lastName || !newMember.email
             }
@@ -263,17 +262,16 @@ const Team = ({ members }: { members: TeamMember[] }) => {
       </Box>
       <Stack direction="row" justifyContent="space-between" sx={{ mt: 2 }}>
         <Button
-          sx={{ width: 140 }}
-          variant="outlined"
-          onClick={() => setIsInviting(true)}
+          style={{ width: 140 }}
+          variant="bordered"
+          onPress={() => setIsInviting(true)}
         >
           Add new member
         </Button>
         <Button
-          sx={{ width: 140 }}
-          variant="contained"
-          color="primary"
-          onClick={handleSave}
+          style={{ width: 140 }}
+          className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+          onPress={handleSave}
           disabled={isDisabled}
         >
           Save changes

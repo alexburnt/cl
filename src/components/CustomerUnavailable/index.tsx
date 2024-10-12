@@ -17,7 +17,8 @@ import { toast } from "sonner";
 
 const CustomerUnavailable = ({ style }: { style: any }) => {
   const router = useRouter();
-  const { mutate: refresh } = useRefreshCustomers();
+  const { mutate: refresh, isPending: refreshingCustomers } =
+    useRefreshCustomers();
   const [customer, setCustomer] = useState<Customer>();
   const { data, isLoading: customerLoading } = useCustomers();
   const {
@@ -31,7 +32,9 @@ const CustomerUnavailable = ({ style }: { style: any }) => {
         toast.success(display_message);
       },
       onError: (error) => {
-        toast.error(error.message);
+        toast.error(
+          (error as any).display_message || (error as any).internal_message
+        );
         console.error("Failed to refresh customers", error);
       },
     });
@@ -43,7 +46,9 @@ const CustomerUnavailable = ({ style }: { style: any }) => {
           toast.success(display_message);
         },
         onError: (error) => {
-          toast.error(error.message);
+          toast.error(
+            (error as any).display_message || (error as any).internal_message
+          );
           console.error("Failed to confirm customer", error);
         },
       });
@@ -81,12 +86,14 @@ const CustomerUnavailable = ({ style }: { style: any }) => {
             }
           }}
           disabled={customerLoading}
+          disableClearable
         />
         <Button
           isIconOnly
           className="rounded-full bg-primary-light"
           onClick={handleRefresh}
           title="Refresh list"
+          isLoading={refreshingCustomers}
         >
           <Refresh className="hover:rotate-180 !transition-transform ease-linear" />
         </Button>
@@ -100,9 +107,10 @@ const CustomerUnavailable = ({ style }: { style: any }) => {
       >
         <Button
           variant="solid"
-          className="bg-primary-dark text-white"
+          className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
           onClick={handleSubmit}
           isLoading={confirming}
+          disabled={!customer}
         >
           Confirm
         </Button>

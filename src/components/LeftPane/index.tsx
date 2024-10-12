@@ -91,6 +91,7 @@ const Sidebar: React.FC = () => {
           width={120}
           height={60}
           style={{ objectFit: "contain" }}
+          priority={true}
         />
       </LogoContainer>
       <List sx={{ flexGrow: 1 }}>{topMenuItems.map(renderMenuItem)}</List>

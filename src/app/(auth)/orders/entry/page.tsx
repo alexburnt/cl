@@ -1,5 +1,5 @@
 "use client";
-import React, { FormEventHandler, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   MenuItem,
@@ -13,7 +13,6 @@ import {
   Divider,
 } from "@mui/material";
 import { useRouter } from "next/navigation";
-import { Loader } from "@/components/Loader";
 import { COLORS } from "@/app/Theme";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
 import { useCreateSalesOrder, useCustomers } from "@/app/api";
@@ -21,72 +20,28 @@ import { Tabs, Tab } from "@nextui-org/tabs";
 import File from "@mui/icons-material/InsertDriveFile";
 import TextFields from "@mui/icons-material/Segment";
 import { Button } from "@nextui-org/button";
+import { Customer } from "@/app/types";
+import { toast } from "sonner";
 
 const OrderEntry: React.FC = () => {
   const router = useRouter();
-  const [option, setOption] = useState<string>("");
+  const [option, setOption] = useState<string>("file");
   const [textValue, setTextValue] = useState<string>("");
   const [fileValue, setFileValue] = useState<File | null>(null);
-  const [customer, setCustomer] = useState<any>("");
+  const [customer, setCustomer] = useState<Customer["id"]>();
   const { data: customers, isLoading } = useCustomers();
-  const { mutate: createOrder, isPending: isCreatingOrder } =
-    useCreateSalesOrder();
-  const postData = async (input: string | File) => {
-    try {
-      let response;
-
-      if (option === "text") {
-        // If the input type is text, send it as JSON
-        response = await fetch(
-          `https://c1f2-106-222-198-170.ngrok-free.app/api/v1/orders/${customer}/create/text`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ input: input }),
-          }
-        );
-      } else if (option === "audio") {
-        // If the input type is audio or file, send it as multipart/form-data
-        const formData = new FormData();
-        formData.append("file", fileValue as File); // Ensure input is treated as File
-
-        response = await fetch(
-          `https://c1f2-106-222-198-170.ngrok-free.app/api/v1/orders/${customer}/create/speech`,
-          {
-            method: "POST",
-            body: formData,
-          }
-        );
-      } else if (option === "file") {
-        // If the input type is audio or file, send it as multipart/form-data
-        const formData = new FormData();
-        formData.append("file", fileValue as File); // Ensure input is treated as File
-
-        response = await fetch(
-          `https://c1f2-106-222-198-170.ngrok-free.app/api/v1/orders/${customer}/create/invoice-pdf`,
-          {
-            method: "POST",
-            body: formData,
-          }
-        );
-      }
-
-      if (!response?.ok) {
-        throw new Error(`Error: ${response?.statusText}`);
-      }
-      console.log("Successfully posted data:");
-    } catch (error) {
-      console.error("Error posting data:", error);
-    }
-  };
+  const {
+    mutate: createOrder,
+    isPending: isCreatingOrder,
+    isSuccess: createdOrder,
+  } = useCreateSalesOrder();
 
   const handleOptionChange = (event: any) => {
     setOption(event);
     setTextValue("");
     setFileValue(null);
   };
+  const handleBack = () => router.push("/");
 
   const handleCustomerChange = (event: SelectChangeEvent) => {
     setCustomer(event.target.value as string);
@@ -106,31 +61,45 @@ const OrderEntry: React.FC = () => {
   };
 
   const handleProcessClick = () => {
-    if (fileValue) {
+    if (!!customer && (!!fileValue || !!textValue)) {
       const formData = new FormData();
       formData.append("file", fileValue as File);
-      createOrder({
-        type:
-          fileValue.type === "application/pdf"
-            ? "PDF"
-            : !!textValue
-            ? "TEXT"
-            : "AUDIO",
-        text: textValue,
-        file: formData,
-      });
+      createOrder(
+        {
+          customer_id: customer,
+          data: {
+            type: !!textValue ? "TEXT" : "FILE",
+            text: textValue,
+            file: formData,
+          },
+        },
+        {
+          onSuccess: ({ display_message }) => toast.success(display_message),
+          onError: (error) => {
+            toast.error(
+              (error as any).display_message || (error as any).internal_message
+            );
+            console.error("Failed to create sales order", error);
+          },
+        }
+      );
     }
   };
+
+  useEffect(() => {
+    if (createdOrder) {
+      router.push("/");
+    }
+  }, [createdOrder]);
   return (
     <>
-      {/* {(isLoading || isCreatingOrder) && <Loader />} */}
       <Stack gap={2} sx={{ width: "600px", margin: "auto", mt: 5 }}>
         <Typography variant="h6">Order entry</Typography>
         <Stack alignItems="center" gap={2}>
           <FormControl fullWidth size="small" sx={{ maxWidth: 600 }}>
             <InputLabel>Customer</InputLabel>
             <Select
-              value={customer}
+              value={customer || ""}
               onChange={handleCustomerChange}
               label="Customer"
               sx={{ borderRadius: 3 }}
@@ -142,7 +111,7 @@ const OrderEntry: React.FC = () => {
               ))}
             </Select>
           </FormControl>
-          <Tabs onSelectionChange={handleOptionChange}>
+          <Tabs selectedKey={option} onSelectionChange={handleOptionChange}>
             <Tab
               value="file"
               title={
@@ -151,6 +120,7 @@ const OrderEntry: React.FC = () => {
                   <span>File</span>
                 </div>
               }
+              className="py-0"
               key="file"
             >
               <Stack flex={1}>
@@ -179,10 +149,15 @@ const OrderEntry: React.FC = () => {
                   <Button
                     variant="bordered"
                     as="label"
-                    className="mt-4 hover:bg-primary-light"
+                    className="mt-4 hover:bg-primary-main hover:text-white"
                   >
                     Upload
-                    <input hidden type="file" onChange={handleFileChange} />
+                    <input
+                      hidden
+                      type="file"
+                      accept=".pdf, .mp3, .mp4, .mpweg, .mpga, .m4a, .wav, .webm"
+                      onChange={handleFileChange}
+                    />
                   </Button>
                 </Stack>
                 {fileValue && (
@@ -200,6 +175,7 @@ const OrderEntry: React.FC = () => {
               </Stack>
             </Tab>
             <Tab
+              value="text"
               title={
                 <div className="flex items-center space-x-2">
                   <TextFields className="mr-2" />
@@ -239,14 +215,22 @@ const OrderEntry: React.FC = () => {
           </Tabs>
         </Stack>
         <Divider />
-        <Stack direction="row" justifyContent="flex-end">
+        <Stack direction="row" justifyContent="flex-end" gap={1}>
+          <Button
+            variant="bordered"
+            className="bg-transparent"
+            onPress={handleBack}
+          >
+            Cancel
+          </Button>
           <Button
             variant="solid"
-            className="bg-primary-dark text-white"
-            onClick={handleProcessClick}
-            disabled={!fileValue}
+            className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+            onPress={handleProcessClick}
+            disabled={!customer || !(!!fileValue || !!textValue)}
+            isLoading={isCreatingOrder}
           >
-            Process
+            {isCreatingOrder ? "Processing..." : "Process"}
           </Button>
         </Stack>
       </Stack>

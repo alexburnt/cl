@@ -100,7 +100,9 @@ const VerificationPage = () => {
         router.push("/");
       },
       onError: (error) => {
-        toast.error(error.message);
+        toast.error(
+          (error as any).display_message || (error as any).internal_message
+        );
         console.error("Failed to update sales order item", error);
       },
     });
@@ -236,9 +238,7 @@ const VerificationPage = () => {
   ];
   return (
     <Stack>
-      <Box
-        sx={{ display: "flex", justifyContent: "space-between", mt: 2, mb: 4 }}
-      >
+      <Box sx={{ display: "flex", justifyContent: "space-between", mb: 4 }}>
         <Stack
           direction={"row"}
           justifyContent={"space-between"}
@@ -364,9 +364,10 @@ const VerificationPage = () => {
             <Button
               variant="solid"
               size="md"
-              className="bg-primary-dark text-white"
+              className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
               onClick={handleConfirm}
               isLoading={confirmingOrder}
+              disabled={orderLoading}
             >
               Confirm Orders
             </Button>

@@ -25,15 +25,9 @@ const Page = () => {
       />
       <Stack alignItems="center">
         <Stack flex={1} alignItems={"center"} mt={4} sx={{ minWidth: "80%" }}>
-          {selectedTab === settingsTabs[0].value && (
-            <Profile {...settingsMock.profile} />
-          )}
-          {selectedTab === settingsTabs[1].value && (
-            <CompanyInfo {...settingsMock.companyInfo} />
-          )}
-          {selectedTab === settingsTabs[2].value && (
-            <DeliveryDetails {...settingsMock.deliveryDetails} />
-          )}
+          {selectedTab === settingsTabs[0].value && <Profile />}
+          {selectedTab === settingsTabs[1].value && <CompanyInfo />}
+          {selectedTab === settingsTabs[2].value && <DeliveryDetails />}
           {selectedTab === settingsTabs[3].value && (
             <Team {...settingsMock.team} />
           )}

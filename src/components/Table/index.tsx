@@ -5,12 +5,11 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { COLORS } from "@/app/Theme";
 import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
 import PaginationItem from "@mui/material/PaginationItem";
-// import { ITableHeader } from "../../types";
 import AddNewItem from "../AddNewItem";
 import { useTheme } from "@mui/material";
 
@@ -67,7 +66,6 @@ const Table = ({
   const ref = useRef<HTMLTableElement>(null);
 
   useEffect(() => {
-    handleChangePage?.(undefined, 1);
     if (!!ref.current) ref.current.scrollTop = 0;
   }, [data?.length]);
   return (

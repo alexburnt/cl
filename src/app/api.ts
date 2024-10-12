@@ -8,21 +8,28 @@ const apiFetch = async (endpoint: string, options?: any) => {
     "X-TENANT-ID": metaData?.tenant_id,
     ...(options.headers || {}),
   };
-
+  if (options?.headers?.["Content-Type"] === "multipart/form-data")
+    delete headers["Content-Type"];
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_BASE_URL}${endpoint}`,
       {
         method,
         headers,
-        ...(body && { body: JSON.stringify(body) }),
+        ...(body && {
+          body:
+            options?.headers?.["Content-Type"] === "multipart/form-data"
+              ? body
+              : JSON.stringify(body),
+        }),
       }
     );
     if (!response.ok) {
       const error = await response.json();
       if (error.http_status === "UNAUTHORIZED") {
         window.location.href = "/login";
-      } else throw new Error(error.message || "API Error");
+      }
+      throw error;
     }
 
     return await response.json();
@@ -39,11 +46,13 @@ export const getData = (endpoint: string) => {
 export const postData = (
   endpoint: string,
   method: "POST" | "PUT" | "DELETE",
-  body: any = {}
+  body: any = {},
+  headers?: any
 ) => {
   return apiFetch(endpoint, {
     method,
     body,
+    headers,
   });
 };
 // Functions
@@ -77,6 +86,7 @@ import {
   IResponse,
   LoginCredentials,
   SalesOrder,
+  User,
 } from "./types";
 
 export const useLogin = () => {
@@ -147,16 +157,17 @@ export const useUnits = ({
   });
 };
 // get sales orders
-export const useSalesOrders = (filters?: any) => {
+export const useSalesOrders = (filters?: { page?: string }) => {
   return useQuery({
-    queryKey: ["saleorders"],
-    queryFn: () =>
-      getData(
+    queryKey: ["saleorders", filters],
+    queryFn: () => {
+      return getData(
         VERSION1 +
           COMPANY +
           SALES_ORDERS +
-          (filters ? "?" + new URLSearchParams(filters) : "")
-      ),
+          (filters ? "?" + new URLSearchParams(filters).toString() : "")
+      );
+    },
   });
 };
 // get sales order
@@ -171,7 +182,22 @@ export const useSalesOrder = (id: string) => {
 export const useCreateSalesOrder = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: any) => postData(SALES_ORDERS, "POST", data),
+    mutationFn: ({
+      customer_id,
+      data,
+    }: {
+      customer_id: string;
+      data: { type: "FILE" | "TEXT"; text: string; file: FormData };
+    }) =>
+      postData(
+        VERSION1 + COMPANY + SALES_ORDERS + `?customer_id=${customer_id}`,
+        "POST",
+        data.type === "TEXT" ? { text: data.text } : data.file,
+        {
+          "Content-Type":
+            data.type === "TEXT" ? "application/json" : "multipart/form-data",
+        }
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["saleorders"] });
     },
@@ -228,7 +254,7 @@ export const useConfirmSalesOrder = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
-      postData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}${CONFIRM}`, "POST"),
+      postData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}${CONFIRM}`, "PUT"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["saleorders"] });
     },
@@ -324,5 +350,31 @@ export const useCustomerItems = (customerId: string) => {
     queryFn: () =>
       getData(VERSION1 + COMPANY + CUSTOMERS + `/${customerId}` + ITEMS),
     refetchOnWindowFocus: false,
+  });
+};
+
+// get user by user id
+export const useUserById = (userId: string) => {
+  return useQuery<IResponse<User>>({
+    queryKey: ["user", userId],
+    queryFn: () => getData(VERSION1 + COMPANY + USERS + `/${userId}`),
+    refetchOnWindowFocus: false,
+  });
+};
+// update user details
+export const useUpdateUserDetails = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (user: User) =>
+      postData(VERSION1 + COMPANY + USERS + `/${user.id}`, "PUT", {
+        first_name: user.first_name,
+        last_name: user.last_name,
+      }),
+    onSuccess: (_, user) => {
+      queryClient.invalidateQueries({ queryKey: ["user", user.id] });
+    },
+    onError: (error) => {
+      console.error("Failed to update user details", error);
+    },
   });
 };

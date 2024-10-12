@@ -1,28 +1,16 @@
 "use client";
-import { Loader } from "@/components/Loader";
 import Table from "@/components/Table";
-import { Download } from "@mui/icons-material";
-import {
-  Box,
-  Button,
-  Divider,
-  Skeleton,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, Skeleton, Stack, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { lightBlue } from "@mui/material/colors";
-import { currency, orderDetailsMock } from "@/app/utils/mocks";
 import { formatDate } from "@/components/date";
 import PriceDetails from "@/components/PriceDetails";
 import { useSalesOrder } from "@/app/api";
 
 const OrderPage = () => {
   const params = useParams();
-  const { data, isLoading, isError, error } = useSalesOrder(
-    params.id as string
-  );
+  const { data, isLoading } = useSalesOrder(params.id as string);
   const headers = [
     {
       field: "code",
@@ -71,10 +59,7 @@ const OrderPage = () => {
   ];
   return (
     <Stack>
-      {/* {isLoading && <Loader />} */}
-      <Box
-        sx={{ display: "flex", justifyContent: "space-between", mt: 2, mb: 4 }}
-      >
+      <Box sx={{ display: "flex", justifyContent: "space-between", mb: 4 }}>
         <Stack
           flex={1}
           direction={"row"}

@@ -33,7 +33,9 @@ const DeleteLineItem = ({
           toast.success(display_message);
         },
         onError: (error) => {
-          toast.error(error.message);
+          toast.error(
+            (error as any).display_message || (error as any).internal_message
+          );
           console.error("Failed to delete item", error);
         },
       }

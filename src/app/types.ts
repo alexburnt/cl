@@ -4,6 +4,11 @@ export interface LoginCredentials {
   email: string;
   password: string;
 }
+export interface User {
+  id: string;
+  first_name: string;
+  last_name: string;
+}
 export interface IResponse<T> {
   data: T;
   error: string;

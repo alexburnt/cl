@@ -19,8 +19,8 @@ interface AddNewItemProps {
   handleClose: () => void;
 }
 type Item = {
-  itemId: string;
-  quantity: number;
+  item_id: string;
+  quantity: string;
   uom: string;
 };
 const AddNewItem = ({ customerId, handleClose }: AddNewItemProps) => {
@@ -31,7 +31,11 @@ const AddNewItem = ({ customerId, handleClose }: AddNewItemProps) => {
     enabled: !!customerId,
   });
   const { data: items, isLoading: itemsLoading } = useCustomerItems(customerId);
-  const [product, setProduct] = useState<Item>();
+  const [product, setProduct] = useState<Item>({
+    item_id: "",
+    uom: "",
+    quantity: "",
+  });
   const {
     mutate: addSalesOrderItem,
     isPending: addItemLoading,
@@ -45,7 +49,7 @@ const AddNewItem = ({ customerId, handleClose }: AddNewItemProps) => {
     setProduct((prev) => ({ ...(prev as Item), [name]: value }));
   };
   const handleSubmit = () => {
-    if (!product) return;
+    if (!product.item_id || !product.quantity || !product.uom) return;
     addSalesOrderItem(
       { salesOrderId: params.id as string, data: product },
       {
@@ -53,7 +57,9 @@ const AddNewItem = ({ customerId, handleClose }: AddNewItemProps) => {
           toast.success(display_message);
         },
         onError: (error) => {
-          toast.error(error.message);
+          toast.error(
+            (error as any).display_message || (error as any).internal_message
+          );
           console.error("Failed to add sales order item", error);
         },
       }
@@ -113,7 +119,12 @@ const AddNewItem = ({ customerId, handleClose }: AddNewItemProps) => {
         disabled={itemsLoading}
         onChange={(_, product) => {
           if (product)
-            setProduct((prev) => ({ ...(prev as Item), item_id: product.id }));
+            setProduct((prev) => ({
+              ...(prev as Item),
+              item_id: product.id,
+              uom: product.uom,
+            }));
+          else setProduct({ item_id: "", uom: "", quantity: "" });
         }}
       />
       <FormControl variant="outlined" size="small" sx={{ minWidth: 80 }}>

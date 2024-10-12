@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Fab, IconButton, Typography } from "@mui/material";
+import { Box, IconButton, Stack, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { Add, ArrowForwardIos } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
@@ -8,13 +8,22 @@ import StatusChip from "@/components/StatusChip";
 import { formatDate } from "@/components/date";
 import { useSalesOrders } from "@/app/api";
 import { SalesOrder } from "@/app/types";
-import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { useAppContext } from "@/app/hooks/useAppContext";
+import { Button } from "@nextui-org/button";
+import { useEffect, useState } from "react";
+
+type Filters = {
+  page?: string;
+};
 
 export default function Orders() {
   const router = useRouter();
   const [{ currency }] = useAppContext();
-  const { data, isLoading, isError, error } = useSalesOrders();
+  const [filters, setFilters] = useState<Filters>({
+    page: "0",
+  });
+
+  const { data, isLoading, refetch } = useSalesOrders(filters);
 
   const headers = [
     {
@@ -123,10 +132,34 @@ export default function Orders() {
         ) : null,
     },
   ];
+  const handleChangePage = (
+    _event: React.ChangeEvent<unknown>,
+    newPage: number
+  ) => {
+    setFilters((prev) => ({ ...prev, page: (newPage - 1).toString() }));
+  };
+
+  useEffect(() => {
+    refetch();
+  }, [filters]);
 
   return (
-    <>
-      {/* {isLoading && <Loader />} */}
+    <Box>
+      <Stack direction="row" justifyContent={"space-between"} mb={1.5}>
+        <Box></Box>
+        <Stack direction={"row"} gap={1} alignItems={"center"}>
+          <Typography variant="body2">Add sales order</Typography>
+          <Button
+            size="sm"
+            isIconOnly
+            radius="full"
+            className="bg-primary-light"
+            onPress={() => router.push("/orders/entry")}
+          >
+            <Add fontSize="small" className="text-primary-dark" />
+          </Button>
+        </Stack>
+      </Stack>
       <Table
         key={Math.random()}
         headers={headers}
@@ -134,26 +167,8 @@ export default function Orders() {
         data={data?.data?.content}
         totalPages={data?.data?.totalPages}
         page={data?.data?.pageable?.pageNumber + 1}
-        handleChangePage={() => {}}
+        handleChangePage={handleChangePage}
       />
-      <Fab
-        size="medium"
-        sx={{
-          position: "fixed",
-          bottom: 40,
-          right: 40,
-          backgroundColor: (theme) => theme.palette.primary.dark,
-          "&:hover": {
-            backgroundColor: (theme) => theme.palette.primary.main,
-          },
-        }}
-        onClick={() => router.push("/orders/entry")}
-      >
-        <Add
-          fontSize="medium"
-          sx={{ color: (theme) => theme.palette.common.white }}
-        />
-      </Fab>
-    </>
+    </Box>
   );
 }

@@ -1,20 +1,28 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Stack,
   TextField,
-  Button,
   Typography,
   Divider,
   InputAdornment,
   IconButton,
 } from "@mui/material";
 import { Check, Close, Visibility, VisibilityOff } from "@mui/icons-material";
+import { Button } from "@nextui-org/button";
+import { useAppContext } from "@/app/hooks/useAppContext";
+import { useUpdateUserDetails, useUserById } from "@/app/api";
+import { toast } from "sonner";
 type User = {
   firstName: string;
   lastName: string;
   email: string;
 };
-const Profile = (props: User) => {
+const Profile = () => {
+  const [
+    {
+      user: { id, email },
+    },
+  ] = useAppContext();
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   // Add state for password visibility
   const [showPasswords, setShowPasswords] = useState({
@@ -22,19 +30,40 @@ const Profile = (props: User) => {
     new: false,
     confirm: false,
   });
-
-  const [firstName, setFirstName] = useState(props?.firstName || "");
-  const [lastName, setLastName] = useState(props?.lastName || "");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+
+  const { data: user, isSuccess: userSuccess } = useUserById(id);
+  const { mutate: updateUser, isPending: updatingUser } =
+    useUpdateUserDetails();
 
   // Add toggle function for password visibility
   const togglePasswordVisibility = (field: keyof typeof showPasswords) => {
     setShowPasswords((prev) => ({ ...prev, [field]: !prev[field] }));
   };
 
+  const handleSaveChanges = () => {
+    updateUser(
+      {
+        id,
+        first_name: firstName,
+        last_name: lastName,
+      },
+      {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message);
+        },
+        onError: (error) => {
+          toast.error((error as any)?.display_message);
+          console.error("Failed to update user details", error);
+        },
+      }
+    );
+  };
   const handleSavePassword = () => {
     if (newPassword !== confirmPassword) {
       setError("Passwords do not match");
@@ -42,7 +71,12 @@ const Profile = (props: User) => {
     }
     setError("");
   };
-
+  useEffect(() => {
+    if (userSuccess) {
+      setFirstName(user?.data?.first_name);
+      setLastName(user?.data?.last_name);
+    }
+  }, [userSuccess]);
   return (
     <Stack width={"100%"} gap={4}>
       <Typography variant="h6">Profile</Typography>
@@ -66,15 +100,18 @@ const Profile = (props: User) => {
           onChange={(e) => setLastName(e.target.value)}
         />
         <Button
-          variant="contained"
-          sx={{ minWidth: 150 }}
+          style={{ minWidth: 150 }}
+          className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
           disabled={
-            (firstName === props?.firstName && lastName === props?.lastName) ||
+            (firstName === user?.data?.first_name &&
+              lastName === user?.data?.last_name) ||
             !firstName ||
             !lastName
           }
+          onPress={handleSaveChanges}
+          isLoading={updatingUser}
         >
-          Save Changes
+          {updatingUser ? "Saving..." : "Save Changes"}
         </Button>
       </Stack>
       <Stack direction="row" gap={1} alignItems="center">
@@ -82,16 +119,17 @@ const Profile = (props: User) => {
           Email
         </Typography>
         <Typography variant="body1" sx={{ flex: 1 }}>
-          {props?.email}
+          {email}
         </Typography>
       </Stack>
       <Divider />
       {!showPasswordChange ? (
         <Stack direction="row" justifyContent="flex-end">
           <Button
-            variant="outlined"
-            sx={{ minWidth: 150 }}
-            onClick={() => setShowPasswordChange(true)}
+            variant="bordered"
+            className="hover:bg-primary-main hover:text-white"
+            style={{ minWidth: 150 }}
+            onPress={() => setShowPasswordChange(true)}
           >
             Change Password
           </Button>
@@ -205,11 +243,7 @@ const Profile = (props: User) => {
                   ),
                 }}
                 // error={currentPassword.length > 0 && currentPassword.length < 8}
-                helperText={
-                  currentPassword.length > 0 && currentPassword.length < 8
-                    ? "Incorrect password"
-                    : ""
-                }
+                helperText={false ? "Incorrect password" : ""}
               />
               <TextField
                 label="New Password"
@@ -270,16 +304,16 @@ const Profile = (props: User) => {
           </Stack>
           <Stack direction="row" justifyContent="flex-end" gap={1}>
             <Button
-              variant="outlined"
-              sx={{ minWidth: 100 }}
-              onClick={() => setShowPasswordChange(false)}
+              variant="bordered"
+              style={{ minWidth: 100 }}
+              onPress={() => setShowPasswordChange(false)}
             >
               Cancel
             </Button>
             <Button
-              sx={{ minWidth: 100 }}
-              variant="contained"
-              onClick={handleSavePassword}
+              style={{ minWidth: 100 }}
+              className="bg-primary-dark text-white cursor-pointer"
+              onPress={handleSavePassword}
               disabled={!currentPassword || !newPassword || !confirmPassword}
             >
               Update

@@ -16,6 +16,7 @@ import MenuItem from "@mui/material/MenuItem";
 import { useUnits, useUpdateSalesOrderItem } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { InputLabel, Typography } from "@mui/material";
+import { Spinner } from "@nextui-org/spinner";
 import { toast } from "sonner";
 
 interface EditItemProps {
@@ -74,7 +75,9 @@ const EditLineItem = ({
             toast.success(display_message);
           },
           onError: (error) => {
-            toast.error(error.message);
+            toast.error(
+              (error as any).display_message || (error as any).internal_message
+            );
             console.error("Failed to update sales order item", error);
           },
         }
@@ -103,7 +106,9 @@ const EditLineItem = ({
     <ModalContent>
       {(onClose) => (
         <>
-          <ModalHeader className="flex flex-col gap-1">Update Item</ModalHeader>
+          <ModalHeader className="flex items-center gap-1">
+            Update Item
+          </ModalHeader>
           <ModalBody>
             <Stack gap={2}>
               <Autocomplete
@@ -187,17 +192,30 @@ const EditLineItem = ({
               </Stack>
             </Stack>
           </ModalBody>
-          <ModalFooter className="pt-0">
-            <Button className="border bg-transparent" onPress={onClose}>
-              Cancel
-            </Button>
-            <Button
-              className="bg-primary-main text-white"
-              onPress={handleUpdate}
-              isLoading={updatingSalesOrderItem}
-            >
-              Update
-            </Button>
+          <ModalFooter className="pt-0 justify-between">
+            <div>
+              {!salesOrder.item_id && (
+                <Spinner
+                  classNames={{
+                    circle2: "border-b-secondary-light",
+                    circle1: "border-b-secondary-light",
+                  }}
+                  size="md"
+                />
+              )}
+            </div>
+            <div className="flex gap-2">
+              <Button className="border bg-transparent" onPress={onClose}>
+                Cancel
+              </Button>
+              <Button
+                className="bg-primary-main text-white"
+                onPress={handleUpdate}
+                isLoading={updatingSalesOrderItem}
+              >
+                Update
+              </Button>
+            </div>
           </ModalFooter>
         </>
       )}
