@@ -325,15 +325,24 @@ export const useRefreshCustomers = () => {
 export const useCustomerConfirm = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (customerId: string) =>
+    mutationFn: ({
+      customer_id,
+      salesOrder_id,
+    }: {
+      customer_id: string;
+      salesOrder_id: string;
+    }) =>
       postData(
         VERSION1 +
           COMPANY +
           SALES_ORDERS +
-          `/${customerId}` +
+          `/${salesOrder_id}` +
           CUSTOMER_VALIDATION +
           CONFIRM,
-        "PUT"
+        "PUT",
+        {
+          customer_id,
+        }
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });

@@ -15,7 +15,13 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-const CustomerUnavailable = ({ style }: { style: any }) => {
+const CustomerUnavailable = ({
+  salesOrder_id,
+  style,
+}: {
+  salesOrder_id: string;
+  style: any;
+}) => {
   const router = useRouter();
   const { mutate: refresh, isPending: refreshingCustomers } =
     useRefreshCustomers();
@@ -41,17 +47,20 @@ const CustomerUnavailable = ({ style }: { style: any }) => {
   };
   const handleSubmit = () => {
     if (customer) {
-      confirm(customer.id, {
-        onSuccess: ({ display_message }) => {
-          toast.success(display_message);
-        },
-        onError: (error) => {
-          toast.error(
-            (error as any).display_message || (error as any).internal_message
-          );
-          console.error("Failed to confirm customer", error);
-        },
-      });
+      confirm(
+        { salesOrder_id, customer_id: customer.id },
+        {
+          onSuccess: ({ display_message }) => {
+            toast.success(display_message);
+          },
+          onError: (error) => {
+            toast.error(
+              (error as any).display_message || (error as any).internal_message
+            );
+            console.error("Failed to confirm customer", error);
+          },
+        }
+      );
     }
   };
   useEffect(() => {
@@ -110,7 +119,7 @@ const CustomerUnavailable = ({ style }: { style: any }) => {
           className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
           onClick={handleSubmit}
           isLoading={confirming}
-          disabled={!customer}
+          isDisabled={!customer}
         >
           Confirm
         </Button>

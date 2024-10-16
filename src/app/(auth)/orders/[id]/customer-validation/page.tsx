@@ -57,7 +57,10 @@ const CustomerValidationPage = () => {
             />
           )}
         </Stack>
-        <CustomerUnavailable style={{ flex: 2 }} />
+        <CustomerUnavailable
+          salesOrder_id={order?.data?.id || ""}
+          style={{ flex: 2 }}
+        />
       </Box>
     </Stack>
   );
