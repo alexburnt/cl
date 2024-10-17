@@ -27,7 +27,7 @@ const IntegrationCards = ({
           key={item.name}
           {...item}
           isDisabled={
-            isIntegrated && item.status !== integrationStatus.CONNECTED
+            isIntegrated && item.erp_connection_status !== integrationStatus.CONNECTED
           }
           onClick={onClick}
         />
