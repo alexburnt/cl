@@ -32,6 +32,15 @@ import { Button } from "@nextui-org/button";
 import { toast } from "sonner";
 import { integrationStatus } from "@/app/utils/constants";
 
+const ERPConnectionStatusColors: {
+  [key in keyof typeof integrationStatus]: string;
+} = {
+  CONNECTED: COLORS.GREEN_COLOR,
+  NOT_CONNECTED: COLORS.RED_COLOR,
+  IN_PROGRESS: COLORS.PROCESS_TEXT,
+  FAILED: COLORS.RED_COLOR,
+};
+
 const Integrations = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [isIntegrated, setIsIntegrated] = useState(false);
@@ -289,7 +298,16 @@ const Integrations = () => {
               >
                 Status
               </Typography>
-              <Typography variant="body1" color={"success.main"}>
+              <Typography
+                variant="body1"
+                sx={{
+                  color: activeIntegration
+                    ? ERPConnectionStatusColors[
+                        activeIntegration.erp_connection_status
+                      ]
+                    : "inherit",
+                }}
+              >
                 {!!activeIntegration
                   ? integrationStatus[activeIntegration.erp_connection_status]
                   : ""}
@@ -330,7 +348,7 @@ const Integrations = () => {
             <ActiveIntegration />
           ) : newIntegration ? (
             <NewIntegration />
-          ) : (
+          ) : erpSuccess ? (
             <Stack gap={2}>
               <Stack>
                 {!isIntegrated && (
@@ -355,6 +373,8 @@ const Integrations = () => {
                 onClick={handleIntegrationClick}
               />
             </Stack>
+          ) : (
+            <></>
           )}
         </CSSTransition>
       </TransitionGroup>

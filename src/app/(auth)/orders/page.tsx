@@ -74,7 +74,8 @@ export default function Orders() {
           justifyContent={"center"}
           height={"100%"}
         >
-          {currency} {row?.price_details?.total}
+          {currency}
+          {row?.price_details?.total}
         </Typography>
       ),
     },
@@ -148,7 +149,7 @@ export default function Orders() {
       <Stack direction="row" justifyContent={"space-between"} mb={1.5}>
         <Box></Box>
         <Stack direction={"row"} gap={1} alignItems={"center"}>
-          <Typography variant="body2">Add sales order</Typography>
+          <Typography variant="body2">Create sales order</Typography>
           <Button
             size="sm"
             isIconOnly

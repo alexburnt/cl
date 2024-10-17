@@ -52,14 +52,24 @@ const Login = () => {
         alignItems={"center"}
         sx={{ overflow: "hidden" }}
       >
-        <Image
+        <Stack
+          width={"100%"}
+          flex={1}
+          borderRadius={4}
+          sx={{
+            backgroundImage: `url(/images/login.png)`,
+            backgroundSize: "cover",
+            backgroundRepeat: "no-repeat",
+          }}
+        ></Stack>
+        {/* <Image
           src="/images/login.png"
           alt="Login"
           layout="responsive"
           objectFit="contain"
           width={theme.breakpoints.values.sm}
           height={0}
-        />
+        /> */}
       </Stack>
 
       {/* Right side - Form and logo section */}
@@ -69,13 +79,13 @@ const Login = () => {
           py={8}
           px={5}
           borderRadius={4}
-          spacing={2}
           sx={{
             border: (theme) => `1px solid ${theme.palette.primary.main}`,
           }}
           minHeight={700}
           minWidth={490}
           gap={4}
+          justifyContent={"center"}
           onSubmit={handleSubmit}
         >
           {/* Logo section */}
@@ -83,7 +93,7 @@ const Login = () => {
             <Image
               src="/images/logo.png"
               alt="Logo"
-              width={250}
+              width={200}
               height={150}
               style={{ marginBottom: "20px", objectFit: "contain" }}
             />

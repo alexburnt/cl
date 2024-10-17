@@ -14,7 +14,7 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider theme={theme}>
         <AppProvider>
-          <NextUIProvider>
+          <NextUIProvider className="h-full">
             <main className="light" style={{ display: "flex", height: "100%" }}>
               {children}
             </main>

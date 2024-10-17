@@ -40,7 +40,7 @@ const Card = ({ onClick, isDisabled, ...props }: CardProps) => {
             sx={{ width: "100%", height: "100%", objectFit: "contain" }}
           />
         </CardContent>
-        {status === integrationStatus.CONNECTED && (
+        {erp_connection_status === integrationStatus.CONNECTED && (
           <Typography
             variant="h6"
             sx={{

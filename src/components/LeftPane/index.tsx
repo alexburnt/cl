@@ -72,7 +72,7 @@ const Sidebar: React.FC = () => {
       key={item.name}
       className={`group w-full justify-start text-md  ${
         pathname.includes(item.path)
-          ? "bg-secondary-main text-white"
+          ? "bg-primary-dark text-white"
           : "bg-transparent hover:bg-secondary-light"
       }`}
       startContent={item.icon}

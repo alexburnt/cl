@@ -7,11 +7,19 @@ import { lightBlue } from "@mui/material/colors";
 import { formatDate } from "@/components/date";
 import PriceDetails from "@/components/PriceDetails";
 import { useSalesOrder } from "@/app/api";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 const OrderPage = () => {
   const params = useParams();
+  const [{ currency }] = useAppContext();
   const { data, isLoading } = useSalesOrder(params.id as string);
   const headers = [
+    {
+      field: "",
+      headerName: "#",
+      renderCell: ({ i }: { i: number }) => <>{i + 1}</>,
+      width: 30,
+    },
     {
       field: "code",
       headerName: "Item Code",
@@ -42,7 +50,12 @@ const OrderPage = () => {
       field: "price",
       headerName: "Price",
       headerStyles: { textAlign: "center" },
-      styles: { textAlign: "center" },
+      renderCell: ({ row }: { row: any }) => (
+        <Typography variant="body2" fontWeight={500} textAlign={"center"}>
+          {currency}
+          {row.price}
+        </Typography>
+      ),
     },
     {
       field: "quantity",
@@ -55,6 +68,12 @@ const OrderPage = () => {
       headerName: "Total",
       headerStyles: { textAlign: "center" },
       styles: { textAlign: "center" },
+      renderCell: ({ row }: { row: any }) => (
+        <Typography variant="body2" fontWeight={500}>
+          {currency}
+          {row.total}
+        </Typography>
+      ),
     },
   ];
   return (
@@ -93,9 +112,17 @@ const OrderPage = () => {
               </Typography>
               <Typography
                 variant="body1"
-                sx={{ color: "success.main", fontWeight: 600 }}
+                sx={{
+                  color: "success.main",
+                  fontWeight: 600,
+                  textTransform: "capitalize",
+                }}
               >
-                {isLoading ? <Skeleton variant="text" /> : data?.data?.status}
+                {isLoading ? (
+                  <Skeleton variant="text" />
+                ) : (
+                  data?.data?.status?.toLocaleLowerCase()
+                )}
               </Typography>
             </Stack>
             <Stack>

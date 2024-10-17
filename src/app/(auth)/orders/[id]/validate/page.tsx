@@ -28,6 +28,7 @@ import { useDisclosure } from "@nextui-org/modal";
 import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { toast } from "sonner";
+import { useAppContext } from "@/app/hooks/useAppContext";
 const AntSwitch = styled(Switch)(({ theme }) => ({
   width: 28,
   height: 16,
@@ -78,6 +79,7 @@ const AntSwitch = styled(Switch)(({ theme }) => ({
 const VerificationPage = () => {
   const router = useRouter();
   const params = useParams();
+  const [{ currency }] = useAppContext();
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -133,9 +135,6 @@ const VerificationPage = () => {
       headerStyles: {
         fontSize: 14,
       },
-      styles: {
-        px: 1,
-      },
     },
     {
       field: "uom",
@@ -156,6 +155,12 @@ const VerificationPage = () => {
       styles: {
         textAlign: "center",
       },
+      renderCell: ({ row }: { row: any }) => (
+        <Typography variant="body2" fontWeight={500}>
+          {currency}
+          {row.price}
+        </Typography>
+      ),
     },
     {
       field: "quantity",
@@ -189,6 +194,7 @@ const VerificationPage = () => {
           justifyContent={"center"}
           height={"100%"}
         >
+          {currency}
           {row?.total}
         </Typography>
       ),
@@ -312,7 +318,7 @@ const VerificationPage = () => {
           </IconButton>
         </Stack>
       </Stack>
-      <Stack direction={"row"} gap={4}>
+      <Stack direction={"row"}>
         <Collapse in={docCompare} orientation="horizontal">
           <Stack
             sx={{
@@ -321,6 +327,7 @@ const VerificationPage = () => {
               borderRadius: 3,
               p: 4,
               maxWidth: 520,
+              mr: 4,
               ...(!docCompare && { maxHeight: 10 }),
             }}
           >
@@ -369,7 +376,7 @@ const VerificationPage = () => {
               isLoading={confirmingOrder}
               isDisabled={orderLoading}
             >
-              Confirm Orders
+              Confirm Order
             </Button>
           </Stack>
         </Stack>

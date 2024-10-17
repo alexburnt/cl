@@ -6,6 +6,7 @@ const apiFetch = async (endpoint: string, options?: any) => {
     "Content-Type": "application/json",
     Authorization: `Bearer ${metaData?.access_token}`,
     "X-TENANT-ID": metaData?.tenant_id,
+    time_zone_offset: metaData?.timezone_offset,
     ...(options.headers || {}),
   };
   if (options?.headers?.["Content-Type"] === "multipart/form-data")
