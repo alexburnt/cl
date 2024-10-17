@@ -59,6 +59,9 @@ export const postData = (
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ANNUAL_REVENUE,
+  AUTH,
+  AVAILABLE_ERP,
+  CALLBACK,
   COMPANY,
   CONFIRM,
   CONSTANT_RANGE,
@@ -68,10 +71,15 @@ import {
   CUSTOMERS,
   DELIVERY_DETAILS,
   EMPLOYEE_RANGE,
+  ERP,
   ITEMS,
   LINE_ITEMS,
   LOGIN,
+  NYLAS,
+  ORDER_DESK,
+  PASSWORD,
   REFRESH,
+  ROLE,
   SALES_ORDERS,
   UOM,
   USERS,
@@ -83,8 +91,10 @@ import {
   Customer,
   CustomerItems,
   DeliveryDetails,
+  Integration,
   IResponse,
   LoginCredentials,
+  OrderDesk,
   SalesOrder,
   User,
 } from "./types";
@@ -104,6 +114,26 @@ export const useLogin = () => {
       // Handle login error
       console.error("Login failed", error);
     },
+  });
+};
+
+// integration callback
+export const useIntegrationCallback = (query: string) => {
+  return useQuery<IResponse<any>>({
+    queryKey: ["callback"],
+    queryFn: () => getData(VERSION1 + COMPANY + ERP + CALLBACK + query),
+    refetchOnWindowFocus: false,
+    enabled: false,
+  });
+};
+
+// nylad callback
+export const useNylasCallback = (query: string) => {
+  return useQuery<IResponse<any>>({
+    queryKey: ["callback"],
+    queryFn: () => getData(VERSION1 + NYLAS + CALLBACK + query),
+    refetchOnWindowFocus: false,
+    enabled: false,
   });
 };
 
@@ -362,6 +392,28 @@ export const useCustomerItems = (customerId: string) => {
   });
 };
 
+// fetch all users from the company
+export const useAllUsers = () => {
+  return useQuery<IResponse<User[]>>({
+    queryKey: ["allUsers"],
+    queryFn: () => getData(VERSION1 + COMPANY + USERS),
+    refetchOnWindowFocus: false,
+  });
+};
+// add user
+export const useAddUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (user: Omit<User, "id" | "full_name">) =>
+      postData(VERSION1 + COMPANY + USERS, "POST", user),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["allUsers"] });
+    },
+    onError: (error) => {
+      console.error("Failed to add user", error);
+    },
+  });
+};
 // get user by user id
 export const useUserById = (userId: string) => {
   return useQuery<IResponse<User>>({
@@ -374,7 +426,7 @@ export const useUserById = (userId: string) => {
 export const useUpdateUserDetails = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (user: User) =>
+    mutationFn: (user: Pick<User, "id" | "first_name" | "last_name">) =>
       postData(VERSION1 + COMPANY + USERS + `/${user.id}`, "PUT", {
         first_name: user.first_name,
         last_name: user.last_name,
@@ -384,6 +436,128 @@ export const useUpdateUserDetails = () => {
     },
     onError: (error) => {
       console.error("Failed to update user details", error);
+    },
+  });
+};
+// change user password
+export const useChangeUserPassword = () => {
+  return useMutation({
+    mutationFn: ({
+      userId,
+      data,
+    }: {
+      userId: string;
+      data: { old_password: string; new_password: string };
+    }) =>
+      postData(
+        VERSION1 + COMPANY + USERS + `/${userId}` + PASSWORD,
+        "PUT",
+        data
+      ),
+    onError: (error) => {
+      console.error("Failed to change user password", error);
+    },
+  });
+};
+// update user role
+export const useUpdateUserRole = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      userId,
+      user_role,
+    }: {
+      userId: string;
+      user_role: "ADMIN" | "OPERATOR";
+    }) =>
+      postData(
+        VERSION1 +
+          COMPANY +
+          USERS +
+          `/${userId}` +
+          ROLE +
+          `?user_role=${user_role}`,
+        "PUT"
+      ),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["allUsers"] });
+    },
+    onError: (error) => {
+      console.error("Failed to update user role", error);
+    },
+  });
+};
+
+// get order desk email
+export const useGetOrderDeskEmails = () => {
+  return useQuery<IResponse<OrderDesk>>({
+    queryKey: ["orderDeskEmails"],
+    queryFn: () => getData(VERSION1 + COMPANY + ORDER_DESK),
+  });
+};
+// update order desk email
+export const useAddOrderDeskEmail = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ data }: { data: { email: string } }) =>
+      postData(VERSION1 + COMPANY + ORDER_DESK, "POST", data),
+    onError: (error) => {
+      console.error("Failed to update order desk email", error);
+    },
+  });
+};
+// delete order desk email
+export const useDeleteOrderDeskEmail = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }: { id: string }) =>
+      postData(VERSION1 + COMPANY + ORDER_DESK + `/${id}`, "DELETE"),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["orderDeskEmails"] });
+    },
+    onError: (error) => {
+      console.error("Failed to delete order desk email", error);
+    },
+  });
+};
+
+// get ERP data
+export const useGetERPData = () => {
+  return useQuery<IResponse<Integration>>({
+    queryKey: ["erpData"],
+    queryFn: () => getData(VERSION1 + COMPANY + ERP),
+    refetchOnWindowFocus: false,
+  });
+};
+// get Available ERP data
+export const useGetAvailableERPData = () => {
+  return useQuery<IResponse<any>>({
+    queryKey: ["availableErpData"],
+    queryFn: () => getData(VERSION1 + AVAILABLE_ERP),
+    enabled: false,
+  });
+};
+// delete ERP data
+export const useDeleteERPData = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => postData(VERSION1 + COMPANY + ERP, "DELETE"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["erpData"] });
+    },
+    onError: (error) => {
+      console.error("Failed to delete ERP data", error);
+    },
+  });
+};
+// add ERP data
+export const useAddERPData = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ data }: { data: any }) =>
+      postData(VERSION1 + COMPANY + ERP + AUTH, "POST", data),
+    onError: (error) => {
+      console.error("Failed to add ERP data", error);
     },
   });
 };

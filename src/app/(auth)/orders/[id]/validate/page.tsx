@@ -367,7 +367,7 @@ const VerificationPage = () => {
               className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
               onClick={handleConfirm}
               isLoading={confirmingOrder}
-              disabled={orderLoading}
+              isDisabled={orderLoading}
             >
               Confirm Orders
             </Button>

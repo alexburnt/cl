@@ -8,39 +8,39 @@ import {
   MenuItem,
   TextField,
   SelectChangeEvent,
+  Skeleton,
 } from "@mui/material";
 import { Button } from "@nextui-org/button";
+import { useAddUser, useAllUsers, useUpdateUserRole } from "@/app/api";
+import { User } from "@/app/types";
+import { toast } from "sonner";
 
-interface TeamMember {
-  id: string;
-  name: string;
-  email: string;
-  role: "Admin" | "Operator";
-}
-
-interface NewMember extends Partial<TeamMember> {
-  firstName: string;
-  lastName: string;
-}
+type ROLE = "ADMIN" | "OPERATOR";
 
 const memberAccess = [
   {
-    role: "Admin",
+    role: "ADMIN",
+    label: "Admin",
     description: "Full access",
   },
   {
-    role: "Operator",
+    role: "OPERATOR",
+    label: "Operator",
     description: "Process orders",
   },
 ];
 
 const TeamMember = ({
   id,
-  name,
+  full_name,
   email,
-  role,
+  user_role,
   onChange,
-}: TeamMember & { onChange: (value: "Admin" | "Operator") => void }) => (
+  onDelete,
+}: User & {
+  onChange: (value: ROLE) => void;
+  onDelete: (id: string) => void;
+}) => (
   <Box
     sx={{
       display: "flex",
@@ -51,99 +51,143 @@ const TeamMember = ({
   >
     <Stack>
       <Typography variant="subtitle1" fontWeight={600}>
-        {name}
+        {full_name}
       </Typography>
       <Typography variant="body2" color="text.secondary">
         {email}
       </Typography>
     </Stack>
-    <Select
-      value={role}
-      variant="standard"
-      sx={{
-        minWidth: 180,
-        textAlign: "right",
-        color: "text.secondary",
-        fontSize: 14,
-        "&:before": { borderBottom: "none" },
-        "&:after": { borderBottom: "none" },
-        "&:hover:not(.Mui-disabled):before": { borderBottom: "none" },
-      }}
-      renderValue={(value) => value}
-      onChange={(e: SelectChangeEvent<string>) =>
-        onChange(e.target.value as "Admin" | "Operator")
-      }
-    >
-      {memberAccess.map(({ role, description }) => (
-        <MenuItem value={role} key={role}>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              width: "100%",
-              gap: 1,
-            }}
-          >
-            <Typography variant="body2">{role}</Typography>
-            <Typography
-              variant="body2"
-              sx={{ color: "text.secondary", fontStyle: "italic" }}
+    <Box>
+      <Select
+        value={user_role}
+        variant="standard"
+        sx={{
+          minWidth: 0,
+          textAlign: "right",
+          color: "text.secondary",
+          fontSize: 14,
+          "&:before": { borderBottom: "none" },
+          "&:after": { borderBottom: "none" },
+          "&:hover:not(.Mui-disabled):before": { borderBottom: "none" },
+        }}
+        renderValue={(value) =>
+          value?.slice(0, 1) + value?.slice(1).toLocaleLowerCase()
+        }
+        onChange={(e: SelectChangeEvent<string>) =>
+          onChange(e.target.value as ROLE)
+        }
+      >
+        {memberAccess.map(({ role, description, label }) => (
+          <MenuItem value={role} key={role}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                width: "100%",
+                gap: 1,
+              }}
             >
-              {description}
-            </Typography>
-          </Box>
-        </MenuItem>
-      ))}
-    </Select>
+              <Typography variant="body2">{label}</Typography>
+              <Typography
+                variant="body2"
+                sx={{ color: "text.secondary", fontStyle: "italic" }}
+              >
+                {description}
+              </Typography>
+            </Box>
+          </MenuItem>
+        ))}
+      </Select>
+      {/* <Button
+        size="sm"
+        radius="full"
+        className="border p-1 bg-transparent"
+        onClick={() => onDelete(id)}
+        isIconOnly
+      >
+        <Box
+          component="img"
+          src="/icons/trash.png"
+          sx={{ width: 18, height: 18, objectFit: "contain" }}
+        />
+      </Button> */}
+    </Box>
   </Box>
 );
 
-const Team = ({ members }: { members: TeamMember[] }) => {
+const Team = () => {
   const [isInviting, setIsInviting] = useState(false);
   const [isChanging, setIsChanging] = useState(false);
-  const [newMember, setNewMember] = useState<NewMember>({
-    id: "",
-    firstName: "",
-    lastName: "",
+  const [newMember, setNewMember] = useState<Omit<User, "id" | "full_name">>({
+    first_name: "",
+    last_name: "",
     email: "",
-    role: "Admin",
+    user_role: "ADMIN",
   });
-  const [editedMember, setEditedMember] = useState<TeamMember | null>(null);
+  const [editedMember, setEditedMember] = useState<User | null>(null);
 
+  const { data: users, isLoading: usersLoading } = useAllUsers();
+  const { mutate: updateRole, isPending: updatingRole } = useUpdateUserRole();
+  const { mutate: addNewMember, isPending: addingMember } = useAddUser();
+
+  const handleAddNewMember = () => {
+    if (!newMember.first_name || !newMember.last_name || !newMember.email) {
+      toast.error("Please fill in all the required fields.");
+      return;
+    }
+    addNewMember(newMember, {
+      onSuccess: ({ display_message }) => {
+        toast.success(display_message);
+        setNewMember({
+          first_name: "",
+          last_name: "",
+          email: "",
+          user_role: "ADMIN",
+        });
+        setIsInviting(false);
+      },
+      onError: (error) => {
+        console.error("Failed to add new member", error);
+        toast.error((error as any)?.display_message);
+      },
+    });
+  };
+
+  const handleRoleUpdate = () => {
+    if (editedMember) {
+      updateRole(
+        { userId: editedMember.id, user_role: editedMember.user_role },
+        {
+          onSuccess: ({ display_message }) => {
+            toast.success(display_message);
+          },
+          onError: (error) => {
+            console.error("Failed to update role", error);
+            toast.error((error as any)?.display_message);
+          },
+        }
+      );
+      setIsChanging(false);
+    }
+  };
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     setNewMember((prev) => ({ ...prev, [name]: value }));
   };
   const handleRoleChange = (event: SelectChangeEvent<string>) => {
     const { value } = event.target;
-    setNewMember((prev) => ({ ...prev, role: value as "Admin" | "Operator" }));
+    setNewMember((prev) => ({ ...prev, role: value as ROLE }));
   };
-  const handleEdit = (member: TeamMember) => {
+  const handleEdit = (member: User) => {
     setIsChanging(true);
     setEditedMember(member);
   };
-  const handleSave = () => {
-    if (editedMember) {
-      // onSave(editedMember);
-      setIsChanging(false);
-    }
-  };
-  const handleAdd = () => {
-    // onAdd(newMember);
-    setNewMember({
-      id: "",
-      firstName: "",
-      lastName: "",
-      email: "",
-      role: "Admin",
-    });
-    setIsInviting(false);
-  };
-  const isDisabled = members.length === 0 || !isChanging;
+  const handleUserDelete = (id: string) => {};
+  const isDisabled = users?.data?.length === 0 || !isChanging;
 
   useEffect(() => {
     setIsChanging(false);
-  }, [members, isInviting]);
+  }, [users?.data, isInviting]);
   if (isInviting) {
     return (
       <Stack gap={2}>
@@ -156,8 +200,8 @@ const Team = ({ members }: { members: TeamMember[] }) => {
           </Typography>
           <TextField
             sx={{ minWidth: 300 }}
-            name="firstName"
-            value={newMember.firstName}
+            name="first_name"
+            value={newMember.first_name}
             onChange={handleInputChange}
             size="small"
           />
@@ -168,8 +212,8 @@ const Team = ({ members }: { members: TeamMember[] }) => {
           </Typography>
           <TextField
             sx={{ minWidth: 300 }}
-            name="lastName"
-            value={newMember.lastName}
+            name="last_name"
+            value={newMember.last_name}
             onChange={handleInputChange}
             size="small"
           />
@@ -191,13 +235,13 @@ const Team = ({ members }: { members: TeamMember[] }) => {
           </Typography>
           <Select
             sx={{ minWidth: 300 }}
-            name="role"
-            value={newMember.role}
+            name="user_role"
+            value={newMember.user_role}
             onChange={handleRoleChange}
             size="small"
             renderValue={(value) => value}
           >
-            {memberAccess.map(({ role, description }) => (
+            {memberAccess.map(({ role, description, label }) => (
               <MenuItem value={role} key={role}>
                 <Box
                   sx={{
@@ -206,7 +250,7 @@ const Team = ({ members }: { members: TeamMember[] }) => {
                     width: "100%",
                   }}
                 >
-                  <Typography>{role}</Typography>
+                  <Typography>{label}</Typography>
                   <Typography
                     sx={{ color: "text.secondary", fontStyle: "italic" }}
                   >
@@ -228,13 +272,14 @@ const Team = ({ members }: { members: TeamMember[] }) => {
           </Button>
           <Button
             style={{ width: 100 }}
-            color="primary"
-            onPress={handleAdd}
-            disabled={
-              !newMember.firstName || !newMember.lastName || !newMember.email
+            className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+            onPress={handleAddNewMember}
+            isLoading={addingMember}
+            isDisabled={
+              !newMember.first_name || !newMember.last_name || !newMember.email
             }
           >
-            Save
+            {addingMember ? "Saving..." : "Save"}
           </Button>
         </Stack>
       </Stack>
@@ -245,19 +290,40 @@ const Team = ({ members }: { members: TeamMember[] }) => {
     <Stack width={"100%"} gap={2}>
       <Typography variant="h6">Team</Typography>
       <Box>
-        {members.map((member, index) => (
-          <React.Fragment key={member.email}>
-            <TeamMember
-              {...(editedMember && editedMember.id === member.id
-                ? editedMember
-                : member)}
-              onChange={(value: "Admin" | "Operator") =>
-                handleEdit({ ...member, role: value })
-              }
-            />
-            {index < members.length - 1 && <Divider />}
-          </React.Fragment>
-        ))}
+        {usersLoading ? (
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              my: 2,
+            }}
+          >
+            <Stack>
+              <Skeleton variant="text" width={150} />
+              <Skeleton variant="text" width={200} />
+            </Stack>
+            <Skeleton variant="text" width={100} />
+          </Box>
+        ) : (
+          <>
+            {users?.data?.map((member, index) => (
+              <React.Fragment key={member.email}>
+                <TeamMember
+                  {...(editedMember && editedMember.id === member.id
+                    ? editedMember
+                    : member)}
+                  onChange={(value: ROLE) =>
+                    handleEdit({ ...member, user_role: value })
+                  }
+                  onDelete={handleUserDelete}
+                />
+                {index < users?.data?.length - 1 && <Divider />}
+              </React.Fragment>
+            ))}
+          </>
+        )}
+
         <Divider />
       </Box>
       <Stack direction="row" justifyContent="space-between" sx={{ mt: 2 }}>
@@ -271,10 +337,11 @@ const Team = ({ members }: { members: TeamMember[] }) => {
         <Button
           style={{ width: 140 }}
           className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-          onPress={handleSave}
-          disabled={isDisabled}
+          onPress={handleRoleUpdate}
+          isLoading={updatingRole}
+          isDisabled={isDisabled}
         >
-          Save changes
+          {updatingRole ? "Saving..." : "Save changes"}
         </Button>
       </Stack>
     </Stack>

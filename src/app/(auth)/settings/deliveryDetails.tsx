@@ -115,7 +115,7 @@ const DeliveryDetails = () => {
         <Button
           className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
           onPress={handleSubmit}
-          disabled={!isDirty}
+          isDisabled={!isDirty}
         >
           Save changes
         </Button>

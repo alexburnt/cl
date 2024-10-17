@@ -1,57 +1,108 @@
 import React, { useState } from "react";
+import { Stack, Typography, Box, Divider, TextField } from "@mui/material";
 import {
-  Stack,
-  Typography,
-  Box,
-  IconButton,
-  Divider,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-} from "@mui/material";
+  useAddOrderDeskEmail,
+  useDeleteOrderDeskEmail,
+  useGetOrderDeskEmails,
+} from "@/app/api";
+import { Button } from "@nextui-org/button";
+import { ModalDialog } from "@/components/Modals/ModalDialog";
+import {
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  useDisclosure,
+} from "@nextui-org/modal";
+import { Spinner } from "@nextui-org/spinner";
+import { toast } from "sonner";
 
-const OrderEmails = ({
-  emails,
-  onDelete,
-}: {
-  emails: {
-    id: string;
-    email: string;
-  }[];
-  onDelete: (id: string) => void;
-}) => {
+const OrderEmails = () => {
   const [newEmail, setNewEmail] = useState("");
-  const [openModal, setOpenModal] = useState(false);
+  const { isOpen, onOpen, onClose } = useDisclosure();
   const [emailToDelete, setEmailToDelete] = useState<{
     id: string;
     email: string;
   } | null>(null);
+  const {
+    data: orderDeskEmails,
+    isLoading: orderDeskEmailsLoading,
+    refetch,
+  } = useGetOrderDeskEmails();
+  const { mutate: addOrderDeskEmail, isPending: addingEmail } =
+    useAddOrderDeskEmail();
+  const { mutate: deleteOrderDeskEmail, isPending: deletingEmail } =
+    useDeleteOrderDeskEmail();
+
+  const handleAddEmail = () => {
+    if (newEmail) {
+      addOrderDeskEmail(
+        { data: { email: newEmail } },
+        {
+          onSuccess: ({ data }) => {
+            const parseData = JSON.parse(data || {});
+            const loginWindow = window.open(
+              parseData?.redirect_url,
+              "nylas_login",
+              "location=0, height=900, width=400"
+            );
+            var timer = setInterval(function () {
+              if (loginWindow?.closed) {
+                clearInterval(timer);
+                refetch();
+              }
+            }, 100);
+            setNewEmail("");
+          },
+          onError: (error) => {
+            toast.error((error as any)?.display_message);
+            console.error("Failed to add order desk email", error);
+          },
+        }
+      );
+    }
+  };
+
+  const handleDelete = () => {
+    if (emailToDelete) {
+      deleteOrderDeskEmail(
+        { id: emailToDelete.id },
+        {
+          onSuccess: ({ display_message }) => {
+            toast.success(display_message);
+            setEmailToDelete(null);
+          },
+          onError: (error) => {
+            toast.error((error as any)?.display_message);
+            console.error("Failed to delete order desk email", error);
+          },
+          onSettled: () => {
+            onClose();
+          },
+        }
+      );
+    }
+  };
 
   const handleDeleteClick = (id: string, email: string) => {
     setEmailToDelete({ id, email });
-    setOpenModal(true);
-  };
-
-  const handleConfirmDelete = () => {
-    if (emailToDelete) {
-      onDelete(emailToDelete.id);
-    }
-    setOpenModal(false);
-    setEmailToDelete(null);
-  };
-  const handleAddEmail = () => {
-    if (newEmail) {
-      // onAdd(newEmail);
-      setNewEmail("");
-    }
+    onOpen();
   };
 
   return (
     <Stack width={"100%"} gap={2}>
-      <Typography variant="h6">Order desk emails</Typography>
+      <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <Typography variant="h6">Order desk emails</Typography>
+        {orderDeskEmailsLoading && (
+          <Spinner
+            classNames={{
+              circle2: "border-b-secondary-light",
+              circle1: "border-b-secondary-light",
+            }}
+            size="md"
+          />
+        )}
+      </Stack>
       <Stack direction="row" gap={2} mb={2}>
         <TextField
           placeholder="Add emails customers send orders to"
@@ -60,11 +111,17 @@ const OrderEmails = ({
           onChange={(e) => setNewEmail(e.target.value)}
           sx={{ flexGrow: 1 }}
         />
-        <Button variant="contained" color="primary" sx={{ minWidth: 120 }}>
-          Connect
+        <Button
+          style={{ minWidth: 120 }}
+          className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+          isDisabled={!newEmail}
+          isLoading={addingEmail}
+          onPress={handleAddEmail}
+        >
+          {addingEmail ? "Connecting..." : "Connect"}
         </Button>
       </Stack>
-      {emails.map(({ id, email }, index) => (
+      {orderDeskEmails?.data?.order_desk_emails?.map(({ id, email }) => (
         <React.Fragment key={id}>
           <Box
             display="flex"
@@ -76,49 +133,58 @@ const OrderEmails = ({
               <Typography color="success.main" mr={1}>
                 Connected
               </Typography>
-              <IconButton
-                size="small"
-                sx={{
-                  backgroundColor: (theme) => theme.palette.grey[100],
-                  p: 1,
-                }}
+              <Button
+                size="sm"
+                radius="full"
+                className="border p-1 bg-transparent"
                 onClick={() => handleDeleteClick(id, email)}
+                isIconOnly
               >
                 <Box
                   component="img"
                   src="/icons/trash.png"
                   sx={{ width: 18, height: 18, objectFit: "contain" }}
                 />
-              </IconButton>
+              </Button>
             </Box>
           </Box>
           <Divider />
         </React.Fragment>
       ))}
       {/* Delete email modal */}
-      <Dialog
-        open={openModal}
-        onClose={() => setOpenModal(false)}
-        sx={{
-          "& .MuiDialog-paper": {
-            borderRadius: 3,
-          },
-        }}
-      >
-        <DialogTitle>Delete email</DialogTitle>
-        <DialogContent>
-          Are you sure you want to delete{" "}
-          <strong>{emailToDelete?.email}</strong>?
-        </DialogContent>
-        <DialogActions>
-          <Button variant="outlined" onClick={() => setOpenModal(false)}>
-            Cancel
-          </Button>
-          <Button variant="contained" onClick={handleConfirmDelete}>
-            Delete
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <ModalDialog open={isOpen} onClose={onClose} isDismissable={true}>
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="flex items-center gap-1">
+                Delete Confirmation
+              </ModalHeader>
+              <ModalBody>
+                <Typography>
+                  Are you sure you want to delete the email{" "}
+                  <strong>{emailToDelete?.email}</strong>?
+                </Typography>
+              </ModalBody>
+              <ModalFooter className="pt-0 gap-2">
+                <Button
+                  variant="bordered"
+                  className="bg-transparent"
+                  onPress={onClose}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className="bg-red-400 text-white"
+                  onPress={handleDelete}
+                  isLoading={deletingEmail}
+                >
+                  {deletingEmail ? "Deleting..." : "Yes, Delete"}
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </ModalDialog>
     </Stack>
   );
 };

@@ -4,78 +4,137 @@ import {
   Typography,
   Divider,
   Box,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
   TextField,
   Chip,
 } from "@mui/material";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import { COLORS } from "../../Theme";
 import { Integration } from "@/app/types";
 import { ArrowBackIosNew } from "@mui/icons-material";
 import { CSSTransition, TransitionGroup } from "react-transition-group";
 import "./integrations.css"; // Created this file for custom transitions
-const instructions = [
-  "Go to your Google My Business account.",
-  "Navigate to the 'Settings' section.",
-  "Scroll down to the 'API Integrations' section.",
-  "Click on 'Manage API Clients'.",
-  "Click on 'Create new client ID'.",
-  "Fill in the required fields and click on 'Create'.",
-  "Copy the 'Client ID' and 'Client Secret' and paste them into the fields below.",
-];
-const Integrations = ({ integrations }: { integrations: Integration[] }) => {
+import {
+  useAddERPData,
+  useDeleteERPData,
+  useGetAvailableERPData,
+  useGetERPData,
+} from "@/app/api";
+import { ModalDialog } from "@/components/Modals/ModalDialog";
+import {
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  useDisclosure,
+} from "@nextui-org/modal";
+import { Button } from "@nextui-org/button";
+import { toast } from "sonner";
+import { integrationStatus } from "@/app/utils/constants";
+
+const Integrations = () => {
+  const { isOpen, onOpen, onClose } = useDisclosure();
   const [isIntegrated, setIsIntegrated] = useState(false);
   const [activeIntegration, setActiveIntegration] =
     useState<Integration | null>(null);
   const [newIntegration, setNewIntegration] = useState<Integration | null>(
     null
   );
-  const [properties, setProperties] = useState<Integration["properties"]>([]);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const {
+    data: erpData,
+    isLoading: erpLoading,
+    isSuccess: erpSuccess,
+    refetch: erpRefetch,
+  } = useGetERPData();
+  const {
+    data: availableERPData,
+    isLoading: availableERPLoading,
+    refetch: refetchAvailableERP,
+  } = useGetAvailableERPData();
+  const { mutate: deleteERPData, isPending: deletingERP } = useDeleteERPData();
+  const { mutate: addERPData, isPending: addingERP } = useAddERPData();
+
+  const handleAdd = (integration: Integration) => {
+    addERPData(
+      { data: integration },
+      {
+        onSuccess: ({ data }) => {
+          setActiveIntegration(integration);
+          const loginWindow = window.open(
+            data.connectionUrl,
+            "integration",
+            "location=0, height=900, width=400"
+          );
+          var timer = setInterval(function () {
+            if (loginWindow?.closed) {
+              clearInterval(timer);
+              erpRefetch();
+            }
+          }, 100);
+        },
+        onError: (error) => {
+          toast.error((error as any)?.display_message);
+          console.error("Failed to add ERP data", error);
+        },
+      }
+    );
+  };
+
+  const handleDelete = () => {
+    deleteERPData(undefined, {
+      onSuccess: ({ display_message }) => {
+        setActiveIntegration(null);
+        toast.success(display_message);
+      },
+      onError: (error) => {
+        toast.error((error as any)?.display_message);
+        console.error("Failed to delete ERP data", error);
+      },
+      onSettled() {
+        onClose();
+      },
+    });
+  };
 
   const handleIntegrationClick = (item: Integration) => {
     setTimeout(() => {
       setNewIntegration(item);
-      setProperties(item.properties);
     }, 300);
   };
 
   const handleBackClick = () => {
     setTimeout(() => {
       setNewIntegration(null);
-      setProperties([]);
     }, 300);
   };
 
   const handleDeleteClick = () => {
-    setDeleteModalOpen(true);
+    onOpen();
   };
 
-  const handleDeleteConfirm = () => {
-    // TODO: Implement delete logic here
-    setDeleteModalOpen(false);
-    setActiveIntegration(null);
-  };
-
-  const handleDeleteCancel = () => {
-    setDeleteModalOpen(false);
-  };
+  useEffect(() => {
+    if (erpSuccess) {
+      const isSuccess =
+        erpData?.data &&
+        erpData?.data?.erp_connection_status !== "NOT_CONNECTED";
+      if (isSuccess) setActiveIntegration(erpData?.data);
+      else refetchAvailableERP();
+      setIsIntegrated(!!isSuccess);
+    } else {
+      refetchAvailableERP();
+    }
+  }, [erpSuccess, erpData]);
 
   const NewIntegration = () => {
     const handleConnectClick = (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
+      if (!newIntegration) return;
       const formData = new FormData(event.currentTarget);
-      const updatedProperties = properties.map((prop) => ({
+      const updatedProperties = newIntegration.properties.map((prop) => ({
         ...prop,
-        value: formData.get(prop.name) as string,
+        property_value: formData.get(prop.property_key) as string,
       }));
-      console.log({ ...newIntegration, properties: updatedProperties });
+      handleAdd({ ...newIntegration, properties: updatedProperties });
     };
 
     return (
@@ -86,12 +145,12 @@ const Integrations = ({ integrations }: { integrations: Integration[] }) => {
           alignItems="center"
           gap={1}
         >
-          <IconButton
-            size="medium"
-            onClick={handleBackClick}
-            sx={{
-              backgroundColor: (theme) => theme.palette.secondary.light,
-            }}
+          <Button
+            isIconOnly
+            size="md"
+            radius="full"
+            onPress={handleBackClick}
+            className="bg-secondary-light"
           >
             <ArrowBackIosNew
               sx={{
@@ -99,7 +158,7 @@ const Integrations = ({ integrations }: { integrations: Integration[] }) => {
                 fontSize: 14,
               }}
             />
-          </IconButton>
+          </Button>
           <Typography variant="h6">Add Integration</Typography>
         </Stack>
         <Stack direction="row" gap={2} sx={{ minHeight: 220, p: 2, my: 4 }}>
@@ -108,7 +167,7 @@ const Integrations = ({ integrations }: { integrations: Integration[] }) => {
             <Stack alignItems="center">
               <Box
                 component="img"
-                src={newIntegration?.logo_url}
+                src={newIntegration?.logo}
                 sx={{ width: 180, height: 180, objectFit: "contain" }}
               />
             </Stack>
@@ -142,23 +201,36 @@ const Integrations = ({ integrations }: { integrations: Integration[] }) => {
             gap={2}
             justifyContent="center"
           >
-            {newIntegration?.properties?.map((property) => (
-              <TextField
-                key={property.name}
-                size="small"
-                type={property.type}
-                label={property.name}
-                autoComplete="off"
-                name={property.name}
-                inputProps={{
-                  autoComplete: "new-password",
-                }}
-                defaultValue={property.value}
-              />
-            ))}
+            {newIntegration?.properties?.map(
+              ({
+                property_name,
+                property_value,
+                property_type,
+                property_key,
+              }) => (
+                <TextField
+                  key={property_name}
+                  size="small"
+                  type={property_type}
+                  label={property_name}
+                  autoComplete="off"
+                  name={property_key}
+                  inputProps={{
+                    autoComplete: "new-password",
+                  }}
+                  defaultValue={property_value}
+                  required
+                />
+              )
+            )}
             <Stack alignItems="flex-end" mt={2}>
-              <Button sx={{ width: 100 }} variant="contained" type="submit">
-                Connect
+              <Button
+                variant="solid"
+                className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+                type="submit"
+                isLoading={addingERP}
+              >
+                {addingERP ? "Connecting..." : "Connect"}
               </Button>
             </Stack>
           </Stack>
@@ -177,47 +249,38 @@ const Integrations = ({ integrations }: { integrations: Integration[] }) => {
           alignItems="center"
           gap={1}
         >
-          {/* <IconButton
-                size="medium"
-                onClick={handleBackClick}
-                sx={{
-                  backgroundColor: (theme) => theme.palette.secondary.light,
-                }}
-              >
-                <ArrowBackIosNew
-                  sx={{
-                    color: (theme) => theme.palette.primary.dark,
-                    fontSize: 14,
-                  }}
-                />
-              </IconButton> */}
           <Typography variant="h6">Integration</Typography>
         </Stack>
         <Stack direction="row" gap={2} sx={{ minHeight: 220, p: 2, my: 4 }}>
           <Box
             component="img"
-            src={activeIntegration?.logo_url}
+            src={activeIntegration?.logo}
             sx={{ width: 180, height: 180, objectFit: "contain" }}
           />
           <Divider sx={{ mx: 2 }} orientation="vertical" flexItem />
           <Stack flex={1} gap={1}>
             <Typography variant="h6">{activeIntegration?.name}</Typography>
-            {activeIntegration?.properties?.map((property) => (
-              <Stack direction="row" gap={2} key={property.name}>
-                <Typography
-                  variant="body1"
-                  sx={{ minWidth: 120 }}
-                  fontWeight={600}
-                >
-                  {property.name}
-                </Typography>
-                <Typography variant="body1">
-                  {property.type == "password"
-                    ? property.value.replaceAll(/./g, "*")
-                    : property.value}
-                </Typography>
-              </Stack>
-            ))}
+            {activeIntegration?.properties?.map(
+              ({
+                property_name,
+                property_key,
+                property_value,
+                property_type,
+              }) => (
+                <Stack direction="row" gap={2} key={property_key}>
+                  <Typography
+                    variant="body1"
+                    sx={{ minWidth: 120 }}
+                    fontWeight={600}
+                  >
+                    {property_name}
+                  </Typography>
+                  <Typography variant="body1">
+                    {property_type == "password" ? "*****" : property_value}
+                  </Typography>
+                </Stack>
+              )
+            )}
             <Stack direction="row" gap={2}>
               <Typography
                 variant="body1"
@@ -227,21 +290,26 @@ const Integrations = ({ integrations }: { integrations: Integration[] }) => {
                 Status
               </Typography>
               <Typography variant="body1" color={"success.main"}>
-                {activeIntegration?.status
-                  ? activeIntegration.status.charAt(0).toUpperCase() +
-                    activeIntegration.status.slice(1).toLowerCase()
+                {!!activeIntegration
+                  ? integrationStatus[activeIntegration.erp_connection_status]
                   : ""}
               </Typography>
             </Stack>
           </Stack>
           <Box>
-            <IconButton size="small" onClick={handleDeleteClick}>
+            <Button
+              isIconOnly
+              size="sm"
+              radius="full"
+              className="bg-transparent border"
+              onPress={handleDeleteClick}
+            >
               <Box
                 component="img"
                 src="/icons/trash.png"
                 sx={{ width: 20, height: 20, objectFit: "contain" }}
               />
-            </IconButton>
+            </Button>
           </Box>
         </Stack>
         <Divider sx={{ my: 2 }} />
@@ -282,7 +350,7 @@ const Integrations = ({ integrations }: { integrations: Integration[] }) => {
                 <Typography variant="h6">Available Integrations</Typography>
               </Stack>
               <IntegrationCards
-                integrations={integrations}
+                integrations={availableERPData?.data}
                 isIntegrated={isIntegrated}
                 onClick={handleIntegrationClick}
               />
@@ -291,36 +359,38 @@ const Integrations = ({ integrations }: { integrations: Integration[] }) => {
         </CSSTransition>
       </TransitionGroup>
       {/* Delete Confirmation Modal */}
-      <Dialog
-        open={deleteModalOpen}
-        onClose={handleDeleteCancel}
-        sx={{
-          "& .MuiDialog-paper": {
-            borderRadius: 3,
-          },
-        }}
-      >
-        <DialogTitle>Confirm Deletion</DialogTitle>
-        <DialogContent>
-          Are you sure you want to delete this integration?
-        </DialogContent>
-        <DialogActions>
-          <Button
-            variant="outlined"
-            sx={{ width: 100 }}
-            onClick={handleDeleteCancel}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            sx={{ width: 100 }}
-            onClick={handleDeleteConfirm}
-          >
-            Delete
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <ModalDialog open={isOpen} onClose={onClose} isDismissable={true}>
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="flex items-center gap-1">
+                Delete Confirmation
+              </ModalHeader>
+              <ModalBody>
+                <Typography>
+                  Are you sure you want to delete this integration?
+                </Typography>
+              </ModalBody>
+              <ModalFooter className="pt-0 gap-2">
+                <Button
+                  variant="bordered"
+                  className="bg-transparent"
+                  onPress={onClose}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className="bg-red-400 text-white"
+                  onPress={handleDelete}
+                  isLoading={deletingERP}
+                >
+                  {deletingERP ? "Deleting..." : "Yes, Delete"}
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </ModalDialog>
     </>
   );
 };

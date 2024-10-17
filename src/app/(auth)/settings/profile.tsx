@@ -10,13 +10,13 @@ import {
 import { Check, Close, Visibility, VisibilityOff } from "@mui/icons-material";
 import { Button } from "@nextui-org/button";
 import { useAppContext } from "@/app/hooks/useAppContext";
-import { useUpdateUserDetails, useUserById } from "@/app/api";
+import {
+  useChangeUserPassword,
+  useUpdateUserDetails,
+  useUserById,
+} from "@/app/api";
 import { toast } from "sonner";
-type User = {
-  firstName: string;
-  lastName: string;
-  email: string;
-};
+
 const Profile = () => {
   const [
     {
@@ -37,11 +37,17 @@ const Profile = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
 
-  const { data: user, isSuccess: userSuccess } = useUserById(id);
+  const {
+    data: user,
+    isLoading: userLoading,
+    isSuccess: userSuccess,
+  } = useUserById(id);
   const { mutate: updateUser, isPending: updatingUser } =
     useUpdateUserDetails();
+  const { mutate: updatePassword, isPending: updatingPassword } =
+    useChangeUserPassword();
 
-  // Add toggle function for password visibility
+  // toggle function for password visibility
   const togglePasswordVisibility = (field: keyof typeof showPasswords) => {
     setShowPasswords((prev) => ({ ...prev, [field]: !prev[field] }));
   };
@@ -69,6 +75,24 @@ const Profile = () => {
       setError("Passwords do not match");
       return;
     }
+    updatePassword(
+      {
+        userId: id,
+        data: {
+          old_password: currentPassword,
+          new_password: newPassword,
+        },
+      },
+      {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message);
+        },
+        onError: (error) => {
+          toast.error((error as any)?.display_message);
+          console.error("Failed to change user password", error);
+        },
+      }
+    );
     setError("");
   };
   useEffect(() => {
@@ -77,6 +101,9 @@ const Profile = () => {
       setLastName(user?.data?.last_name);
     }
   }, [userSuccess]);
+  useEffect(() => {
+    setError("");
+  }, [newPassword, confirmPassword]);
   return (
     <Stack width={"100%"} gap={4}>
       <Typography variant="h6">Profile</Typography>
@@ -88,6 +115,7 @@ const Profile = () => {
           size="small"
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
+          disabled={userLoading}
         />
         <TextField
           sx={{ flex: 1 }}
@@ -98,11 +126,12 @@ const Profile = () => {
           name="last-name"
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
+          disabled={userLoading}
         />
         <Button
           style={{ minWidth: 150 }}
           className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-          disabled={
+          isDisabled={
             (firstName === user?.data?.first_name &&
               lastName === user?.data?.last_name) ||
             !firstName ||
@@ -312,9 +341,10 @@ const Profile = () => {
             </Button>
             <Button
               style={{ minWidth: 100 }}
-              className="bg-primary-dark text-white cursor-pointer"
+              className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
               onPress={handleSavePassword}
-              disabled={!currentPassword || !newPassword || !confirmPassword}
+              isLoading={updatingPassword}
+              isDisabled={!currentPassword || !newPassword || !confirmPassword}
             >
               Update
             </Button>

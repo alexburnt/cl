@@ -32,8 +32,10 @@ const deliveryTimeOptions = [
   "23:00",
 ];
 const integrationStatus = {
-  CONNECTED: "CONNECTED",
-  DISCONNECTED: "DISCONNECTED",
+  CONNECTED: "Connected",
+  NOT_CONNECTED: "Not connected",
+  IN_PROGRESS: "Connection in progress",
+  FAILED: "Failed to connect",
 };
 const settingsTabs = [
   { label: "Profile", value: "profile" },

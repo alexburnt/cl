@@ -8,8 +8,6 @@ import DeliveryDetails from "./deliveryDetails";
 import Team from "./team";
 import OrderEmails from "./orderEmails";
 import Integrations from "./integrations";
-import { Integration } from "../../types";
-import { settingsMock } from "@/app/utils/mocks";
 import { settingsTabs } from "@/app/utils/constants";
 const Page = () => {
   const [selectedTab, setSelectedTab] = useState(settingsTabs[0].value);
@@ -28,20 +26,9 @@ const Page = () => {
           {selectedTab === settingsTabs[0].value && <Profile />}
           {selectedTab === settingsTabs[1].value && <CompanyInfo />}
           {selectedTab === settingsTabs[2].value && <DeliveryDetails />}
-          {selectedTab === settingsTabs[3].value && (
-            <Team {...settingsMock.team} />
-          )}
-          {selectedTab === settingsTabs[4].value && (
-            <OrderEmails {...settingsMock.orderEmails} />
-          )}
-          {selectedTab === settingsTabs[5].value && (
-            <Integrations
-              integrations={
-                settingsMock.integrations
-                  .integrations as unknown as Integration[]
-              }
-            />
-          )}
+          {selectedTab === settingsTabs[3].value && <Team />}
+          {selectedTab === settingsTabs[4].value && <OrderEmails />}
+          {selectedTab === settingsTabs[5].value && <Integrations />}
         </Stack>
       </Stack>
     </Stack>

@@ -367,7 +367,7 @@ const CompanyInfo = () => {
           isLoading={isUpdatingCompany}
           className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
           onPress={handleSubmit}
-          disabled={!isChanged}
+          isDisabled={!isChanged}
         >
           {isUpdatingCompany ? "Saving..." : "Save Changes"}
         </Button>

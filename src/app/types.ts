@@ -8,6 +8,9 @@ export interface User {
   id: string;
   first_name: string;
   last_name: string;
+  email: string;
+  full_name: string;
+  user_role: "ADMIN" | "OPERATOR";
 }
 export interface IResponse<T> {
   data: T;
@@ -112,12 +115,17 @@ export interface SalesOrder {
 export interface Integration {
   id: string;
   name: string;
-  logo_url: string;
-  status: keyof typeof integrationStatus;
+  logo: string;
+  erp_connection_status: keyof typeof integrationStatus;
   instructions: string[];
   properties: {
-    name: string;
-    value: string;
-    type: "text" | "password";
+    property_key: string;
+    property_name: string;
+    property_value: string;
+    property_type: "text" | "password";
   }[];
+}
+export interface OrderDesk {
+  order_desk_emails: { id: string; email: string }[];
+  order_desk_phone: string;
 }

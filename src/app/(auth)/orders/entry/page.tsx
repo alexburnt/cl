@@ -227,7 +227,7 @@ const OrderEntry: React.FC = () => {
             variant="solid"
             className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
             onPress={handleProcessClick}
-            disabled={!customer || !(!!fileValue || !!textValue)}
+            isDisabled={!customer || !(!!fileValue || !!textValue)}
             isLoading={isCreatingOrder}
           >
             {isCreatingOrder ? "Processing..." : "Process"}

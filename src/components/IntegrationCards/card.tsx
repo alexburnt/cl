@@ -16,7 +16,7 @@ type CardProps = Integration & {
   isDisabled?: boolean;
 };
 const Card = ({ onClick, isDisabled, ...props }: CardProps) => {
-  const { name, logo_url, status } = props;
+  const { name, logo, erp_connection_status } = props;
   return (
     <MuiCard
       sx={{
@@ -35,7 +35,7 @@ const Card = ({ onClick, isDisabled, ...props }: CardProps) => {
         <CardContent>
           <Box
             component="img"
-            src={logo_url}
+            src={logo}
             alt={name}
             sx={{ width: "100%", height: "100%", objectFit: "contain" }}
           />
@@ -58,8 +58,7 @@ const Card = ({ onClick, isDisabled, ...props }: CardProps) => {
               fontSize="small"
               sx={{ color: COLORS.GREEN_COLOR }}
             />
-            {status.slice(0, 1).toLocaleUpperCase() +
-              status.slice(1).toLocaleLowerCase()}
+            {integrationStatus[erp_connection_status]}
           </Typography>
         )}
       </CardActionArea>

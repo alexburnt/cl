@@ -11,7 +11,7 @@ const ModalDialog = ({
   open: boolean;
   onClose: () => void;
   isDismissable?: boolean;
-  handleOpenChange: (isOpen: boolean) => void;
+  handleOpenChange?: (isOpen: boolean) => void;
   children: ReactNode;
 }) => {
   return (
