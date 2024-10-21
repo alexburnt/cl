@@ -226,17 +226,21 @@ const VerificationPage = () => {
             <Edit className="text-primary-main" fontSize="small" />
           </Button>
           <Button
-            className="bg-white border"
-            isIconOnly
             size="sm"
             radius="full"
+            className="border p-1 bg-transparent hover:bg-primary-light"
             onClick={() => {
               setEditItem(row);
               setModalMode("delete");
               onOpen();
             }}
+            isIconOnly
           >
-            <Delete className="text-primary-main" fontSize="small" />
+            <Box
+              component="img"
+              src="/icons/trash.png"
+              sx={{ width: 18, height: 18, objectFit: "contain" }}
+            />
           </Button>
         </Stack>
       ),
@@ -351,7 +355,6 @@ const VerificationPage = () => {
             isLoading={orderLoading}
             data={order?.data?.line_items}
             isPagination={false}
-            noHoverHighlight={true}
             showAddNewItem={showAddNewItem}
             handleCloseAddNewItem={handleCloseAddNewItem}
             customerId={order?.data?.customer_id}
@@ -376,7 +379,7 @@ const VerificationPage = () => {
               isLoading={confirmingOrder}
               isDisabled={orderLoading}
             >
-              Confirm Order
+              Confirm order
             </Button>
           </Stack>
         </Stack>

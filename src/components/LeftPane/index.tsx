@@ -1,11 +1,23 @@
 "use client";
-import React from "react";
-import { Drawer, List, ListItemText, ListItemIcon } from "@mui/material";
+import React, { ReactNode, useState } from "react";
+import { Drawer, List, Stack, Typography, Avatar } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { Button } from "@nextui-org/button";
+import { Popover, PopoverTrigger, PopoverContent } from "@nextui-org/popover";
+import { PowerSettingsNew, RequestPage } from "@mui/icons-material";
+import { useAppContext } from "@/app/hooks/useAppContext";
+import {
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  useDisclosure,
+} from "@nextui-org/modal";
+import { ModalDialog } from "../Modals/ModalDialog";
+
 // Custom styles for the sidebar
 const DrawerContainer = styled(Drawer)(({ theme }) => ({
   width: 160,
@@ -15,7 +27,7 @@ const DrawerContainer = styled(Drawer)(({ theme }) => ({
     width: 160,
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,
-    padding: `${theme.spacing(3)} ${theme.spacing(1)}`,
+    padding: theme.spacing(1),
     overflowX: "hidden",
     transition: theme.transitions.create("width", {
       easing: theme.transitions.easing.sharp,
@@ -35,22 +47,28 @@ const LogoContainer = styled("div")<{ open: boolean }>(({ theme }) => ({
 }));
 
 type MenuItem = {
-  name: string;
+  id: string;
+  label: string | ReactNode;
   path: string;
   icon?: React.ReactElement;
 };
 
 const topMenuItems: MenuItem[] = [
   {
-    name: "Sales orders",
+    id: "t1",
+    label: "Sales orders",
     path: "/orders",
+    icon: (
+      <RequestPage className="group-hover:rotate-45 !transition-transform" />
+    ),
   },
   // Add more top menu items here
 ];
 
 const bottomMenuItems: MenuItem[] = [
   {
-    name: "Settings",
+    id: "b1",
+    label: "Settings",
     path: "/settings",
     icon: (
       <SettingsIcon className="group-hover:rotate-45 !transition-transform" />
@@ -62,15 +80,27 @@ const bottomMenuItems: MenuItem[] = [
 const Sidebar: React.FC = () => {
   const router = useRouter();
   const pathname = usePathname();
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const { isOpen, onClose, onOpen } = useDisclosure();
+  const [
+    {
+      user: { first_name, role },
+    },
+  ] = useAppContext();
 
   const handleOptionClick = (path: string) => {
     router.push(path);
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("metaData");
+    router.push("/login");
+  };
+
   const renderMenuItem = (item: MenuItem) => (
     <Button
-      key={item.name}
-      className={`group w-full justify-start text-md  ${
+      key={item.id}
+      className={`group w-full rounded-lg justify-start text-sm px-2 ${
         pathname.includes(item.path)
           ? "bg-primary-dark text-white"
           : "bg-transparent hover:bg-secondary-light"
@@ -78,7 +108,7 @@ const Sidebar: React.FC = () => {
       startContent={item.icon}
       onClick={() => handleOptionClick(item.path)}
     >
-      {item.name}
+      {item.label}
     </Button>
   );
 
@@ -94,8 +124,101 @@ const Sidebar: React.FC = () => {
           priority={true}
         />
       </LogoContainer>
-      <List sx={{ flexGrow: 1 }}>{topMenuItems.map(renderMenuItem)}</List>
-      <List>{bottomMenuItems.map(renderMenuItem)}</List>
+      <List sx={{ flexGrow: 1 }}>
+        <Stack gap={0.5}>{topMenuItems.map(renderMenuItem)}</Stack>
+      </List>
+      <List>
+        <Stack gap={0.5}>
+          {bottomMenuItems.map(renderMenuItem)}
+          <Popover
+            placement="right-end"
+            isOpen={isPopupOpen}
+            onOpenChange={(open) => setIsPopupOpen(open)}
+          >
+            <PopoverTrigger>
+              <Button
+                size="lg"
+                className={`border border-gray-300 rounded-lg group w-full justify-start p-2 text-sm bg-transparent hover:bg-secondary-light`}
+              >
+                <Stack direction={"row"} gap={1} overflow="hidden">
+                  <Avatar
+                    className="transition-transform"
+                    src="https://avatar.iran.liara.run/public/15"
+                  />
+                  <Stack overflow="hidden">
+                    <Typography
+                      variant="body2"
+                      textAlign="left"
+                      fontWeight={600}
+                      overflow="hidden"
+                      textOverflow="ellipsis"
+                      title={first_name}
+                    >
+                      {first_name}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      textAlign="left"
+                      className="capitalize"
+                    >
+                      {role?.toLocaleLowerCase()}
+                    </Typography>
+                  </Stack>
+                </Stack>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="min-w-40 py-3">
+              <Stack className="w-full" gap={0.5}>
+                {/* <Button
+                  variant="light"
+                  radius="sm"
+                  className="justify-start px-1 items-center border border-transparent hover:border-gray-300 data-[hover=true]:bg-transparent"
+                  startContent={<Business fontSize="small" />}
+                >
+                  Change company
+                </Button> */}
+                <Button
+                  variant="light"
+                  radius="sm"
+                  className="justify-start px-1 items-center border border-transparent hover:border-red-600 data-[hover=true]:bg-transparent hover:text-red-600"
+                  startContent={<PowerSettingsNew fontSize="small" />}
+                  onClick={() => {
+                    setIsPopupOpen(false);
+                    onOpen();
+                  }}
+                >
+                  Log out
+                </Button>
+              </Stack>
+            </PopoverContent>
+          </Popover>
+        </Stack>
+      </List>
+      {/* Logout confirmation modal */}
+      <ModalDialog open={isOpen} onClose={onClose}>
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="flex flex-col gap-1">Logout</ModalHeader>
+              <ModalBody>
+                Are you sure you want to logout from this application?
+              </ModalBody>
+              <ModalFooter>
+                <Button className="border bg-transparent" onPress={onClose}>
+                  Cancel
+                </Button>
+                <Button
+                  className="bg-red-400 text-white"
+                  startContent={<PowerSettingsNew fontSize="small" />}
+                  onPress={handleLogout}
+                >
+                  Yes, Logout
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </ModalDialog>
     </DrawerContainer>
   );
 };

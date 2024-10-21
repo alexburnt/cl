@@ -15,7 +15,7 @@ export default function OrdersLayout({
       <Stack direction={"row"} alignItems={"center"} gap={1}>
         {pathname !== "/orders" && pathname !== "/orders/entry" && (
           <IconButton
-            size="medium"
+            size="small"
             onClick={() => router.push("/orders")}
             sx={{
               backgroundColor: (theme) => theme.palette.secondary.light,

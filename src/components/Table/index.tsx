@@ -35,7 +35,8 @@ interface ITable {
     | undefined;
   styles?: any | Record<string, string | number>;
   isPagination?: boolean;
-  noHoverHighlight?: boolean;
+  getRowClasses?: (row: any) => string;
+  onRowClick?: (row: any, i: number) => void;
   page?: number;
   totalPages?: number;
   handleChangePage?: (
@@ -59,7 +60,8 @@ const Table = ({
   handleChangePage,
   showAddNewItem = false,
   handleCloseAddNewItem,
-  noHoverHighlight,
+  getRowClasses,
+  onRowClick,
   customerId,
 }: ITable) => {
   const theme = useTheme();
@@ -135,7 +137,8 @@ const Table = ({
               data?.map((row, i, arr) => (
                 <TableRow
                   key={row.id + i.toString()}
-                  className={noHoverHighlight ? "" : `hover:bg-primary-light`}
+                  className={getRowClasses?.(row) || ""}
+                  onClick={() => onRowClick?.(row, i)}
                 >
                   {headers?.map(({ field, renderCell, styles }, index) => (
                     <TableCell
@@ -143,7 +146,7 @@ const Table = ({
                       sx={{
                         py: 1,
                         px: 2,
-                        border: "0.5px solid #D8D8D8",
+                        border: "0.5px solid #f7f0f0",
                         borderBottomLeftRadius:
                           i === arr.length - 1 && index === 0 ? 8 : 0,
                         borderBottomRightRadius:

@@ -12,6 +12,7 @@ import {
 import { useLogin } from "../api";
 import { useRouter } from "next/navigation";
 import { Button } from "@nextui-org/button";
+import { ActionNeeded } from "../utils/constants";
 
 const Login = () => {
   const theme = useTheme();
@@ -36,7 +37,20 @@ const Login = () => {
       login(
         { email, password },
         {
-          onSuccess: () => router.push("/"),
+          onSuccess: ({ data }) => {
+            const action = data?.action_needed;
+            switch (action) {
+              case ActionNeeded.PASSWORD_CHANGE_NEEDED:
+                router.push("/change-password");
+                break;
+              case ActionNeeded.EMAIL_VERIFICATION_NEEDED:
+                router.push("/email-verification");
+                break;
+              default:
+                router.push("/");
+                break;
+            }
+          },
           onError: (err) => {
             setSubmitted(false);
           },
@@ -147,10 +161,10 @@ const Login = () => {
               justifyContent="space-between"
               alignItems="center"
             >
-              <FormControlLabel
+              {/* <FormControlLabel
                 control={<Checkbox size="small" />}
                 label="Remember me"
-              />
+              /> */}
               {/* <Button
                 sx={{
                   color: COLORS.BLUE_COLOR,
@@ -176,6 +190,7 @@ const Login = () => {
               variant="solid"
               size="md"
               className="bg-primary-dark text-white min-h-11 disabled:opacity-50"
+              isDisabled={submitted && isSuccess}
             >
               {submitted && isSuccess ? "Welcome back!" : "Sign in"}
             </Button>

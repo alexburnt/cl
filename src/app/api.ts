@@ -1,12 +1,20 @@
 // apiService.js
 const apiFetch = async (endpoint: string, options?: any) => {
   const { method = "GET", body } = options;
+  const offset = new Date().getTimezoneOffset();
+  const hours = Math.abs(parseInt((offset / 60).toString()))
+    .toString()
+    .padStart(2, "0");
+  const minutes = Math.abs(offset % 60)
+    .toString()
+    .padStart(2, "0");
+  const sign = offset <= 0 ? "+" : "-";
   const metaData = JSON.parse(localStorage.getItem("metaData") || "{}");
   const headers = {
     "Content-Type": "application/json",
     Authorization: `Bearer ${metaData?.access_token}`,
     "X-TENANT-ID": metaData?.tenant_id,
-    time_zone_offset: metaData?.timezone_offset,
+    time_zone_offset: `${sign}${hours}:${minutes}`,
     ...(options.headers || {}),
   };
   if (options?.headers?.["Content-Type"] === "multipart/form-data")
@@ -63,6 +71,7 @@ import {
   AUTH,
   AVAILABLE_ERP,
   CALLBACK,
+  CHANGE_PASSWORD,
   COMPANY,
   CONFIRM,
   CONSTANT_RANGE,
@@ -84,6 +93,7 @@ import {
   SALES_ORDERS,
   UOM,
   USERS,
+  VERIFY_EMAIL,
   VERSION1,
 } from "./utils/apiUrls";
 import {
@@ -117,6 +127,34 @@ export const useLogin = () => {
     },
   });
 };
+// change temp password
+export const useChangeTempPassword = () => {
+  return useMutation({
+    mutationFn: (data: {
+      email: string;
+      new_password: string;
+      tenant_id: string;
+    }) => postData(VERSION1 + USERS + CHANGE_PASSWORD, "PUT", data),
+    onError: (error) => {
+      // Handle change temp password error
+      console.error("Change temp password failed", error);
+    },
+  });
+};
+// verify email
+export const useVerifyEmail = () => {
+  return useMutation({
+    mutationFn: (data: {
+      email: string;
+      verificationCode: number;
+      tenantId: string;
+    }) => postData(VERSION1 + USERS + VERIFY_EMAIL, "POST", data),
+    onError: (error) => {
+      // Handle verify email error
+      console.error("Verify email failed", error);
+    },
+  });
+};
 
 // integration callback
 export const useIntegrationCallback = (query: string) => {
@@ -127,7 +165,6 @@ export const useIntegrationCallback = (query: string) => {
     enabled: false,
   });
 };
-
 // nylad callback
 export const useNylasCallback = (query: string) => {
   return useQuery<IResponse<any>>({
@@ -192,11 +229,14 @@ export const useSalesOrders = (filters?: { page?: string }) => {
   return useQuery({
     queryKey: ["saleorders", filters],
     queryFn: () => {
+      const newFilters = Object.entries(filters || {}).filter(
+        ([key, value]) => !!value
+      );
       return getData(
         VERSION1 +
           COMPANY +
           SALES_ORDERS +
-          (filters ? "?" + new URLSearchParams(filters).toString() : "")
+          (newFilters ? "?" + new URLSearchParams(newFilters).toString() : "")
       );
     },
   });

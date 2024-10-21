@@ -1,16 +1,19 @@
 "use client";
 import Table from "@/components/Table";
-import { Box, IconButton, Stack, Typography } from "@mui/material";
+import { Stack, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
-import { Add, ArrowForwardIos } from "@mui/icons-material";
+import { Add } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
 import StatusChip from "@/components/StatusChip";
 import { formatDate } from "@/components/date";
-import { useSalesOrders } from "@/app/api";
-import { SalesOrder } from "@/app/types";
+import { useCustomers, useSalesOrders } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { Button } from "@nextui-org/button";
 import { useEffect, useState } from "react";
+import { Select, SelectItem } from "@nextui-org/select";
+import { DateRangePicker } from "@nextui-org/date-picker";
+import { getLocalTimeZone } from "@internationalized/date";
+import { format } from "date-fns";
 
 type Filters = {
   page?: string;
@@ -18,12 +21,14 @@ type Filters = {
 
 export default function Orders() {
   const router = useRouter();
+  const [date, setDate] = useState<any>(null);
   const [{ currency }] = useAppContext();
   const [filters, setFilters] = useState<Filters>({
     page: "0",
   });
 
   const { data, isLoading, refetch } = useSalesOrders(filters);
+  const { data: customers, isLoading: customerLoading } = useCustomers();
 
   const headers = [
     {
@@ -61,6 +66,13 @@ export default function Orders() {
       ),
     },
     {
+      field: "sales_order_date",
+      headerName: "Sales order date",
+      headerStyles: { textAlign: "center" },
+      renderCell: ({ row }: { row: any }) =>
+        formatDate(row?.sales_order_date, "center", false),
+    },
+    {
       field: "total",
       headerName: "Total",
       headerStyles: { textAlign: "center" },
@@ -80,13 +92,6 @@ export default function Orders() {
       ),
     },
     {
-      field: "sales_order_date",
-      headerName: "Sales order date",
-      headerStyles: { textAlign: "center" },
-      renderCell: ({ row }: { row: any }) =>
-        formatDate(row?.sales_order_date, "center", false),
-    },
-    {
       field: "status",
       headerName: "Status",
       headerStyles: { textAlign: "center" },
@@ -95,42 +100,6 @@ export default function Orders() {
       renderCell: ({ row }: { row: any }) => (
         <StatusChip status={row.status as keyof typeof Status} />
       ),
-    },
-    {
-      field: ".",
-      headerName: "",
-      width: 50,
-      renderCell: ({ row }: { row: SalesOrder }) =>
-        row?.status?.toLocaleLowerCase() !== Status.PROCESSING ? (
-          <IconButton
-            size="small"
-            sx={{
-              backgroundColor: (theme) => theme.palette.primary.light,
-            }}
-            onClick={() =>
-              router.push(
-                `/orders/${row.id}/${
-                  Status[row?.status as keyof typeof Status] ===
-                  Status.VALIDATION_NEEDED
-                    ? "validate"
-                    : Status[row?.status as keyof typeof Status] ===
-                      Status.CUSTOMER_VALIDATION_NEEDED
-                    ? "customer-validation"
-                    : ""
-                }`
-              )
-            }
-          >
-            <ArrowForwardIos
-              fontSize="small"
-              sx={{
-                width: 14,
-                height: 14,
-                color: (theme) => theme.palette.primary.dark,
-              }}
-            />
-          </IconButton>
-        ) : null,
     },
   ];
   const handleChangePage = (
@@ -144,10 +113,101 @@ export default function Orders() {
     refetch();
   }, [filters]);
 
+  useEffect(() => {
+    if (!!date?.start && !!date?.end)
+      setFilters((prev) => ({
+        ...prev,
+        start_date: format(date.start.toDate(getLocalTimeZone()), "dd-MM-yyyy"),
+        end_date: format(date.end.toDate(getLocalTimeZone()), "dd-MM-yyyy"),
+      }));
+  }, [date]);
+
   return (
-    <Box>
+    <Stack>
       <Stack direction="row" justifyContent={"space-between"} mb={1.5}>
-        <Box></Box>
+        <Stack direction="row" flex={0.75} gap={2}>
+          {/* customers */}
+          <Select
+            size="sm"
+            label="Customer"
+            classNames={{ trigger: "bg-transparent border" }}
+            className="w-full flex-1"
+            onChange={(e) =>
+              setFilters((prev) => ({ ...prev, customer_id: e.target.value }))
+            }
+            disabled={customerLoading}
+          >
+            {customers?.data?.map((customer) => (
+              <SelectItem
+                key={customer.id}
+                classNames={{
+                  base: [
+                    "data-[hover=true]:bg-secondary-light",
+                    "data-[selectable=true]:focus:bg-secondary-light",
+                  ],
+                }}
+              >
+                {customer.name}
+              </SelectItem>
+            )) ?? []}
+          </Select>
+          {/* status */}
+          <Select
+            size="sm"
+            label="Status"
+            classNames={{ trigger: "bg-transparent border" }}
+            className="w-full flex-1"
+            renderValue={(items) =>
+              items.map((item) => (
+                <Typography
+                  variant="body2"
+                  key={item.key}
+                  className="capitalize"
+                >
+                  {item.textValue}
+                </Typography>
+              ))
+            }
+            onChange={(e) =>
+              setFilters((prev) => ({ ...prev, status: e.target.value }))
+            }
+          >
+            {Object.entries(Status).map(([key, status]) => (
+              <SelectItem
+                key={key}
+                className="capitalize"
+                classNames={{
+                  base: [
+                    "data-[hover=true]:bg-secondary-light",
+                    "data-[selectable=true]:focus:bg-secondary-light",
+                  ],
+                }}
+              >
+                {status}
+              </SelectItem>
+            ))}
+          </Select>
+          {/* date */}
+          <DateRangePicker
+            size="sm"
+            value={date}
+            classNames={{
+              inputWrapper: "bg-transparent border",
+            }}
+            calendarProps={{
+              classNames: {
+                cellButton: [
+                  "data-[selected=true]:data-[selection-start=true]:bg-primary-main",
+                  "data-[selected=true]:data-[range-selection=true]:before:bg-secondary-light",
+                  "data-[selected=true]:data-[selection-end=true]:bg-primary-main",
+                ],
+              },
+            }}
+            label="Order date"
+            className="max-w-xs"
+            onChange={setDate}
+          />
+        </Stack>
         <Stack direction={"row"} gap={1} alignItems={"center"}>
           <Typography variant="body2">Create sales order</Typography>
           <Button
@@ -166,10 +226,29 @@ export default function Orders() {
         headers={headers}
         isLoading={isLoading}
         data={data?.data?.content}
+        getRowClasses={(row) =>
+          row.status === "PROCESSING"
+            ? ""
+            : `hover:bg-primary-light cursor-pointer`
+        }
+        onRowClick={(row, i) =>
+          row.status !== "PROCESSING" &&
+          router.push(
+            `/orders/${row.id}/${
+              Status[row?.status as keyof typeof Status] ===
+              Status.VALIDATION_NEEDED
+                ? "validate"
+                : Status[row?.status as keyof typeof Status] ===
+                  Status.CUSTOMER_VALIDATION_NEEDED
+                ? "customer-validation"
+                : ""
+            }`
+          )
+        }
         totalPages={data?.data?.totalPages}
         page={data?.data?.pageable?.pageNumber + 1}
         handleChangePage={handleChangePage}
       />
-    </Box>
+    </Stack>
   );
 }
