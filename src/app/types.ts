@@ -10,7 +10,17 @@ export interface User {
   last_name: string;
   email: string;
   full_name: string;
-  user_role: "ADMIN" | "OPERATOR";
+  verified: boolean;
+  temp_password: boolean;
+  tenants: {
+    tenant_id: string;
+    tenant_identifier: string;
+    company_name: string;
+    time_zone_offset: string;
+    currency: string;
+    country: string;
+    user_role: "ADMIN" | "OPERATOR";
+  }[];
 }
 export interface IResponse<T> {
   data: T;
@@ -98,10 +108,12 @@ export interface SalesOrderItem {
 export interface SalesOrder {
   id: string;
   customer_id: string;
+  customer_account_number: string;
   sales_order_id: string;
   sales_order_number: string;
-  customer_name: string;
   sales_order_date: string;
+  customer_name: string;
+  delivery_date: string;
   total: string;
   status: keyof typeof Status;
   price_details: PriceDetails;

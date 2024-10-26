@@ -19,6 +19,7 @@ const Card = ({ onClick, isDisabled, ...props }: CardProps) => {
   const { name, logo, erp_connection_status } = props;
   return (
     <MuiCard
+      className="!shadow-lg hover:!shadow-none hover:bg-gray-50"
       sx={{
         border: `0.5px solid ${COLORS.DARK_GREY}`,
         borderRadius: 6,

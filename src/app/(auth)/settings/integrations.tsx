@@ -156,12 +156,13 @@ const Integrations = () => {
         >
           <Button
             isIconOnly
-            size="md"
+            size="sm"
             radius="full"
             onPress={handleBackClick}
             className="bg-secondary-light"
           >
             <ArrowBackIosNew
+              fontSize="small"
               sx={{
                 color: (theme) => theme.palette.primary.dark,
                 fontSize: 14,

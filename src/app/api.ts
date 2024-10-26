@@ -9,11 +9,13 @@ const apiFetch = async (endpoint: string, options?: any) => {
     .toString()
     .padStart(2, "0");
   const sign = offset <= 0 ? "+" : "-";
-  const metaData = JSON.parse(localStorage.getItem("metaData") || "{}");
+  const metaData: { access_token: string; user: User } = JSON.parse(
+    localStorage.getItem("metaData") || "{}"
+  );
   const headers = {
     "Content-Type": "application/json",
     Authorization: `Bearer ${metaData?.access_token}`,
-    "X-TENANT-ID": metaData?.tenant_id,
+    "X-TENANT-ID": metaData?.user?.tenants?.[0].tenant_id,
     time_zone_offset: `${sign}${hours}:${minutes}`,
     ...(options.headers || {}),
   };
@@ -452,6 +454,20 @@ export const useAddUser = () => {
     },
     onError: (error) => {
       console.error("Failed to add user", error);
+    },
+  });
+};
+// delete user
+export const useDeleteUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) =>
+      postData(VERSION1 + COMPANY + USERS + `/${userId}`, "DELETE"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["allUsers"] });
+    },
+    onError: (error) => {
+      console.error("Failed to delete user", error);
     },
   });
 };
