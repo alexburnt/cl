@@ -32,7 +32,11 @@ const EditLineItem = ({
   data,
   onClose,
 }: EditItemProps) => {
-  const [{ currency }] = useAppContext();
+  const [
+    {
+      activeCompany: { currency },
+    },
+  ] = useAppContext();
   const { data: units, isSuccess: unitsSuccess } = useUnits({
     id: customerId,
     enabled: !!customerId,

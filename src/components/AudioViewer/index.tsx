@@ -1,9 +1,11 @@
 import { Mic } from "@mui/icons-material";
+import { useTheme } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import React from "react";
 
 const AudioViewer = ({ url, text }: { url: string; text: string }) => {
+  const theme = useTheme();
   return (
     <>
       <Stack direction={"row"} gap={1} alignItems={"center"} mb={2}>
@@ -17,7 +19,11 @@ const AudioViewer = ({ url, text }: { url: string; text: string }) => {
             borderRadius: 4,
           }}
         >
-          <audio style={{ width: "100%" }} src={url} controls />
+          <audio
+            style={{ width: "100%", backgroundColor: theme.palette.grey[100] }}
+            src={url}
+            controls
+          />
         </Stack>
         <Stack
           sx={{

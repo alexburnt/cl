@@ -12,17 +12,26 @@ import { Button } from "@nextui-org/button";
 import { useEffect, useState } from "react";
 import { Select, SelectItem } from "@nextui-org/select";
 import { DateRangePicker } from "@nextui-org/date-picker";
-import { getLocalTimeZone } from "@internationalized/date";
+import { getLocalTimeZone, today } from "@internationalized/date";
 import { format } from "date-fns";
 
 type Filters = {
   page?: string;
+  status?: keyof typeof Status;
+  customer_id?: string;
+  start_date?: string;
+  end_date?: string;
 };
 
 export default function Orders() {
   const router = useRouter();
   const [date, setDate] = useState<any>(null);
-  const [{ currency }] = useAppContext();
+  const [dateRangeOpen, setDateRangeOpen] = useState(false);
+  const [
+    {
+      activeCompany: { currency },
+    },
+  ] = useAppContext();
   const [filters, setFilters] = useState<Filters>({
     page: "0",
   });
@@ -108,6 +117,14 @@ export default function Orders() {
   ) => {
     setFilters((prev) => ({ ...prev, page: (newPage - 1).toString() }));
   };
+  const handleDateRangeReset = () => {
+    setDate(null);
+    setDateRangeOpen(false);
+  };
+  const clearAllFilters = () => {
+    setDate(null);
+    setFilters({ page: "0" });
+  };
 
   useEffect(() => {
     refetch();
@@ -120,18 +137,49 @@ export default function Orders() {
         start_date: format(date.start.toDate(getLocalTimeZone()), "dd-MM-yyyy"),
         end_date: format(date.end.toDate(getLocalTimeZone()), "dd-MM-yyyy"),
       }));
+    else
+      setFilters((prev) => ({
+        ...prev,
+        start_date: "",
+        end_date: "",
+      }));
   }, [date]);
 
   return (
     <Stack>
       <Stack direction="row" justifyContent={"space-between"} mb={1.5}>
-        <Stack direction="row" flex={0.75} gap={2}>
+        <Stack direction="row" alignItems="center" flex={0.85} gap={2}>
           {/* customers */}
           <Select
             size="sm"
-            label="Customer"
+            aria-label="customer"
+            placeholder="Customer"
             classNames={{ trigger: "bg-transparent border" }}
             className="w-full flex-1"
+            selectedKeys={[filters.customer_id || ""]}
+            renderValue={(items) => (
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+              >
+                <Typography
+                  variant="body2"
+                  color={(theme) => theme.palette.text.secondary}
+                >
+                  Customer
+                </Typography>
+                {items.map((item) => (
+                  <Typography
+                    variant="body2"
+                    key={item.key}
+                    className="capitalize"
+                  >
+                    {item.textValue}
+                  </Typography>
+                ))}
+              </Stack>
+            )}
             onChange={(e) =>
               setFilters((prev) => ({ ...prev, customer_id: e.target.value }))
             }
@@ -154,22 +202,39 @@ export default function Orders() {
           {/* status */}
           <Select
             size="sm"
-            label="Status"
+            aria-label="status"
             classNames={{ trigger: "bg-transparent border" }}
             className="w-full flex-1"
-            renderValue={(items) =>
-              items.map((item) => (
+            placeholder="Status"
+            selectedKeys={[filters.status || ""]}
+            renderValue={(items) => (
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+              >
                 <Typography
                   variant="body2"
-                  key={item.key}
-                  className="capitalize"
+                  color={(theme) => theme.palette.text.secondary}
                 >
-                  {item.textValue}
+                  Status
                 </Typography>
-              ))
-            }
+                {items.map((item) => (
+                  <Typography
+                    variant="body2"
+                    key={item.key}
+                    className="capitalize"
+                  >
+                    {item.textValue}
+                  </Typography>
+                ))}
+              </Stack>
+            )}
             onChange={(e) =>
-              setFilters((prev) => ({ ...prev, status: e.target.value }))
+              setFilters((prev) => ({
+                ...prev,
+                status: e.target.value as Filters["status"],
+              }))
             }
           >
             {Object.entries(Status).map(([key, status]) => (
@@ -189,7 +254,10 @@ export default function Orders() {
           </Select>
           {/* date */}
           <DateRangePicker
+            isOpen={dateRangeOpen}
+            onOpenChange={setDateRangeOpen}
             size="sm"
+            aria-label="order date"
             value={date}
             classNames={{
               inputWrapper: "bg-transparent border",
@@ -203,10 +271,35 @@ export default function Orders() {
                 ],
               },
             }}
-            label="Order date"
+            CalendarBottomContent={
+              <Stack
+                direction="row"
+                alignContent="center"
+                justifyContent="space-between"
+                p={2}
+                boxSizing="border-box"
+              >
+                <Stack></Stack>
+                <Typography
+                  variant="body2"
+                  className="text-blue-600 cursor-pointer"
+                  onClick={handleDateRangeReset}
+                >
+                  Reset
+                </Typography>
+              </Stack>
+            }
             className="max-w-xs"
             onChange={setDate}
+            maxValue={today(getLocalTimeZone())}
           />
+          <Typography
+            variant="caption"
+            className="text-slate-500 underline cursor-pointer"
+            onClick={clearAllFilters}
+          >
+            Clear All
+          </Typography>
         </Stack>
         <Stack direction={"row"} gap={1} alignItems={"center"}>
           <Typography variant="body2">Create sales order</Typography>

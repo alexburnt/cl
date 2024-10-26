@@ -1,14 +1,7 @@
 "use client";
 import React, { FormEvent, useState } from "react";
 import Image from "next/image";
-import {
-  Stack,
-  TextField,
-  useTheme,
-  Checkbox,
-  FormControlLabel,
-  Typography,
-} from "@mui/material";
+import { Stack, TextField, useTheme, Typography } from "@mui/material";
 import { useLogin } from "../api";
 import { useRouter } from "next/navigation";
 import { Button } from "@nextui-org/button";
@@ -18,8 +11,8 @@ const Login = () => {
   const theme = useTheme();
   const router = useRouter();
   const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
   const [password, setPassword] = useState("");
+  const [submitted, setSubmitted] = useState(false);
   const { mutate: login, isPending, isSuccess, error } = useLogin();
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,6 +67,7 @@ const Login = () => {
             backgroundImage: `url(/images/login.png)`,
             backgroundSize: "cover",
             backgroundRepeat: "no-repeat",
+            backgroundPosition: "bottom",
           }}
         ></Stack>
         {/* <Image
@@ -184,6 +178,11 @@ const Login = () => {
 
           {/* Sign In and Sign Up buttons */}
           <Stack gap={1} className="!mt-0">
+            {!!error && (
+              <Typography color="error" variant="body2" textAlign={"center"}>
+                {(error as any)?.display_message}
+              </Typography>
+            )}
             <Button
               type="submit"
               isLoading={isPending}
@@ -194,11 +193,6 @@ const Login = () => {
             >
               {submitted && isSuccess ? "Welcome back!" : "Sign in"}
             </Button>
-            {!!error && (
-              <Typography color="error" textAlign={"center"}>
-                {(error as any)?.display_message}
-              </Typography>
-            )}
             {/* <Button
               sx={{
                 justifyContent: "flex-start",

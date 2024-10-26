@@ -12,10 +12,13 @@ const apiFetch = async (endpoint: string, options?: any) => {
   const metaData: { access_token: string; user: User } = JSON.parse(
     localStorage.getItem("metaData") || "{}"
   );
+  const activeCompany: User["tenants"][number] = JSON.parse(
+    localStorage.getItem("activeCompany") || "{}"
+  );
   const headers = {
     "Content-Type": "application/json",
     Authorization: `Bearer ${metaData?.access_token}`,
-    "X-TENANT-ID": metaData?.user?.tenants?.[0].tenant_id,
+    "X-TENANT-ID": activeCompany?.tenant_id,
     time_zone_offset: `${sign}${hours}:${minutes}`,
     ...(options.headers || {}),
   };
@@ -121,6 +124,10 @@ export const useLogin = () => {
       if (metaData) {
         // store in local storage
         localStorage.setItem("metaData", JSON.stringify(metaData));
+        localStorage.setItem(
+          "activeCompany",
+          JSON.stringify(metaData?.user?.tenants?.[0])
+        );
       }
     },
     onError: (error) => {

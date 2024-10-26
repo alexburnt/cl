@@ -13,7 +13,7 @@ const EmailVerification = () => {
   const [
     {
       user: { email },
-      tenant_id,
+      activeCompany: { tenant_id },
     },
   ] = useAppContext();
   const [verificationCode, setVerificationCode] = useState(Array(6).fill(""));

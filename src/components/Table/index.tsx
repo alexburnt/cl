@@ -200,7 +200,7 @@ const Table = ({
           <Pagination
             size="small"
             sx={{
-              backgroundColor: (theme) => theme.palette.grey[100],
+              // backgroundColor: (theme) => theme.palette.grey[100],
               borderRadius: 2,
               py: 0.75,
               "& .MuiPagination-ul": {

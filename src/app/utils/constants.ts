@@ -50,3 +50,15 @@ const settingsTabs = [
   { label: "Integrations", value: "integrations" },
 ];
 export { Status, deliveryTimeOptions, integrationStatus, settingsTabs };
+export const memberAccess = [
+  {
+    role: "ADMIN",
+    label: "Admin",
+    description: "Full access",
+  },
+  {
+    role: "OPERATOR",
+    label: "Operator",
+    description: "Process orders",
+  },
+];

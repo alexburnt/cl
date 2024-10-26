@@ -17,7 +17,11 @@ const PriceDetails = ({
   total: string;
   isLoading: boolean;
 }) => {
-  const [{ currency }] = useAppContext();
+  const [
+    {
+      activeCompany: { currency },
+    },
+  ] = useAppContext();
   return (
     <Stack alignItems={"flex-end"} gap={1} py={4}>
       <Stack gap={1}>

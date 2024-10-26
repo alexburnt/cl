@@ -21,7 +21,7 @@ const ChangePassword = () => {
   const [
     {
       user: { email },
-      tenant_id,
+      activeCompany: { tenant_id },
     },
   ] = useAppContext();
   const [newPassword, setNewPassword] = useState("");

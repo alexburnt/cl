@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { Button } from "@nextui-org/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@nextui-org/popover";
-import { PowerSettingsNew, RequestPage } from "@mui/icons-material";
+import { Business, PowerSettingsNew, RequestPage } from "@mui/icons-material";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import {
   ModalBody,
@@ -84,7 +84,8 @@ const Sidebar: React.FC = () => {
   const { isOpen, onClose, onOpen } = useDisclosure();
   const [
     {
-      user: { first_name, role },
+      user: { first_name },
+      activeCompany: { user_role: role },
     },
   ] = useAppContext();
 
@@ -94,6 +95,7 @@ const Sidebar: React.FC = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("metaData");
+    localStorage.removeItem("activeCompany");
     router.push("/login");
   };
 
@@ -131,14 +133,14 @@ const Sidebar: React.FC = () => {
         <Stack gap={0.5}>
           {bottomMenuItems.map(renderMenuItem)}
           <Popover
-            placement="right-end"
+            placement="top"
             isOpen={isPopupOpen}
             onOpenChange={(open) => setIsPopupOpen(open)}
           >
             <PopoverTrigger>
               <Button
                 size="lg"
-                className={`border border-gray-300 rounded-lg group w-full justify-start p-2 text-sm bg-transparent hover:bg-secondary-light`}
+                className={`border border-gray-300 rounded-lg group w-full justify-start p-2 text-sm bg-primary-light hover:bg-secondary-light`}
               >
                 <Stack direction={"row"} gap={1} overflow="hidden">
                   <Avatar
@@ -167,16 +169,16 @@ const Sidebar: React.FC = () => {
                 </Stack>
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="min-w-40 py-3">
+            <PopoverContent className="min-w-40 p-1">
               <Stack className="w-full" gap={0.5}>
-                {/* <Button
+                <Button
                   variant="light"
                   radius="sm"
                   className="justify-start px-1 items-center border border-transparent hover:border-gray-300 data-[hover=true]:bg-transparent"
                   startContent={<Business fontSize="small" />}
                 >
-                  Change company
-                </Button> */}
+                  Switch company
+                </Button>
                 <Button
                   variant="light"
                   radius="sm"

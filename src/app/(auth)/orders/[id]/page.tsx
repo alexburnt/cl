@@ -1,15 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import {
-  Box,
-  Collapse,
-  FormControlLabel,
-  Skeleton,
-  Stack,
-  styled,
-  Switch,
-  Typography,
-} from "@mui/material";
+import { Box, Collapse, Skeleton, Stack, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { lightBlue } from "@mui/material/colors";
@@ -21,58 +12,15 @@ import { SalesOrder } from "@/app/types";
 import AudioViewer from "@/components/AudioViewer";
 import PDFViewer from "@/components/PDFViewer";
 import TextViewer from "@/components/TextViewer";
-import { COLORS } from "@/app/Theme";
-
-const AntSwitch = styled(Switch)(({ theme }) => ({
-  width: 28,
-  height: 16,
-  padding: 0,
-  display: "flex",
-  "&:active": {
-    "& .MuiSwitch-thumb": {
-      width: 15,
-    },
-    "& .MuiSwitch-switchBase.Mui-checked": {
-      transform: "translateX(9px)",
-    },
-  },
-  "& .MuiSwitch-switchBase": {
-    padding: 2,
-    "&.Mui-checked": {
-      transform: "translateX(12px)",
-      color: "#fff",
-      "& + .MuiSwitch-track": {
-        opacity: 1,
-        backgroundColor: COLORS.GREEN_COLOR,
-        ...theme.applyStyles("dark", {
-          backgroundColor: "#177ddc",
-        }),
-      },
-    },
-  },
-  "& .MuiSwitch-thumb": {
-    boxShadow: "0 2px 4px 0 rgb(0 35 11 / 20%)",
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    transition: theme.transitions.create(["width"], {
-      duration: 200,
-    }),
-  },
-  "& .MuiSwitch-track": {
-    borderRadius: 16 / 2,
-    opacity: 1,
-    backgroundColor: "rgba(0,0,0,.25)",
-    boxSizing: "border-box",
-    ...theme.applyStyles("dark", {
-      backgroundColor: "rgba(255,255,255,.35)",
-    }),
-  },
-}));
+import DocCompareToggle from "@/components/DocCompareToggle";
 
 const OrderPage = () => {
   const params = useParams();
-  const [{ currency }] = useAppContext();
+  const [
+    {
+      activeCompany: { currency },
+    },
+  ] = useAppContext();
   const [docCompare, setDocCompare] = useState<boolean>(false);
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
@@ -156,6 +104,7 @@ const OrderPage = () => {
           gap={1}
           px={5}
         >
+          {/* sales order number and status */}
           <Stack gap={2}>
             <Stack>
               <Typography
@@ -180,10 +129,9 @@ const OrderPage = () => {
                 Status
               </Typography>
               <Typography
-                variant="body1"
+                variant="body2"
                 sx={{
                   color: "success.main",
-                  fontWeight: 600,
                   textTransform: "capitalize",
                 }}
               >
@@ -194,12 +142,15 @@ const OrderPage = () => {
                 )}
               </Typography>
             </Stack>
+          </Stack>
+          {/* Order and delivery dates */}
+          <Stack gap={2}>
             <Stack>
               <Typography
                 variant="body2"
                 sx={{ color: lightBlue[800], fontWeight: 600 }}
               >
-                Date
+                Order date
               </Typography>
               <Box>
                 {isLoading ? (
@@ -209,8 +160,23 @@ const OrderPage = () => {
                 )}
               </Box>
             </Stack>
+            <Stack>
+              <Typography
+                variant="body2"
+                sx={{ color: lightBlue[800], fontWeight: 600 }}
+              >
+                Delivery date
+              </Typography>
+              <Typography variant="body2">
+                {isLoading ? (
+                  <Skeleton variant="text" />
+                ) : (
+                  data?.data?.delivery_date
+                )}
+              </Typography>
+            </Stack>
           </Stack>
-
+          {/* Customer and account number */}
           <Stack gap={2}>
             <Stack>
               <Typography
@@ -219,7 +185,6 @@ const OrderPage = () => {
               >
                 Customer
               </Typography>
-
               <Typography variant="body2">
                 {isLoading ? (
                   <Skeleton variant="text" />
@@ -233,11 +198,29 @@ const OrderPage = () => {
                 variant="body2"
                 sx={{ color: lightBlue[800], fontWeight: 600 }}
               >
+                Account number
+              </Typography>
+              <Typography variant="body2">
+                {isLoading ? (
+                  <Skeleton variant="text" />
+                ) : (
+                  data?.data?.customer_account_number
+                )}
+              </Typography>
+            </Stack>
+          </Stack>
+          {/* shipping address */}
+          <Stack gap={2}>
+            <Stack>
+              <Typography
+                variant="body2"
+                sx={{ color: lightBlue[800], fontWeight: 600 }}
+              >
                 Shipping Address
               </Typography>
               <Typography variant="body2" maxWidth={200}>
                 {isLoading ? (
-                  <Skeleton variant="text" />
+                  <Skeleton variant="text" width={200} />
                 ) : (
                   data?.data?.shipping_address
                 )}
@@ -265,22 +248,9 @@ const OrderPage = () => {
         direction={"row"}
         justifyContent={"flex-end"}
         gap={3}
-        sx={{ mb: 2 }}
+        sx={{ my: 2 }}
       >
-        <FormControlLabel
-          sx={{
-            mr: 0,
-            gap: 1,
-          }}
-          labelPlacement="start"
-          control={
-            <AntSwitch
-              checked={docCompare}
-              onChange={() => setDocCompare(!docCompare)}
-            />
-          }
-          label="Doc compare"
-        />
+        <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
       </Stack>
       <Stack direction={"row"}>
         <Collapse in={docCompare} orientation="horizontal">
