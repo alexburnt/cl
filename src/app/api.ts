@@ -111,8 +111,10 @@ import {
   IResponse,
   LoginCredentials,
   OrderDesk,
+  ROLES,
   SalesOrder,
   User,
+  UserDetails,
 } from "./types";
 
 export const useLogin = () => {
@@ -444,7 +446,7 @@ export const useCustomerItems = (customerId: string) => {
 
 // fetch all users from the company
 export const useAllUsers = () => {
-  return useQuery<IResponse<User[]>>({
+  return useQuery<IResponse<UserDetails[]>>({
     queryKey: ["allUsers"],
     queryFn: () => getData(VERSION1 + COMPANY + USERS),
     refetchOnWindowFocus: false,
@@ -454,7 +456,7 @@ export const useAllUsers = () => {
 export const useAddUser = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (user: Omit<User, "id" | "full_name">) =>
+    mutationFn: (user: Omit<UserDetails, "full_name" | "id">) =>
       postData(VERSION1 + COMPANY + USERS, "POST", user),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["allUsers"] });
@@ -480,7 +482,7 @@ export const useDeleteUser = () => {
 };
 // get user by user id
 export const useUserById = (userId: string) => {
-  return useQuery<IResponse<User>>({
+  return useQuery<IResponse<UserDetails>>({
     queryKey: ["user", userId],
     queryFn: () => getData(VERSION1 + COMPANY + USERS + `/${userId}`),
     refetchOnWindowFocus: false,
@@ -527,13 +529,7 @@ export const useChangeUserPassword = () => {
 export const useUpdateUserRole = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      userId,
-      user_role,
-    }: {
-      userId: string;
-      user_role: "ADMIN" | "OPERATOR";
-    }) =>
+    mutationFn: ({ userId, user_role }: { userId: string; user_role: ROLES }) =>
       postData(
         VERSION1 +
           COMPANY +

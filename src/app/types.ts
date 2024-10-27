@@ -1,8 +1,16 @@
 import { integrationStatus, Status } from "./utils/constants";
-
+export type ROLES = "ADMIN" | "OPERATOR";
 export interface LoginCredentials {
   email: string;
   password: string;
+}
+export interface UserDetails {
+  id: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  email: string;
+  user_role: ROLES;
 }
 export interface User {
   id: string;
@@ -19,7 +27,7 @@ export interface User {
     time_zone_offset: string;
     currency: string;
     country: string;
-    user_role: "ADMIN" | "OPERATOR";
+    user_role: ROLES;
   }[];
 }
 export interface IResponse<T> {

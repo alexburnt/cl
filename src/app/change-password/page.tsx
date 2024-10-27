@@ -20,7 +20,7 @@ const ChangePassword = () => {
   const router = useRouter();
   const [
     {
-      user: { email },
+      user: { email, full_name },
       activeCompany: { tenant_id },
     },
   ] = useAppContext();
@@ -86,9 +86,9 @@ const ChangePassword = () => {
         <Stack flex={1} gap={3} className="py-6">
           <Stack gap={0.25}>
             <Typography variant="body1" fontWeight={600}>
-              Rhea Karimpanal
+              {full_name}
             </Typography>
-            <Typography variant="body2">rhea@theburntapp.com</Typography>
+            <Typography variant="body2">{email}</Typography>
           </Stack>
 
           <Stack gap={0.25}>
