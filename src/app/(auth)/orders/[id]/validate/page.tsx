@@ -27,6 +27,8 @@ import { toast } from "sonner";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import DocCompareToggle from "@/components/DocCompareToggle";
 import { formatDate } from "@/components/date";
+import OrdersHeader from "@/components/OrdersHeader";
+import { Status } from "@/app/utils/constants";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -203,251 +205,238 @@ const VerificationPage = () => {
     },
   ];
   return (
-    <Stack>
-      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Stack
-          flex={1}
-          direction={"row"}
-          justifyContent={"space-between"}
-          alignItems={"flex-start"}
-          gap={1}
-          px={5}
-        >
-          {/* sales order number and status */}
-          <Stack gap={2}>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Sales order number
-              </Typography>
-              <Typography variant="body2">
-                {orderLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  order?.data?.sales_order_number
-                )}
-              </Typography>
-            </Stack>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Status
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "success.main",
-                  textTransform: "capitalize",
-                }}
-              >
-                {orderLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  order?.data?.status?.toLocaleLowerCase()
-                )}
-              </Typography>
-            </Stack>
-          </Stack>
-          {/* Order and delivery dates */}
-          <Stack gap={2}>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Order date
-              </Typography>
-              <Box>
-                {orderLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  formatDate(order?.data?.sales_order_date, "flex-start")
-                )}
-              </Box>
-            </Stack>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Delivery date
-              </Typography>
-              <Typography variant="body2">
-                {orderLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  order?.data?.delivery_date
-                )}
-              </Typography>
-            </Stack>
-          </Stack>
-          {/* Customer and account number */}
-          <Stack gap={2}>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Customer
-              </Typography>
-              <Typography variant="body2">
-                {orderLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  order?.data?.customer_name
-                )}
-              </Typography>
-            </Stack>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Account number
-              </Typography>
-              <Typography variant="body2">
-                {orderLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  order?.data?.customer_account_number
-                )}
-              </Typography>
-            </Stack>
-          </Stack>
-          {/* shipping address */}
-          <Stack gap={2}>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Shipping Address
-              </Typography>
-              <Typography variant="body2" maxWidth={200}>
-                {orderLoading ? (
-                  <Skeleton variant="text" width={200} />
-                ) : (
-                  order?.data?.shipping_address
-                )}
-              </Typography>
-            </Stack>
-          </Stack>
-        </Stack>
-      </Box>
-      <Stack
-        direction={"row"}
-        justifyContent={"flex-end"}
-        gap={3}
-        sx={{ my: 2 }}
-      >
-        <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
-        <Stack direction={"row"} gap={1} alignItems={"center"}>
-          <Typography variant="body2">Add Item</Typography>
-          <IconButton
-            size="small"
-            sx={{ backgroundColor: (theme) => theme.palette.primary.light }}
-            onClick={handleAddNewItem}
-          >
-            <Add
-              fontSize="small"
-              sx={{ color: (theme) => theme.palette.primary.dark }}
-            />
-          </IconButton>
-        </Stack>
-      </Stack>
-      <Stack direction={"row"}>
-        <Collapse in={docCompare} orientation="horizontal">
+    <>
+      <OrdersHeader
+        label="Order validation"
+        status={order?.data?.status as keyof typeof Status}
+        back
+      />
+      <Stack>
+        <Box sx={{ display: "flex", justifyContent: "space-between" }}>
           <Stack
-            sx={{
-              flex: 1.5,
-              backgroundColor: (theme) => theme.palette.grey[100],
-              borderRadius: 3,
-              p: 4,
-              maxWidth: 520,
-              mr: 4,
-              ...(!docCompare && { maxHeight: 10 }),
-            }}
-          >
-            {inputDetails?.type === "PDF" && (
-              <PDFViewer url={inputDetails?.file} />
-            )}
-            {inputDetails?.type === "TEXT" && (
-              <TextViewer text={inputDetails?.text} />
-            )}
-            {inputDetails?.type === "AUDIO" && (
-              <AudioViewer
-                url={inputDetails?.file}
-                text={inputDetails?.text || ""}
-              />
-            )}
-          </Stack>
-        </Collapse>
-        <Stack sx={{ flex: 2 }}>
-          <Table
-            headers={headers}
-            isLoading={orderLoading}
-            data={order?.data?.line_items}
-            isPagination={false}
-            showAddNewItem={showAddNewItem}
-            handleCloseAddNewItem={handleCloseAddNewItem}
-            customerId={order?.data?.customer_id}
-          />
-          <PriceDetails
-            isLoading={orderLoading}
-            sub_total={order?.data?.price_details.sub_total || "0"}
-            tax={order?.data?.price_details.tax || "0"}
-            total={order?.data?.price_details.total || "0"}
-          />
-          <Stack
+            flex={1}
             direction={"row"}
-            justifyContent={"flex-end"}
+            justifyContent={"space-between"}
+            alignItems={"flex-start"}
             gap={1}
-            alignItems={"center"}
+            px={5}
           >
-            <Button
-              variant="solid"
-              size="md"
-              className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-              onClick={handleConfirm}
-              isLoading={confirmingOrder}
-              isDisabled={orderLoading}
+            {/* customer */}
+            <Stack gap={2}>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Customer
+                </Typography>
+                <Typography variant="body2">
+                  {orderLoading ? (
+                    <Skeleton variant="text" />
+                  ) : (
+                    order?.data?.customer_name
+                  )}
+                </Typography>
+              </Stack>
+            </Stack>
+            {/* Sales order number and account number */}
+            <Stack gap={2}>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Sales order number
+                </Typography>
+                <Typography variant="body2">
+                  {orderLoading ? (
+                    <Skeleton variant="text" />
+                  ) : (
+                    order?.data?.sales_order_number
+                  )}
+                </Typography>
+              </Stack>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Account number
+                </Typography>
+                <Typography variant="body2">
+                  {orderLoading ? (
+                    <Skeleton variant="text" />
+                  ) : (
+                    order?.data?.customer_account_number
+                  )}
+                </Typography>
+              </Stack>
+            </Stack>
+            {/* Order and delivery dates */}
+            <Stack gap={2}>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Order date
+                </Typography>
+                <Box>
+                  {orderLoading ? (
+                    <Skeleton variant="text" />
+                  ) : (
+                    formatDate(order?.data?.sales_order_date, "flex-start")
+                  )}
+                </Box>
+              </Stack>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Delivery date
+                </Typography>
+                <Typography variant="body2">
+                  {orderLoading ? (
+                    <Skeleton variant="text" />
+                  ) : (
+                    order?.data?.delivery_date
+                  )}
+                </Typography>
+              </Stack>
+            </Stack>
+
+            {/* shipping address */}
+            <Stack gap={2}>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Shipping Address
+                </Typography>
+                <Typography variant="body2" maxWidth={200}>
+                  {orderLoading ? (
+                    <Skeleton variant="text" width={200} />
+                  ) : (
+                    order?.data?.shipping_address
+                  )}
+                </Typography>
+              </Stack>
+            </Stack>
+          </Stack>
+        </Box>
+        <Stack
+          direction={"row"}
+          justifyContent={"flex-end"}
+          gap={3}
+          sx={{ my: 2 }}
+        >
+          <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
+          <Stack direction={"row"} gap={1} alignItems={"center"}>
+            <Typography variant="body2">Add Item</Typography>
+            <IconButton
+              size="small"
+              sx={{ backgroundColor: (theme) => theme.palette.primary.light }}
+              onClick={handleAddNewItem}
             >
-              Confirm order
-            </Button>
+              <Add
+                fontSize="small"
+                sx={{ color: (theme) => theme.palette.primary.dark }}
+              />
+            </IconButton>
           </Stack>
         </Stack>
+        <Stack direction={"row"}>
+          <Collapse in={docCompare} orientation="horizontal">
+            <Stack
+              sx={{
+                flex: 1.5,
+                backgroundColor: (theme) => theme.palette.grey[100],
+                borderRadius: 3,
+                p: 4,
+                maxWidth: 520,
+                mr: 4,
+                ...(!docCompare && { maxHeight: 10 }),
+              }}
+            >
+              {inputDetails?.type === "PDF" && (
+                <PDFViewer url={inputDetails?.file} />
+              )}
+              {inputDetails?.type === "TEXT" && (
+                <TextViewer text={inputDetails?.text} />
+              )}
+              {inputDetails?.type === "AUDIO" && (
+                <AudioViewer
+                  url={inputDetails?.file}
+                  text={inputDetails?.text || ""}
+                />
+              )}
+            </Stack>
+          </Collapse>
+          <Stack sx={{ flex: 2 }}>
+            <Table
+              headers={headers}
+              isLoading={orderLoading}
+              data={order?.data?.line_items}
+              isPagination={false}
+              showAddNewItem={showAddNewItem}
+              handleCloseAddNewItem={handleCloseAddNewItem}
+              customerId={order?.data?.customer_id}
+            />
+            <PriceDetails
+              isLoading={orderLoading}
+              sub_total={order?.data?.price_details.sub_total || "0"}
+              tax={order?.data?.price_details.tax || "0"}
+              total={order?.data?.price_details.total || "0"}
+            />
+            <Stack
+              direction={"row"}
+              justifyContent={"flex-end"}
+              gap={1}
+              alignItems={"center"}
+            >
+              <Button
+                variant="solid"
+                size="md"
+                className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+                onClick={handleConfirm}
+                isLoading={confirmingOrder}
+                isDisabled={orderLoading}
+              >
+                Confirm order
+              </Button>
+            </Stack>
+          </Stack>
+        </Stack>
+        <ModalDialog
+          open={isOpen}
+          onClose={onClose}
+          handleOpenChange={(open) => {
+            if (!open) setModalMode("");
+          }}
+        >
+          {modalMode === "edit" ? (
+            <EditLineItem
+              {...{
+                onClose,
+                data: editItem,
+                customerId: order?.data?.customer_id || "",
+                salesOrderId: order?.data?.id || "",
+              }}
+            />
+          ) : (
+            <DeleteLineItem
+              {...{
+                onClose,
+                salesOrderId: order?.data?.id || "",
+                line_item_id: editItem?.line_item_id || "",
+              }}
+            />
+          )}
+        </ModalDialog>
       </Stack>
-      <ModalDialog
-        open={isOpen}
-        onClose={onClose}
-        handleOpenChange={(open) => {
-          if (!open) setModalMode("");
-        }}
-      >
-        {modalMode === "edit" ? (
-          <EditLineItem
-            {...{
-              onClose,
-              data: editItem,
-              customerId: order?.data?.customer_id || "",
-              salesOrderId: order?.data?.id || "",
-            }}
-          />
-        ) : (
-          <DeleteLineItem
-            {...{
-              onClose,
-              salesOrderId: order?.data?.id || "",
-              line_item_id: editItem?.line_item_id || "",
-            }}
-          />
-        )}
-      </ModalDialog>
-    </Stack>
+    </>
   );
 };
 

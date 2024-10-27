@@ -12,6 +12,7 @@ export const useAuth = () => {
   useEffect(() => {
     const metaData = getValue();
     dispatch({ type: "METADATA", payload: metaData });
+    dispatch({ type: "ACTIVE_COMPANY", payload: metaData?.user?.tenants?.[0] });
     setIsLoading(false);
   }, []);
 

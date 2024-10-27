@@ -8,6 +8,8 @@ import PDFViewer from "@/components/PDFViewer";
 import { useSalesOrder } from "@/app/api";
 import { useParams } from "next/navigation";
 import { SalesOrder } from "@/app/types";
+import OrdersHeader from "@/components/OrdersHeader";
+import { Status } from "@/app/utils/constants";
 
 const CustomerValidationPage = () => {
   const params = useParams();
@@ -23,46 +25,53 @@ const CustomerValidationPage = () => {
     }
   }, [orderSuccess]);
   return (
-    <Stack flex={1}>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mt: 2,
-          mb: 4,
-          gap: 4,
-          flex: 1,
-        }}
-      >
-        <Stack
+    <>
+      <OrdersHeader
+        label="Sales order details"
+        status={order?.data?.status as keyof typeof Status}
+        back
+      />
+      <Stack flex={1}>
+        <Box
           sx={{
-            flex: 1.5,
-            backgroundColor: (theme) => theme.palette.grey[100],
-            borderRadius: 3,
-            p: 4,
-            height: "100%",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            mt: 2,
+            mb: 4,
+            gap: 4,
+            flex: 1,
           }}
         >
-          {inputDetails?.type === "PDF" && (
-            <PDFViewer url={inputDetails?.file} />
-          )}
-          {inputDetails?.type === "TEXT" && (
-            <TextViewer text={inputDetails?.text} />
-          )}
-          {inputDetails?.type === "AUDIO" && (
-            <AudioViewer
-              url={inputDetails?.file}
-              text={inputDetails?.text || ""}
-            />
-          )}
-        </Stack>
-        <CustomerUnavailable
-          salesOrder_id={order?.data?.id || ""}
-          style={{ flex: 2 }}
-        />
-      </Box>
-    </Stack>
+          <Stack
+            sx={{
+              flex: 1.5,
+              backgroundColor: (theme) => theme.palette.grey[100],
+              borderRadius: 3,
+              p: 4,
+              height: "100%",
+            }}
+          >
+            {inputDetails?.type === "PDF" && (
+              <PDFViewer url={inputDetails?.file} />
+            )}
+            {inputDetails?.type === "TEXT" && (
+              <TextViewer text={inputDetails?.text} />
+            )}
+            {inputDetails?.type === "AUDIO" && (
+              <AudioViewer
+                url={inputDetails?.file}
+                text={inputDetails?.text || ""}
+              />
+            )}
+          </Stack>
+          <CustomerUnavailable
+            salesOrder_id={order?.data?.id || ""}
+            style={{ flex: 2 }}
+          />
+        </Box>
+      </Stack>
+    </>
   );
 };
 

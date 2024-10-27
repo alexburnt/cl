@@ -14,7 +14,7 @@ export const formatDate = (
     : dateString.replace("T", " ");
   const [date, time] = formattedDate.split(" ");
   return (
-    <Stack direction={"row"} gap={2} justifyContent={justifyContent}>
+    <Stack direction={"row"} gap={1} justifyContent={justifyContent}>
       <Typography variant="body2">{date}</Typography>
       <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
         {time}

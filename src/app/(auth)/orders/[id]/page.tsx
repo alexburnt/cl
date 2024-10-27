@@ -13,6 +13,8 @@ import AudioViewer from "@/components/AudioViewer";
 import PDFViewer from "@/components/PDFViewer";
 import TextViewer from "@/components/TextViewer";
 import DocCompareToggle from "@/components/DocCompareToggle";
+import OrdersHeader from "@/components/OrdersHeader";
+import { Status } from "@/app/utils/constants";
 
 const OrderPage = () => {
   const params = useParams();
@@ -94,208 +96,194 @@ const OrderPage = () => {
     }
   }, [isSuccess]);
   return (
-    <Stack>
-      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Stack
-          flex={1}
-          direction={"row"}
-          justifyContent={"space-between"}
-          alignItems={"flex-start"}
-          gap={1}
-          px={5}
-        >
-          {/* sales order number and status */}
-          <Stack gap={2}>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Sales order number
-              </Typography>
-              <Typography variant="body2">
-                {isLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  data?.data?.sales_order_number
-                )}
-              </Typography>
-            </Stack>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Status
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "success.main",
-                  textTransform: "capitalize",
-                }}
-              >
-                {isLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  data?.data?.status?.toLocaleLowerCase()
-                )}
-              </Typography>
-            </Stack>
-          </Stack>
-          {/* Order and delivery dates */}
-          <Stack gap={2}>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Order date
-              </Typography>
-              <Box>
-                {isLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  formatDate(data?.data?.sales_order_date, "flex-start")
-                )}
-              </Box>
-            </Stack>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Delivery date
-              </Typography>
-              <Typography variant="body2">
-                {isLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  data?.data?.delivery_date
-                )}
-              </Typography>
-            </Stack>
-          </Stack>
-          {/* Customer and account number */}
-          <Stack gap={2}>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Customer
-              </Typography>
-              <Typography variant="body2">
-                {isLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  data?.data?.customer_name
-                )}
-              </Typography>
-            </Stack>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Account number
-              </Typography>
-              <Typography variant="body2">
-                {isLoading ? (
-                  <Skeleton variant="text" />
-                ) : (
-                  data?.data?.customer_account_number
-                )}
-              </Typography>
-            </Stack>
-          </Stack>
-          {/* shipping address */}
-          <Stack gap={2}>
-            <Stack>
-              <Typography
-                variant="body2"
-                sx={{ color: lightBlue[800], fontWeight: 600 }}
-              >
-                Shipping Address
-              </Typography>
-              <Typography variant="body2" maxWidth={200}>
-                {isLoading ? (
-                  <Skeleton variant="text" width={200} />
-                ) : (
-                  data?.data?.shipping_address
-                )}
-              </Typography>
-            </Stack>
-          </Stack>
-        </Stack>
-      </Box>
-      {/* {!!orders?.purchaseOrderUrl && (
-        <Stack direction={"row"} justifyContent={"flex-end"}>
-          <Button
-            variant="outlined"
-            sx={{ gap: 1, textTransform: "none", mb: 2 }}
-            LinkComponent="a"
-            target={"_blank"}
-            download
-            href={orders?.purchaseOrderUrl}
-          >
-            Purchase Order
-            <Download fontSize="small" />
-          </Button>
-        </Stack>
-      )} */}
-      <Stack
-        direction={"row"}
-        justifyContent={"flex-end"}
-        gap={3}
-        sx={{ my: 2 }}
-      >
-        <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
-      </Stack>
-      <Stack direction={"row"}>
-        <Collapse in={docCompare} orientation="horizontal">
+    <>
+      <OrdersHeader
+        label="Sales order details"
+        status={data?.data?.status as keyof typeof Status}
+        back
+      />
+      <Stack>
+        <Box sx={{ display: "flex", justifyContent: "space-between" }}>
           <Stack
-            sx={{
-              flex: 1.5,
-              backgroundColor: (theme) => theme.palette.grey[100],
-              borderRadius: 3,
-              p: 4,
-              maxWidth: 520,
-              mr: 4,
-              ...(!docCompare && { maxHeight: 10 }),
-            }}
+            flex={1}
+            direction={"row"}
+            justifyContent={"space-between"}
+            alignItems={"flex-start"}
+            gap={1}
+            px={5}
           >
-            {inputDetails?.type === "PDF" && (
-              <PDFViewer url={inputDetails?.file} />
-            )}
-            {inputDetails?.type === "TEXT" && (
-              <TextViewer text={inputDetails?.text} />
-            )}
-            {inputDetails?.type === "AUDIO" && (
-              <AudioViewer
-                url={inputDetails?.file}
-                text={inputDetails?.text || ""}
-              />
-            )}
+            {/* Customer */}
+            <Stack gap={2}>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Customer
+                </Typography>
+                <Typography variant="body2">
+                  {isLoading ? (
+                    <Skeleton variant="text" />
+                  ) : (
+                    data?.data?.customer_name
+                  )}
+                </Typography>
+              </Stack>
+            </Stack>
+            {/* sales order number and account number */}
+            <Stack gap={2}>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Sales order number
+                </Typography>
+                <Typography variant="body2">
+                  {isLoading ? (
+                    <Skeleton variant="text" />
+                  ) : (
+                    data?.data?.sales_order_number
+                  )}
+                </Typography>
+              </Stack>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Account number
+                </Typography>
+                <Typography variant="body2">
+                  {isLoading ? (
+                    <Skeleton variant="text" />
+                  ) : (
+                    data?.data?.customer_account_number
+                  )}
+                </Typography>
+              </Stack>
+            </Stack>
+            {/* Order and delivery dates */}
+            <Stack gap={2}>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Order date
+                </Typography>
+                <Box>
+                  {isLoading ? (
+                    <Skeleton variant="text" />
+                  ) : (
+                    formatDate(data?.data?.sales_order_date, "flex-start")
+                  )}
+                </Box>
+              </Stack>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Delivery date
+                </Typography>
+                <Typography variant="body2">
+                  {isLoading ? (
+                    <Skeleton variant="text" />
+                  ) : (
+                    data?.data?.delivery_date
+                  )}
+                </Typography>
+              </Stack>
+            </Stack>
+            {/* shipping address */}
+            <Stack gap={2}>
+              <Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: lightBlue[800], fontWeight: 600 }}
+                >
+                  Shipping Address
+                </Typography>
+                <Typography variant="body2" maxWidth={200}>
+                  {isLoading ? (
+                    <Skeleton variant="text" width={200} />
+                  ) : (
+                    data?.data?.shipping_address
+                  )}
+                </Typography>
+              </Stack>
+            </Stack>
           </Stack>
-        </Collapse>
-        <Stack sx={{ flex: 2 }}>
-          <Table
-            headers={headers}
-            isLoading={isLoading}
-            data={data?.data?.line_items}
-            isPagination={false}
-          />
-          {/* Price details */}
-          <PriceDetails
-            isLoading={isLoading}
-            sub_total={data?.data?.price_details?.sub_total || "0"}
-            tax={data?.data?.price_details?.tax || "0"}
-            total={data?.data?.price_details?.total || "0"}
-          />
+        </Box>
+        {/* {!!orders?.purchaseOrderUrl && (
+      <Stack direction={"row"} justifyContent={"flex-end"}>
+        <Button
+          variant="outlined"
+          sx={{ gap: 1, textTransform: "none", mb: 2 }}
+          LinkComponent="a"
+          target={"_blank"}
+          download
+          href={orders?.purchaseOrderUrl}
+        >
+          Purchase Order
+          <Download fontSize="small" />
+        </Button>
+      </Stack>
+    )} */}
+        <Stack
+          direction={"row"}
+          justifyContent={"flex-end"}
+          gap={3}
+          sx={{ my: 2 }}
+        >
+          <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
+        </Stack>
+        <Stack direction={"row"}>
+          <Collapse in={docCompare} orientation="horizontal">
+            <Stack
+              sx={{
+                flex: 1.5,
+                backgroundColor: (theme) => theme.palette.grey[100],
+                borderRadius: 3,
+                p: 4,
+                maxWidth: 520,
+                mr: 4,
+                ...(!docCompare && { maxHeight: 10 }),
+              }}
+            >
+              {inputDetails?.type === "PDF" && (
+                <PDFViewer url={inputDetails?.file} />
+              )}
+              {inputDetails?.type === "TEXT" && (
+                <TextViewer text={inputDetails?.text} />
+              )}
+              {inputDetails?.type === "AUDIO" && (
+                <AudioViewer
+                  url={inputDetails?.file}
+                  text={inputDetails?.text || ""}
+                />
+              )}
+            </Stack>
+          </Collapse>
+          <Stack sx={{ flex: 2 }}>
+            <Table
+              headers={headers}
+              isLoading={isLoading}
+              data={data?.data?.line_items}
+              isPagination={false}
+            />
+            {/* Price details */}
+            <PriceDetails
+              isLoading={isLoading}
+              sub_total={data?.data?.price_details?.sub_total || "0"}
+              tax={data?.data?.price_details?.tax || "0"}
+              total={data?.data?.price_details?.total || "0"}
+            />
+          </Stack>
         </Stack>
       </Stack>
-    </Stack>
+    </>
   );
 };
 

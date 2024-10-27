@@ -1,13 +1,25 @@
 "use client";
 import React, { ReactNode, useState } from "react";
-import { Drawer, List, Stack, Typography, Avatar } from "@mui/material";
+import {
+  Drawer,
+  List,
+  Stack,
+  Typography,
+  Avatar,
+  Divider,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { Button } from "@nextui-org/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@nextui-org/popover";
-import { Business, PowerSettingsNew, RequestPage } from "@mui/icons-material";
+import {
+  Business,
+  PowerSettingsNew,
+  RequestPage,
+  UnfoldMore,
+} from "@mui/icons-material";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import {
   ModalBody,
@@ -20,11 +32,11 @@ import { ModalDialog } from "../Modals/ModalDialog";
 
 // Custom styles for the sidebar
 const DrawerContainer = styled(Drawer)(({ theme }) => ({
-  width: 160,
+  width: 220,
   flexShrink: 0,
   whiteSpace: "nowrap",
   "& .MuiDrawer-paper": {
-    width: 160,
+    width: 220,
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,
     padding: theme.spacing(1),
@@ -132,6 +144,7 @@ const Sidebar: React.FC = () => {
       <List>
         <Stack gap={0.5}>
           {bottomMenuItems.map(renderMenuItem)}
+          <Divider sx={{ my: 0.5 }} />
           <Popover
             placement="top"
             isOpen={isPopupOpen}
@@ -140,14 +153,20 @@ const Sidebar: React.FC = () => {
             <PopoverTrigger>
               <Button
                 size="lg"
-                className={`border border-gray-300 rounded-lg group w-full justify-start p-2 text-sm bg-primary-light hover:bg-secondary-light`}
+                className={`rounded-lg group w-full justify-start p-1 text-sm bg-primary-light hover:bg-secondary-light`}
               >
-                <Stack direction={"row"} gap={1} overflow="hidden">
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  gap={1}
+                  flex={1}
+                  overflow="hidden"
+                >
                   <Avatar
                     className="transition-transform"
                     src="https://avatar.iran.liara.run/public/15"
                   />
-                  <Stack overflow="hidden">
+                  <Stack flex={1} overflow="hidden">
                     <Typography
                       variant="body2"
                       textAlign="left"
@@ -166,10 +185,11 @@ const Sidebar: React.FC = () => {
                       {role?.toLocaleLowerCase()}
                     </Typography>
                   </Stack>
+                  <UnfoldMore color="action" />
                 </Stack>
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="min-w-40 p-1">
+            <PopoverContent className="min-w-48 p-1">
               <Stack className="w-full" gap={0.5}>
                 <Button
                   variant="light"

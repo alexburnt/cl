@@ -14,6 +14,7 @@ import { Select, SelectItem } from "@nextui-org/select";
 import { DateRangePicker } from "@nextui-org/date-picker";
 import { getLocalTimeZone, today } from "@internationalized/date";
 import { format } from "date-fns";
+import OrdersHeader from "@/components/OrdersHeader";
 
 type Filters = {
   page?: string;
@@ -146,202 +147,205 @@ export default function Orders() {
   }, [date]);
 
   return (
-    <Stack>
-      <Stack direction="row" justifyContent={"space-between"} mb={1.5}>
-        <Stack direction="row" alignItems="center" flex={0.85} gap={2}>
-          {/* customers */}
-          <Select
-            size="sm"
-            aria-label="customer"
-            placeholder="Customer"
-            classNames={{ trigger: "bg-transparent border" }}
-            className="w-full flex-1"
-            selectedKeys={[filters.customer_id || ""]}
-            renderValue={(items) => (
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-              >
-                <Typography
-                  variant="body2"
-                  color={(theme) => theme.palette.text.secondary}
+    <>
+      <OrdersHeader label="Sales orders" />
+      <Stack>
+        <Stack direction="row" justifyContent={"space-between"} mb={1.5}>
+          <Stack direction="row" alignItems="center" flex={0.85} gap={2}>
+            {/* customers */}
+            <Select
+              size="sm"
+              aria-label="customer"
+              placeholder="Customer"
+              classNames={{ trigger: "bg-transparent border" }}
+              className="w-full flex-1"
+              selectedKeys={[filters.customer_id || ""]}
+              renderValue={(items) => (
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  justifyContent="space-between"
                 >
-                  Customer
-                </Typography>
-                {items.map((item) => (
                   <Typography
                     variant="body2"
-                    key={item.key}
-                    className="capitalize"
+                    color={(theme) => theme.palette.text.secondary}
                   >
-                    {item.textValue}
+                    Customer
                   </Typography>
-                ))}
-              </Stack>
-            )}
-            onChange={(e) =>
-              setFilters((prev) => ({ ...prev, customer_id: e.target.value }))
-            }
-            disabled={customerLoading}
-          >
-            {customers?.data?.map((customer) => (
-              <SelectItem
-                key={customer.id}
-                classNames={{
-                  base: [
-                    "data-[hover=true]:bg-secondary-light",
-                    "data-[selectable=true]:focus:bg-secondary-light",
-                  ],
-                }}
-              >
-                {customer.name}
-              </SelectItem>
-            )) ?? []}
-          </Select>
-          {/* status */}
-          <Select
-            size="sm"
-            aria-label="status"
-            classNames={{ trigger: "bg-transparent border" }}
-            className="w-full flex-1"
-            placeholder="Status"
-            selectedKeys={[filters.status || ""]}
-            renderValue={(items) => (
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-              >
-                <Typography
-                  variant="body2"
-                  color={(theme) => theme.palette.text.secondary}
+                  {items.map((item) => (
+                    <Typography
+                      variant="body2"
+                      key={item.key}
+                      className="capitalize"
+                    >
+                      {item.textValue}
+                    </Typography>
+                  ))}
+                </Stack>
+              )}
+              onChange={(e) =>
+                setFilters((prev) => ({ ...prev, customer_id: e.target.value }))
+              }
+              disabled={customerLoading}
+            >
+              {customers?.data?.map((customer) => (
+                <SelectItem
+                  key={customer.id}
+                  classNames={{
+                    base: [
+                      "data-[hover=true]:bg-secondary-light",
+                      "data-[selectable=true]:focus:bg-secondary-light",
+                    ],
+                  }}
                 >
-                  Status
-                </Typography>
-                {items.map((item) => (
+                  {customer.name}
+                </SelectItem>
+              )) ?? []}
+            </Select>
+            {/* status */}
+            <Select
+              size="sm"
+              aria-label="status"
+              classNames={{ trigger: "bg-transparent border" }}
+              className="w-full flex-1"
+              placeholder="Status"
+              selectedKeys={[filters.status || ""]}
+              renderValue={(items) => (
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  justifyContent="space-between"
+                >
                   <Typography
                     variant="body2"
-                    key={item.key}
-                    className="capitalize"
+                    color={(theme) => theme.palette.text.secondary}
                   >
-                    {item.textValue}
+                    Status
                   </Typography>
-                ))}
-              </Stack>
-            )}
-            onChange={(e) =>
-              setFilters((prev) => ({
-                ...prev,
-                status: e.target.value as Filters["status"],
-              }))
-            }
-          >
-            {Object.entries(Status).map(([key, status]) => (
-              <SelectItem
-                key={key}
-                className="capitalize"
-                classNames={{
-                  base: [
-                    "data-[hover=true]:bg-secondary-light",
-                    "data-[selectable=true]:focus:bg-secondary-light",
-                  ],
-                }}
-              >
-                {status}
-              </SelectItem>
-            ))}
-          </Select>
-          {/* date */}
-          <DateRangePicker
-            isOpen={dateRangeOpen}
-            onOpenChange={setDateRangeOpen}
-            size="sm"
-            aria-label="order date"
-            value={date}
-            classNames={{
-              inputWrapper: "bg-transparent border",
-            }}
-            calendarProps={{
-              classNames: {
-                cellButton: [
-                  "data-[selected=true]:data-[selection-start=true]:bg-primary-main",
-                  "data-[selected=true]:data-[range-selection=true]:before:bg-secondary-light",
-                  "data-[selected=true]:data-[selection-end=true]:bg-primary-main",
-                ],
-              },
-            }}
-            CalendarBottomContent={
-              <Stack
-                direction="row"
-                alignContent="center"
-                justifyContent="space-between"
-                p={2}
-                boxSizing="border-box"
-              >
-                <Stack></Stack>
-                <Typography
-                  variant="body2"
-                  className="text-blue-600 cursor-pointer"
-                  onClick={handleDateRangeReset}
+                  {items.map((item) => (
+                    <Typography
+                      variant="body2"
+                      key={item.key}
+                      className="capitalize"
+                    >
+                      {item.textValue}
+                    </Typography>
+                  ))}
+                </Stack>
+              )}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  status: e.target.value as Filters["status"],
+                }))
+              }
+            >
+              {Object.entries(Status).map(([key, status]) => (
+                <SelectItem
+                  key={key}
+                  className="capitalize"
+                  classNames={{
+                    base: [
+                      "data-[hover=true]:bg-secondary-light",
+                      "data-[selectable=true]:focus:bg-secondary-light",
+                    ],
+                  }}
                 >
-                  Reset
-                </Typography>
-              </Stack>
-            }
-            className="max-w-xs"
-            onChange={setDate}
-            maxValue={today(getLocalTimeZone())}
-          />
-          <Typography
-            variant="caption"
-            className="text-slate-500 underline cursor-pointer"
-            onClick={clearAllFilters}
-          >
-            Clear All
-          </Typography>
+                  {status}
+                </SelectItem>
+              ))}
+            </Select>
+            {/* date */}
+            <DateRangePicker
+              isOpen={dateRangeOpen}
+              onOpenChange={setDateRangeOpen}
+              size="sm"
+              aria-label="order date"
+              value={date}
+              classNames={{
+                inputWrapper: "bg-transparent border",
+              }}
+              calendarProps={{
+                classNames: {
+                  cellButton: [
+                    "data-[selected=true]:data-[selection-start=true]:bg-primary-main",
+                    "data-[selected=true]:data-[range-selection=true]:before:bg-secondary-light",
+                    "data-[selected=true]:data-[selection-end=true]:bg-primary-main",
+                  ],
+                },
+              }}
+              CalendarBottomContent={
+                <Stack
+                  direction="row"
+                  alignContent="center"
+                  justifyContent="space-between"
+                  p={2}
+                  boxSizing="border-box"
+                >
+                  <Stack></Stack>
+                  <Typography
+                    variant="body2"
+                    className="text-blue-600 cursor-pointer"
+                    onClick={handleDateRangeReset}
+                  >
+                    Reset
+                  </Typography>
+                </Stack>
+              }
+              className="max-w-xs"
+              onChange={setDate}
+              maxValue={today(getLocalTimeZone())}
+            />
+            <Typography
+              variant="caption"
+              className="text-slate-500 underline cursor-pointer"
+              onClick={clearAllFilters}
+            >
+              Clear All
+            </Typography>
+          </Stack>
+          <Stack direction={"row"} gap={1} alignItems={"center"}>
+            <Typography variant="body2">Create sales order</Typography>
+            <Button
+              size="sm"
+              isIconOnly
+              radius="full"
+              className="bg-primary-light"
+              onPress={() => router.push("/orders/entry")}
+            >
+              <Add fontSize="small" className="text-primary-dark" />
+            </Button>
+          </Stack>
         </Stack>
-        <Stack direction={"row"} gap={1} alignItems={"center"}>
-          <Typography variant="body2">Create sales order</Typography>
-          <Button
-            size="sm"
-            isIconOnly
-            radius="full"
-            className="bg-primary-light"
-            onPress={() => router.push("/orders/entry")}
-          >
-            <Add fontSize="small" className="text-primary-dark" />
-          </Button>
-        </Stack>
+        <Table
+          key={Math.random()}
+          headers={headers}
+          isLoading={isLoading}
+          data={data?.data?.content}
+          getRowClasses={(row) =>
+            row.status === "PROCESSING"
+              ? ""
+              : `hover:bg-primary-light cursor-pointer`
+          }
+          onRowClick={(row, i) =>
+            row.status !== "PROCESSING" &&
+            router.push(
+              `/orders/${row.id}/${
+                Status[row?.status as keyof typeof Status] ===
+                Status.VALIDATION_NEEDED
+                  ? "validate"
+                  : Status[row?.status as keyof typeof Status] ===
+                    Status.CUSTOMER_VALIDATION_NEEDED
+                  ? "customer-validation"
+                  : ""
+              }`
+            )
+          }
+          totalPages={data?.data?.totalPages}
+          page={data?.data?.pageable?.pageNumber + 1}
+          handleChangePage={handleChangePage}
+        />
       </Stack>
-      <Table
-        key={Math.random()}
-        headers={headers}
-        isLoading={isLoading}
-        data={data?.data?.content}
-        getRowClasses={(row) =>
-          row.status === "PROCESSING"
-            ? ""
-            : `hover:bg-primary-light cursor-pointer`
-        }
-        onRowClick={(row, i) =>
-          row.status !== "PROCESSING" &&
-          router.push(
-            `/orders/${row.id}/${
-              Status[row?.status as keyof typeof Status] ===
-              Status.VALIDATION_NEEDED
-                ? "validate"
-                : Status[row?.status as keyof typeof Status] ===
-                  Status.CUSTOMER_VALIDATION_NEEDED
-                ? "customer-validation"
-                : ""
-            }`
-          )
-        }
-        totalPages={data?.data?.totalPages}
-        page={data?.data?.pageable?.pageNumber + 1}
-        handleChangePage={handleChangePage}
-      />
-    </Stack>
+    </>
   );
 }
