@@ -87,6 +87,7 @@ import {
   DELIVERY_DETAILS,
   EMPLOYEE_RANGE,
   ERP,
+  HIGHLIGHTS,
   ITEMS,
   LINE_ITEMS,
   LOGIN,
@@ -107,6 +108,7 @@ import {
   Customer,
   CustomerItems,
   DeliveryDetails,
+  IHighlights,
   Integration,
   IResponse,
   LoginCredentials,
@@ -122,14 +124,25 @@ export const useLogin = () => {
     mutationFn: (credentials: LoginCredentials) =>
       postData(VERSION1 + USERS + LOGIN, "POST", credentials),
     onSuccess: (data) => {
-      const metaData = data?.data;
+      const metaData: { user: User } = data?.data;
       if (metaData) {
+        let tenant = localStorage.getItem("activeCompany");
+        let existingTenant;
+        if (tenant) {
+          tenant = JSON.parse(tenant);
+          existingTenant = metaData?.user?.tenants?.some(
+            (ten) =>
+              ten.tenant_id ===
+              (tenant as unknown as User["tenants"][number])?.tenant_id
+          );
+        }
         // store in local storage
         localStorage.setItem("metaData", JSON.stringify(metaData));
-        localStorage.setItem(
-          "activeCompany",
-          JSON.stringify(metaData?.user?.tenants?.[0])
-        );
+        if (!tenant && !existingTenant)
+          localStorage.setItem(
+            "activeCompany",
+            JSON.stringify(metaData?.user?.tenants?.[0])
+          );
       }
     },
     onError: (error) => {
@@ -235,13 +248,21 @@ export const useUnits = ({
     enabled: enabled,
   });
 };
+// get highlights
+export const useHighlights = () => {
+  return useQuery<IResponse<IHighlights>>({
+    queryKey: ["highlights"],
+    queryFn: () => getData(VERSION1 + COMPANY + SALES_ORDERS + HIGHLIGHTS),
+  });
+};
+
 // get sales orders
 export const useSalesOrders = (filters?: { page?: string }) => {
   return useQuery({
-    queryKey: ["saleorders", filters],
+    queryKey: ["saleorders"],
     queryFn: () => {
       const newFilters = Object.entries(filters || {}).filter(
-        ([key, value]) => !!value
+        ([_key, value]) => !!value
       );
       return getData(
         VERSION1 +
@@ -250,6 +271,7 @@ export const useSalesOrders = (filters?: { page?: string }) => {
           (newFilters ? "?" + new URLSearchParams(newFilters).toString() : "")
       );
     },
+    refetchOnWindowFocus: false,
   });
 };
 // get sales order
@@ -257,6 +279,7 @@ export const useSalesOrder = (id: string) => {
   return useQuery<IResponse<SalesOrder>>({
     queryKey: ["saleorder", id],
     queryFn: () => getData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}`),
+    refetchOnWindowFocus: false,
   });
 };
 

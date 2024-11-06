@@ -256,7 +256,7 @@ const OrderPage = () => {
                 <PDFViewer url={inputDetails?.file} />
               )}
               {inputDetails?.type === "TEXT" && (
-                <TextViewer text={inputDetails?.text} />
+                <TextViewer inputDetails={inputDetails} />
               )}
               {inputDetails?.type === "AUDIO" && (
                 <AudioViewer

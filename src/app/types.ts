@@ -34,6 +34,13 @@ export interface IResponse<T> {
   data: T;
   error: string;
 }
+export interface IHighlights {
+  average_order_value_this_week: number;
+  order_processing_speed: number;
+  pending_validation_orders_this_week: number;
+  total_orders_today: number;
+  total_orders_value_today: number;
+}
 export interface Customer {
   id: string;
   name: string;
@@ -89,6 +96,9 @@ export interface InputDetails {
   text: string;
   file: string;
   type: "TEXT" | "AUDIO" | "PDF";
+  phone: string;
+  email: string;
+  channel: string;
 }
 export interface FilterData {
   customers: Customer[];
@@ -127,6 +137,9 @@ export interface SalesOrder {
   price_details: PriceDetails;
   line_items: (SalesOrderItem & {
     line_item_suggestions: SalesOrderItem[];
+    validation_needed: boolean;
+    validation_reason: string;
+    input_text: string;
   })[];
   shipping_address: string;
   input_details: InputDetails;

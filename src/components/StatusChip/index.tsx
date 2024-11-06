@@ -9,10 +9,11 @@ import React from "react";
 const index = ({ status }: { status: keyof typeof Status }) => {
   const getChipColor = (status: keyof typeof Status) => {
     const colors: Record<keyof typeof Status, string> = {
-      VALIDATION_NEEDED: COLORS.RED_COLOR,
+      VALIDATION_NEEDED: COLORS.ORANGE_COLOR,
       PROCESSING: COLORS.DARK_GREY,
       LOGGED: COLORS.GREEN_COLOR,
-      CUSTOMER_VALIDATION_NEEDED: COLORS.RED_COLOR,
+      CUSTOMER_VALIDATION_NEEDED: COLORS.ORANGE_COLOR,
+      FAILED: COLORS.RED_COLOR,
     };
     return colors[status] || COLORS.DARK_GREY;
   };
@@ -23,7 +24,7 @@ const index = ({ status }: { status: keyof typeof Status }) => {
         status.toLocaleLowerCase() === Status.PROCESSING ? (
           <Stack direction="row" alignItems="center" gap={1}>
             {Status[status]}
-            <Spinner size="sm" />
+            <Spinner size="sm" color="default" />
           </Stack>
         ) : (
           Status[status]
@@ -31,14 +32,14 @@ const index = ({ status }: { status: keyof typeof Status }) => {
       }
       sx={{
         borderRadius: 2,
-        height: 27,
+        height: 24,
         textTransform: "capitalize",
         color: getChipColor(status),
         borderColor: getChipColor(status),
         backgroundColor: alpha(getChipColor(status), 0.1),
         borderWidth: 0.5,
         fontWeight: 500,
-        minWidth: 100,
+        minWidth: 140,
       }}
     />
   );

@@ -29,6 +29,7 @@ import DocCompareToggle from "@/components/DocCompareToggle";
 import { formatDate } from "@/components/date";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
+import { COLORS } from "@/app/Theme";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -93,6 +94,44 @@ const VerificationPage = () => {
       headerStyles: {
         fontSize: 14,
       },
+      renderCell: ({ row }: { row: SalesOrder["line_items"][number] }) => (
+        <Stack>
+          <Stack direction="row" alignItems="center" gap={1}>
+            {row.validation_needed ? (
+              <span className="relative flex h-2 w-2">
+                <span
+                  className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"
+                  style={{ backgroundColor: COLORS.ORANGE_COLOR }}
+                ></span>
+                <span
+                  className="relative inline-flex rounded-full h-2 w-2 bg-red-500"
+                  style={{ backgroundColor: COLORS.ORANGE_COLOR }}
+                ></span>
+              </span>
+            ) : (
+              ""
+            )}
+            <Typography variant="body2">{row.description}</Typography>
+          </Stack>
+          {row.validation_needed ? (
+            <>
+              <Typography
+                variant="caption"
+                className="italic"
+                fontWeight={400}
+                color="GrayText"
+              >
+                Ordered: {row.input_text}
+              </Typography>
+              <Typography variant="caption" sx={{ color: COLORS.ORANGE_COLOR }}>
+                {row.validation_reason}
+              </Typography>
+            </>
+          ) : (
+            ""
+          )}
+        </Stack>
+      ),
     },
     {
       field: "uom",
@@ -364,7 +403,7 @@ const VerificationPage = () => {
                 <PDFViewer url={inputDetails?.file} />
               )}
               {inputDetails?.type === "TEXT" && (
-                <TextViewer text={inputDetails?.text} />
+                <TextViewer inputDetails={inputDetails} />
               )}
               {inputDetails?.type === "AUDIO" && (
                 <AudioViewer

@@ -7,12 +7,14 @@ export const useAuth = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [{ access_token }, dispatch] = useAppContext();
   const isAuthenticated = !!access_token;
-  const { getValue } = useLocalStorage("metaData");
+  const { getValue: getMetaData } = useLocalStorage("metaData");
+  const { getValue: getActiveCompany } = useLocalStorage("activeCompany");
 
   useEffect(() => {
-    const metaData = getValue();
+    const metaData = getMetaData();
+    const activeCompany = getActiveCompany();
     dispatch({ type: "METADATA", payload: metaData });
-    dispatch({ type: "ACTIVE_COMPANY", payload: metaData?.user?.tenants?.[0] });
+    dispatch({ type: "ACTIVE_COMPANY", payload: activeCompany });
     setIsLoading(false);
   }, []);
 

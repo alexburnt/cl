@@ -17,6 +17,7 @@ export const CALLBACK = "/callback";
 export const INITIATE = "/initiate";
 export const PASSWORD = "/password";
 export const CUSTOMERS = "/customers";
+export const HIGHLIGHTS = "/highlights";
 export const LINE_ITEMS = "/line-items";
 export const ORDER_DESK = "/order-desk";
 export const INTEGRATION = "/integration";

@@ -1,20 +1,19 @@
 "use client";
 import Table from "@/components/Table";
-import { Stack, Typography } from "@mui/material";
+import { Divider, Stack, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
-import { Add } from "@mui/icons-material";
+import { Add, Circle } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
 import StatusChip from "@/components/StatusChip";
 import { formatDate } from "@/components/date";
-import { useCustomers, useSalesOrders } from "@/app/api";
+import { useHighlights, useSalesOrders } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { Button } from "@nextui-org/button";
-import { useEffect, useState } from "react";
-import { Select, SelectItem } from "@nextui-org/select";
-import { DateRangePicker } from "@nextui-org/date-picker";
-import { getLocalTimeZone, today } from "@internationalized/date";
-import { format } from "date-fns";
+import { useCallback, useEffect, useState } from "react";
 import OrdersHeader from "@/components/OrdersHeader";
+import { motion } from "framer-motion";
+import Filter from "@/components/Filter";
+import { COLORS } from "@/app/Theme";
 
 type Filters = {
   page?: string;
@@ -26,19 +25,17 @@ type Filters = {
 
 export default function Orders() {
   const router = useRouter();
-  const [date, setDate] = useState<any>(null);
-  const [dateRangeOpen, setDateRangeOpen] = useState(false);
   const [
     {
-      activeCompany: { currency },
+      activeCompany: { currency, tenant_id },
     },
   ] = useAppContext();
   const [filters, setFilters] = useState<Filters>({
     page: "0",
   });
 
-  const { data, isLoading, refetch } = useSalesOrders(filters);
-  const { data: customers, isLoading: customerLoading } = useCustomers();
+  const { data, isLoading, isFetching, refetch } = useSalesOrders(filters);
+  const { data: highlights } = useHighlights();
 
   const headers = [
     {
@@ -52,6 +49,7 @@ export default function Orders() {
           display={"flex"}
           alignItems={"center"}
           height={"100%"}
+          py={0.5}
         >
           {row?.customer_name}
         </Typography>
@@ -60,7 +58,7 @@ export default function Orders() {
     {
       field: "sales_order_number",
       headerName: "Sales order number",
-      headerStyles: { textAlign: "center" },
+      width: 340,
       renderCell: ({ row }: { row: any }) => (
         <Typography
           gap={0.5}
@@ -68,7 +66,6 @@ export default function Orders() {
           fontWeight={500}
           display={"flex"}
           alignItems={"center"}
-          justifyContent={"center"}
           height={"100%"}
         >
           {row?.sales_order_number}
@@ -118,217 +115,168 @@ export default function Orders() {
   ) => {
     setFilters((prev) => ({ ...prev, page: (newPage - 1).toString() }));
   };
-  const handleDateRangeReset = () => {
-    setDate(null);
-    setDateRangeOpen(false);
-  };
-  const clearAllFilters = () => {
-    setDate(null);
-    setFilters({ page: "0" });
-  };
+
+  const getFormattedAmount = useCallback(
+    (value?: number, classNames?: string) => {
+      const newValue = value?.toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+      });
+      const [number, decimal] = newValue?.split(".") || [""];
+      return (
+        <Typography
+          variant="h5"
+          className={classNames}
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          gap={1}
+        >
+          <Circle fontSize="small" sx={{ color: COLORS.BLUE_COLOR }} />
+          {currency}
+          {number}.
+          {!!decimal && (
+            <sup style={{ fontSize: 18, margin: "0 0 0 4px" }}>{decimal}</sup>
+          )}
+        </Typography>
+      );
+    },
+    [currency]
+  );
 
   useEffect(() => {
     refetch();
-  }, [filters]);
-
-  useEffect(() => {
-    if (!!date?.start && !!date?.end)
-      setFilters((prev) => ({
-        ...prev,
-        start_date: format(date.start.toDate(getLocalTimeZone()), "dd-MM-yyyy"),
-        end_date: format(date.end.toDate(getLocalTimeZone()), "dd-MM-yyyy"),
-      }));
-    else
-      setFilters((prev) => ({
-        ...prev,
-        start_date: "",
-        end_date: "",
-      }));
-  }, [date]);
+  }, [filters, tenant_id]);
 
   return (
     <>
       <OrdersHeader label="Sales orders" />
-      <Stack>
-        <Stack direction="row" justifyContent={"space-between"} mb={1.5}>
-          <Stack direction="row" alignItems="center" flex={0.85} gap={2}>
-            {/* customers */}
-            <Select
-              size="sm"
-              aria-label="customer"
-              placeholder="Customer"
-              classNames={{ trigger: "bg-transparent border" }}
-              className="w-full flex-1"
-              selectedKeys={[filters.customer_id || ""]}
-              renderValue={(items) => (
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent="space-between"
-                >
-                  <Typography
-                    variant="body2"
-                    color={(theme) => theme.palette.text.secondary}
-                  >
-                    Customer
-                  </Typography>
-                  {items.map((item) => (
-                    <Typography
-                      variant="body2"
-                      key={item.key}
-                      className="capitalize"
-                    >
-                      {item.textValue}
-                    </Typography>
-                  ))}
-                </Stack>
+      <Stack gap={1}>
+        {/* Highlights */}
+        <Stack className="p-4">
+          <Stack direction="row" justifyContent="space-between">
+            {/* total order today */}
+            <Stack>
+              <Typography
+                variant="h5"
+                className="text-secondary-main text-center"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                gap={1}
+              >
+                <Circle fontSize="small" sx={{ color: COLORS.BLUE_COLOR }} />
+                {highlights?.data?.total_orders_today}
+              </Typography>
+              <Typography variant="caption">TOTAL ORDERS TODAY</Typography>
+            </Stack>
+            <Divider orientation="vertical" />
+            {/* total order values today */}
+            <Stack>
+              {getFormattedAmount(
+                highlights?.data?.total_orders_value_today,
+                "text-secondary-main text-center"
               )}
-              onChange={(e) =>
-                setFilters((prev) => ({ ...prev, customer_id: e.target.value }))
-              }
-              disabled={customerLoading}
-            >
-              {customers?.data?.map((customer) => (
-                <SelectItem
-                  key={customer.id}
-                  classNames={{
-                    base: [
-                      "data-[hover=true]:bg-secondary-light",
-                      "data-[selectable=true]:focus:bg-secondary-light",
-                    ],
-                  }}
-                >
-                  {customer.name}
-                </SelectItem>
-              )) ?? []}
-            </Select>
-            {/* status */}
-            <Select
-              size="sm"
-              aria-label="status"
-              classNames={{ trigger: "bg-transparent border" }}
-              className="w-full flex-1"
-              placeholder="Status"
-              selectedKeys={[filters.status || ""]}
-              renderValue={(items) => (
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent="space-between"
-                >
-                  <Typography
-                    variant="body2"
-                    color={(theme) => theme.palette.text.secondary}
-                  >
-                    Status
-                  </Typography>
-                  {items.map((item) => (
-                    <Typography
-                      variant="body2"
-                      key={item.key}
-                      className="capitalize"
-                    >
-                      {item.textValue}
-                    </Typography>
-                  ))}
-                </Stack>
+              <Typography variant="caption">TOTAL ORDER VALUE TODAY</Typography>
+            </Stack>
+            <Divider orientation="vertical" />
+            {/* average order value */}
+            <Stack>
+              {getFormattedAmount(
+                highlights?.data?.average_order_value_this_week,
+                "text-secondary-main text-center"
               )}
-              onChange={(e) =>
-                setFilters((prev) => ({
-                  ...prev,
-                  status: e.target.value as Filters["status"],
-                }))
-              }
-            >
-              {Object.entries(Status).map(([key, status]) => (
-                <SelectItem
-                  key={key}
-                  className="capitalize"
-                  classNames={{
-                    base: [
-                      "data-[hover=true]:bg-secondary-light",
-                      "data-[selectable=true]:focus:bg-secondary-light",
-                    ],
-                  }}
-                >
-                  {status}
-                </SelectItem>
-              ))}
-            </Select>
-            {/* date */}
-            <DateRangePicker
-              isOpen={dateRangeOpen}
-              onOpenChange={setDateRangeOpen}
-              size="sm"
-              aria-label="order date"
-              value={date}
-              classNames={{
-                inputWrapper: "bg-transparent border",
-              }}
-              calendarProps={{
-                classNames: {
-                  cellButton: [
-                    "data-[selected=true]:data-[selection-start=true]:bg-primary-main",
-                    "data-[selected=true]:data-[range-selection=true]:before:bg-secondary-light",
-                    "data-[selected=true]:data-[selection-end=true]:bg-primary-main",
-                  ],
-                },
-              }}
-              CalendarBottomContent={
-                <Stack
-                  direction="row"
-                  alignContent="center"
-                  justifyContent="space-between"
-                  p={2}
-                  boxSizing="border-box"
-                >
-                  <Stack></Stack>
-                  <Typography
-                    variant="body2"
-                    className="text-blue-600 cursor-pointer"
-                    onClick={handleDateRangeReset}
-                  >
-                    Reset
-                  </Typography>
-                </Stack>
-              }
-              className="max-w-xs"
-              onChange={setDate}
-              maxValue={today(getLocalTimeZone())}
-            />
-            <Typography
-              variant="caption"
-              className="text-slate-500 underline cursor-pointer"
-              onClick={clearAllFilters}
-            >
-              Clear All
-            </Typography>
+              <Typography variant="caption">AVERAGE ORDER VALUE</Typography>
+              <Typography variant="caption" textAlign="center" lineHeight={1}>
+                (Last 7 days)
+              </Typography>
+            </Stack>
+            <Divider orientation="vertical" />
+            {/* pending validation */}
+            <Stack>
+              <Typography
+                variant="h5"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                gap={1}
+                sx={{ color: COLORS.ORANGE_COLOR }}
+              >
+                <Circle fontSize="small" sx={{ color: COLORS.ORANGE_COLOR }} />
+                {highlights?.data?.pending_validation_orders_this_week}
+              </Typography>
+              <Typography variant="caption" sx={{ color: COLORS.ORANGE_COLOR }}>
+                PENDING VALIDATION
+              </Typography>
+              <Typography
+                variant="caption"
+                textAlign="center"
+                sx={{ color: COLORS.ORANGE_COLOR, lineHeight: 1 }}
+              >
+                (Last 7 days)
+              </Typography>
+            </Stack>
           </Stack>
+        </Stack>
+        {/* filter and create order button */}
+        <Stack direction="row" justifyContent={"space-between"}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            flex={0.85}
+            gap={2}
+          ></Stack>
           <Stack direction={"row"} gap={1} alignItems={"center"}>
-            <Typography variant="body2">Create sales order</Typography>
-            <Button
-              size="sm"
-              isIconOnly
-              radius="full"
-              className="bg-primary-light"
-              onPress={() => router.push("/orders/entry")}
+            <Filter />
+            <motion.div
+              className="bg-primary-light min-w-8 max-w-full rounded-full shadow-sm flex overflow-hidden"
+              initial={{ width: "32px" }}
+              whileHover={{ width: 140 }}
+              transition={{ duration: 0.3 }}
             >
-              <Add fontSize="small" className="text-primary-dark" />
-            </Button>
+              <motion.div whileHover="hover">
+                <Button
+                  size="sm"
+                  className="bg-primary-light rounded-full shadow-sm"
+                  onPress={() => router.push("/orders/entry")}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "4px",
+                    padding: "0 6px",
+                  }}
+                >
+                  <Add fontSize="small" className="text-primary-dark" />
+                  <motion.p
+                    variants={{
+                      hover: {
+                        opacity: 1,
+                      },
+                    }}
+                    initial={{ opacity: 0 }}
+                    transition={{ duration: 0.1 }}
+                    style={{ whiteSpace: "nowrap", margin: 0 }}
+                  >
+                    Create Sales Order
+                  </motion.p>
+                </Button>
+              </motion.div>
+            </motion.div>
           </Stack>
         </Stack>
         <Table
           key={Math.random()}
           headers={headers}
-          isLoading={isLoading}
-          data={data?.data?.content}
+          isLoading={isLoading || isFetching}
+          data={isLoading || isFetching ? [] : data?.data?.content}
           getRowClasses={(row) =>
-            row.status === "PROCESSING"
+            row.status === "PROCESSING" || row.status === "FAILED"
               ? ""
               : `hover:bg-primary-light cursor-pointer`
           }
-          onRowClick={(row, i) =>
+          onRowClick={(row) =>
             row.status !== "PROCESSING" &&
+            row.status !== "FAILED" &&
             router.push(
               `/orders/${row.id}/${
                 Status[row?.status as keyof typeof Status] ===
@@ -345,6 +293,10 @@ export default function Orders() {
           page={data?.data?.pageable?.pageNumber + 1}
           handleChangePage={handleChangePage}
         />
+        <Typography variant="caption">
+          Ozai average order entry speed :{" "}
+          {highlights?.data?.order_processing_speed}s
+        </Typography>
       </Stack>
     </>
   );

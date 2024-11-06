@@ -65,6 +65,7 @@ const reducer = (state: State, action: Action): State => {
         },
       };
     case "ACTIVE_COMPANY":
+      localStorage.setItem("activeCompany", JSON.stringify(action.payload));
       return {
         ...state,
         activeCompany: action.payload as unknown as User["tenants"][number],

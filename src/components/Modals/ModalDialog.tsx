@@ -7,16 +7,30 @@ const ModalDialog = ({
   isDismissable = false,
   handleOpenChange,
   children,
+  size,
 }: {
   open: boolean;
   onClose: () => void;
   isDismissable?: boolean;
   handleOpenChange?: (isOpen: boolean) => void;
   children: ReactNode;
+  size?:
+    | "xs"
+    | "sm"
+    | "md"
+    | "lg"
+    | "xl"
+    | "2xl"
+    | "3xl"
+    | "4xl"
+    | "5xl"
+    | "full"
+    | undefined;
 }) => {
   return (
     <Modal
       isOpen={open}
+      size={size}
       onOpenChange={handleOpenChange}
       onClose={onClose}
       isKeyboardDismissDisabled={!isDismissable}
