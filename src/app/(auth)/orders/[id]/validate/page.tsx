@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Add, Edit } from "@mui/icons-material";
+import { Add, CheckOutlined, Edit } from "@mui/icons-material";
 import {
   Box,
   Collapse,
@@ -16,7 +16,11 @@ import PDFViewer from "@/components/PDFViewer";
 import TextViewer from "@/components/TextViewer";
 import AudioViewer from "@/components/AudioViewer";
 import PriceDetails from "@/components/PriceDetails";
-import { useConfirmSalesOrder, useSalesOrder } from "@/app/api";
+import {
+  useConfirmSalesOrder,
+  useMarkAsValidated,
+  useSalesOrder,
+} from "@/app/api";
 import { Button } from "@nextui-org/button";
 import { SalesOrder } from "@/app/types";
 import { EditLineItem } from "@/components/Modals/EditLineItem";
@@ -30,6 +34,7 @@ import { formatDate } from "@/components/date";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
 import { COLORS } from "@/app/Theme";
+import AddNewItem from "@/components/AddNewItem";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -53,6 +58,7 @@ const VerificationPage = () => {
   } = useSalesOrder(params.id as string);
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
     useConfirmSalesOrder();
+  const { mutate: markValidate } = useMarkAsValidated();
 
   const handleConfirm = () => {
     confirmSalesOrder(params.id as string, {
@@ -73,6 +79,9 @@ const VerificationPage = () => {
   };
   const handleCloseAddNewItem = () => {
     setShowAddNewItem(false);
+  };
+  const markAsValidated = (line_item_id: string) => {
+    markValidate({ salesOrderId: params.id as string, line_item_id });
   };
   useEffect(() => {
     if (orderSuccess) {
@@ -207,8 +216,36 @@ const VerificationPage = () => {
         textAlign: "center",
       },
       width: 100,
-      renderCell: ({ row }: { row: any }) => (
-        <Stack direction={"row"} alignItems={"center"} gap={1}>
+      renderCell: ({ row }: { row: SalesOrder["line_items"][number] }) => (
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="flex-end"
+          gap={1}
+        >
+          {row.validation_needed && (
+            <IconButton
+              size="small"
+              sx={{
+                border: (theme) => `1px solid ${theme.palette.divider}`,
+                backgroundColor: (theme) => theme.palette.success.main,
+                "&:hover": {
+                  backgroundColor: (theme) => theme.palette.success.light,
+                },
+              }}
+              onClick={(e) => {
+                (e.target as HTMLElement).classList.add("opacity-50");
+                markAsValidated(row.line_item_id);
+              }}
+            >
+              <CheckOutlined
+                fontSize="small"
+                sx={{
+                  color: (theme) => theme.palette.common.white,
+                }}
+              />
+            </IconButton>
+          )}
           <Button
             className="bg-white border"
             isIconOnly
@@ -416,13 +453,32 @@ const VerificationPage = () => {
           <Stack sx={{ flex: 2 }}>
             <Table
               headers={headers}
-              isLoading={orderLoading}
               data={order?.data?.line_items}
               isPagination={false}
               showAddNewItem={showAddNewItem}
               handleCloseAddNewItem={handleCloseAddNewItem}
               customerId={order?.data?.customer_id}
             />
+            {/* Items not found */}
+            {!!order?.data?.missingItems?.length && (
+              <Stack
+                gap={2}
+                p={2}
+                className="border rounded-large mt-5 shadow-lg"
+              >
+                <Typography variant="body1">Not found items</Typography>
+                {order?.data?.missingItems?.map(({ id, name }) => (
+                  <AddNewItem
+                    key={id}
+                    handleClose={() => {}}
+                    customerId={order?.data?.customer_id}
+                    missingItemId={id}
+                    inputItem={name}
+                    validateReason="Item not found"
+                  />
+                ))}
+              </Stack>
+            )}
             <PriceDetails
               isLoading={orderLoading}
               sub_total={order?.data?.price_details.sub_total || "0"}
@@ -441,7 +497,7 @@ const VerificationPage = () => {
                 className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
                 onClick={handleConfirm}
                 isLoading={confirmingOrder}
-                isDisabled={orderLoading}
+                isDisabled={orderLoading || !order?.data?.validated}
               >
                 Confirm order
               </Button>

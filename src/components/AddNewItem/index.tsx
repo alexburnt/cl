@@ -9,21 +9,37 @@ import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
-import { useCustomerItems, useUnits, useUpdateSalesOrderItem } from "@/app/api";
+import {
+  useCustomerItems,
+  useDeleteSalesOrderMissingItem,
+  useUnits,
+  useUpdateSalesOrderItem,
+} from "@/app/api";
 import { Button } from "@nextui-org/button";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
+import { COLORS } from "@/app/Theme";
+import { Typography } from "@mui/material";
 
 interface AddNewItemProps {
   customerId: string;
   handleClose: () => void;
+  missingItemId?: string;
+  inputItem?: string;
+  validateReason?: string;
 }
 type Item = {
   item_id: string;
   quantity: string;
   uom: string;
 };
-const AddNewItem = ({ customerId, handleClose }: AddNewItemProps) => {
+const AddNewItem = ({
+  customerId,
+  handleClose,
+  missingItemId,
+  inputItem,
+  validateReason,
+}: AddNewItemProps) => {
   const params = useParams();
   const ref = useRef<HTMLDivElement>(null);
   const { data: units, isLoading: unitsLoading } = useUnits({
@@ -31,6 +47,8 @@ const AddNewItem = ({ customerId, handleClose }: AddNewItemProps) => {
     enabled: !!customerId,
   });
   const { data: items, isLoading: itemsLoading } = useCustomerItems(customerId);
+  const { mutate: deleteMissingItem, isPending: deletingMissingItem } =
+    useDeleteSalesOrderMissingItem();
   const [product, setProduct] = useState<Item>({
     item_id: "",
     uom: "",
@@ -51,7 +69,13 @@ const AddNewItem = ({ customerId, handleClose }: AddNewItemProps) => {
   const handleSubmit = () => {
     if (!product.item_id || !product.quantity || !product.uom) return;
     addSalesOrderItem(
-      { salesOrderId: params.id as string, data: product },
+      {
+        salesOrderId: params.id as string,
+        data: {
+          ...product,
+          ...(!!missingItemId && { missing_item_id: missingItemId }),
+        },
+      },
       {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
@@ -65,123 +89,185 @@ const AddNewItem = ({ customerId, handleClose }: AddNewItemProps) => {
       }
     );
   };
+  const handleDeleteMissingItem = () => {
+    deleteMissingItem(
+      {
+        salesOrderId: params.id as string,
+        missing_item_id: missingItemId || "",
+      },
+      {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message);
+        },
+        onError: (error) => {
+          toast.error(
+            (error as any).display_message || (error as any).internal_message
+          );
+          console.error("Failed to delete item", error);
+        },
+      }
+    );
+  };
   useEffect(() => {
     if (addItemSuccess) {
       handleClose();
     }
   }, [addItemSuccess]);
   useEffect(() => {
-    if (ref.current) ref.current.scrollIntoView({ behavior: "smooth" });
+    if (ref.current && !missingItemId)
+      ref.current.scrollIntoView({ behavior: "smooth" });
   }, []);
   return (
-    <Stack
-      ref={ref}
-      direction={"row"}
-      justifyContent={"space-between"}
-      alignItems={"center"}
-      gap={2}
-    >
-      <span className="relative flex h-3 w-3">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-700 opacity-75"></span>
-        <span className="relative inline-flex rounded-full h-3 w-3 bg-green-700"></span>
-      </span>
-      <Autocomplete
-        size="small"
-        disablePortal
-        options={items?.data || []}
-        getOptionLabel={(row: any) => row?.name}
-        sx={{
-          flex: 1,
-          fontSize: 12,
-        }}
-        renderInput={(params) => (
-          <TextField
-            placeholder={"Search product name"}
-            {...params}
-            InputProps={{
-              ...params.InputProps,
-              startAdornment: (
-                <Search
-                  sx={{ color: (theme) => theme.palette.primary.light }}
-                />
-              ),
+    <Stack>
+      <Stack
+        ref={ref}
+        direction={"row"}
+        justifyContent={"space-between"}
+        alignItems={"center"}
+        gap={2}
+      >
+        <span
+          className={`relative flex ${!!missingItemId ? "h-2 w-2" : "h-3 w-3"}`}
+        >
+          <span
+            className={`animate-ping absolute inline-flex h-full w-full rounded-full ${
+              missingItemId ? "" : "bg-green-700"
+            } opacity-75`}
+            style={{
+              backgroundColor: !!missingItemId ? COLORS.ORANGE_COLOR : "",
             }}
-            inputProps={{
-              ...params.inputProps,
-              style: {
-                fontSize: 14,
-                padding: 0,
-              },
+          ></span>
+          <span
+            className={`relative inline-flex rounded-full ${
+              !!missingItemId ? "h-2 w-2" : "h-3 w-3 bg-green-700"
+            }`}
+            style={{
+              backgroundColor: !!missingItemId ? COLORS.ORANGE_COLOR : "",
             }}
-            size="small"
-          />
-        )}
-        disabled={itemsLoading}
-        onChange={(_, product) => {
-          if (product)
-            setProduct((prev) => ({
-              ...(prev as Item),
-              item_id: product.id,
-              uom: product.uom,
-            }));
-          else setProduct({ item_id: "", uom: "", quantity: "" });
-        }}
-      />
-      <FormControl variant="outlined" size="small" sx={{ minWidth: 80 }}>
-        <InputLabel sx={{ fontSize: 12 }}>Unit</InputLabel>
-        <Select
-          variant="outlined"
+          ></span>
+        </span>
+        <Autocomplete
+          size="small"
+          disablePortal
+          options={items?.data || []}
+          getOptionLabel={(row: any) => row?.name}
           sx={{
+            flex: 1,
             fontSize: 12,
-            maxHeight: 34,
           }}
-          label="Unit"
-          name="uom"
-          onChange={handleValueChange}
-          value={product?.uom}
-          disabled={unitsLoading}
-        >
-          {units?.data?.map((unit) => (
-            <MenuItem key={unit} value={unit} sx={{ fontSize: 12 }}>
-              {unit}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+          renderInput={(params) => (
+            <TextField
+              placeholder={"Search product name"}
+              {...params}
+              InputProps={{
+                ...params.InputProps,
+                startAdornment: (
+                  <Search
+                    sx={{ color: (theme) => theme.palette.primary.light }}
+                  />
+                ),
+              }}
+              inputProps={{
+                ...params.inputProps,
+                style: {
+                  fontSize: 14,
+                  padding: 0,
+                },
+              }}
+              size="small"
+            />
+          )}
+          disabled={itemsLoading}
+          onChange={(_, product) => {
+            if (product)
+              setProduct((prev) => ({
+                ...(prev as Item),
+                item_id: product.id,
+                uom: product.uom,
+              }));
+            else setProduct({ item_id: "", uom: "", quantity: "" });
+          }}
+        />
+        <FormControl variant="outlined" size="small" sx={{ minWidth: 80 }}>
+          <InputLabel sx={{ fontSize: 12 }}>Unit</InputLabel>
+          <Select
+            variant="outlined"
+            sx={{
+              fontSize: 12,
+              maxHeight: 34,
+            }}
+            label="Unit"
+            name="uom"
+            onChange={handleValueChange}
+            value={product?.uom}
+            disabled={unitsLoading}
+          >
+            {units?.data?.map((unit) => (
+              <MenuItem key={unit} value={unit} sx={{ fontSize: 12 }}>
+                {unit}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
 
-      <TextField
-        type="number"
-        size="small"
-        label="Quantity"
-        name="quantity"
-        variant="outlined"
-        sx={{ width: 100 }}
-        InputLabelProps={{ style: { fontSize: 12 } }}
-        inputProps={{ style: { fontSize: 12 } }}
-        value={product?.quantity}
-        onChange={handleValueChange}
-      />
-      <Stack direction={"row"} gap={0.5}>
-        <Button
-          className="bg-primary-main border"
-          size="sm"
-          radius="full"
-          isIconOnly
-          onPress={handleSubmit}
-          isLoading={addItemLoading}
-        >
-          <CheckIcon className="text-white" fontSize="small" />
-        </Button>
-        <Button
-          className="bg-primary-light border"
-          size="sm"
-          radius="full"
-          isIconOnly
-          onPress={handleClose}
-        >
-          <CloseIcon className="text-black" fontSize="small" />
-        </Button>
+        <TextField
+          type="number"
+          size="small"
+          label="Quantity"
+          name="quantity"
+          variant="outlined"
+          sx={{ width: 100 }}
+          InputLabelProps={{ style: { fontSize: 12 } }}
+          inputProps={{ style: { fontSize: 12 } }}
+          value={product?.quantity}
+          onChange={handleValueChange}
+        />
+        <Stack direction={"row"} gap={0.5}>
+          <Button
+            className="bg-primary-main border"
+            size="sm"
+            radius="full"
+            isIconOnly
+            onPress={handleSubmit}
+            isLoading={addItemLoading}
+          >
+            <CheckIcon className="text-white" fontSize="small" />
+          </Button>
+          <Button
+            className="bg-primary-light border"
+            size="sm"
+            radius="full"
+            isIconOnly
+            onPress={() =>
+              missingItemId ? handleDeleteMissingItem() : handleClose()
+            }
+            isLoading={deletingMissingItem}
+          >
+            <CloseIcon className="text-black" fontSize="small" />
+          </Button>
+        </Stack>
       </Stack>
+      {!!missingItemId && (
+        <Stack direction="row" justifyContent="space-between" gap={2}>
+          <span className="w-2"></span>
+          <Typography
+            flex={1}
+            variant="caption"
+            className="italic"
+            fontWeight={400}
+            color="GrayText"
+          >
+            Ordered: {inputItem}
+          </Typography>
+          <Typography variant="caption" sx={{ color: COLORS.ORANGE_COLOR }}>
+            {validateReason}
+          </Typography>
+          <span style={{ minWidth: 70 }}></span>
+          <span style={{ minWidth: 100 }}></span>
+          <span style={{ minWidth: 32 }}></span>
+          <span style={{ minWidth: 32 }}></span>
+        </Stack>
+      )}
     </Stack>
   );
 };

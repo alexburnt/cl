@@ -42,16 +42,26 @@ const OrderPage = () => {
       field: "description",
       headerName: "Item Description",
       renderCell: ({ row }: { row: any }) => (
-        <Typography
-          variant="body2"
-          fontWeight={500}
-          textTransform={"capitalize"}
-          display={"flex"}
-          alignItems={"center"}
-          height={"100%"}
-        >
-          {row.description}
-        </Typography>
+        <Stack>
+          <Typography
+            variant="body2"
+            fontWeight={500}
+            textTransform={"capitalize"}
+            display={"flex"}
+            alignItems={"center"}
+            height={"100%"}
+          >
+            {row.description}
+          </Typography>
+          <Typography
+            variant="caption"
+            className="italic"
+            fontWeight={400}
+            color="GrayText"
+          >
+            Ordered: {row.input_text}
+          </Typography>
+        </Stack>
       ),
     },
     {

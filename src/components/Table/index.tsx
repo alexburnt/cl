@@ -12,6 +12,8 @@ import Stack from "@mui/material/Stack";
 import PaginationItem from "@mui/material/PaginationItem";
 import AddNewItem from "../AddNewItem";
 import { useTheme } from "@mui/material";
+import Row from "./row";
+import SalesOrderRow from "./salesOrderRow";
 
 interface ITable {
   isLoading?: boolean;
@@ -46,6 +48,7 @@ interface ITable {
   showAddNewItem?: boolean;
   handleCloseAddNewItem?: () => void;
   customerId?: string;
+  salesOrders?: boolean;
 }
 
 const Table = ({
@@ -63,8 +66,8 @@ const Table = ({
   getRowClasses,
   onRowClick,
   customerId,
+  salesOrders,
 }: ITable) => {
-  const theme = useTheme();
   const ref = useRef<HTMLTableElement>(null);
 
   useEffect(() => {
@@ -134,48 +137,31 @@ const Table = ({
                 </TableCell>
               </TableRow>
             ) : (
-              data?.map((row, i, arr) => (
-                <TableRow
-                  key={row.id + i.toString()}
-                  className={getRowClasses?.(row) || ""}
-                  onClick={() => onRowClick?.(row, i)}
-                >
-                  {headers?.map(({ field, renderCell, styles }, index) => (
-                    <TableCell
-                      key={field + index}
-                      sx={{
-                        py: 1,
-                        px: 2,
-                        border: "0.5px solid #f7f0f0",
-                        borderBottomLeftRadius:
-                          i === arr.length - 1 && index === 0 ? 8 : 0,
-                        borderBottomRightRadius:
-                          i === arr.length - 1 && index === headers.length - 1
-                            ? 8
-                            : 0,
-                        ...(!index
-                          ? {
-                              borderRight: 0,
-                            }
-                          : index === headers.length - 1
-                          ? {
-                              borderLeft: 0,
-                            }
-                          : { borderLeft: 0, borderRight: 0 }),
-                        ...styles,
-                      }}
-                    >
-                      {!!renderCell ? (
-                        renderCell?.({ row, i })
-                      ) : (
-                        <Typography variant={fontVariant}>
-                          {row[field]}
-                        </Typography>
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
+              data?.map((row, i, arr) =>
+                salesOrders ? (
+                  <SalesOrderRow
+                    row={row}
+                    rowIndex={i}
+                    headers={headers}
+                    lastItem={i === arr.length - 1}
+                    fontVariant={fontVariant}
+                    key={row.id + i.toString()}
+                    classes={(newRow) => getRowClasses?.(newRow) || ""}
+                    onClick={(newRow) => onRowClick?.(newRow, i)}
+                  />
+                ) : (
+                  <Row
+                    row={row}
+                    rowIndex={i}
+                    headers={headers}
+                    lastItem={i === arr.length - 1}
+                    fontVariant={fontVariant}
+                    key={row.id + i.toString()}
+                    classes={getRowClasses?.(row) || ""}
+                    onClick={() => onRowClick?.(row, i)}
+                  />
+                )
+              )
             )}
             {showAddNewItem && !!handleCloseAddNewItem && (
               <TableRow>

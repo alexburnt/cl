@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Divider, Stack, Typography } from "@mui/material";
+import { Divider, Skeleton, Stack, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { Add, Circle } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
@@ -35,7 +35,11 @@ export default function Orders() {
   });
 
   const { data, isLoading, isFetching, refetch } = useSalesOrders(filters);
-  const { data: highlights } = useHighlights();
+  const {
+    data: highlights,
+    refetch: highlightsRefetch,
+    isFetching: highlightsLoading,
+  } = useHighlights();
 
   const headers = [
     {
@@ -124,7 +128,7 @@ export default function Orders() {
       const [number, decimal] = newValue?.split(".") || [""];
       return (
         <Typography
-          variant="h5"
+          variant="h6"
           className={classNames}
           display="flex"
           alignItems="center"
@@ -147,43 +151,70 @@ export default function Orders() {
     refetch();
   }, [filters, tenant_id]);
 
+  useEffect(() => {
+    highlightsRefetch();
+  }, [tenant_id]);
+
   return (
     <>
       <OrdersHeader label="Sales orders" />
       <Stack gap={1}>
         {/* Highlights */}
         <Stack className="p-4">
-          <Stack direction="row" justifyContent="space-between">
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            className="mx-auto"
+            sx={{ minWidth: "64rem" }}
+          >
             {/* total order today */}
             <Stack>
               <Typography
-                variant="h5"
+                variant="h6"
                 className="text-secondary-main text-center"
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
                 gap={1}
               >
-                <Circle fontSize="small" sx={{ color: COLORS.BLUE_COLOR }} />
-                {highlights?.data?.total_orders_today}
+                {highlightsLoading ? (
+                  <Skeleton variant="circular" width={20} height={20} />
+                ) : (
+                  <>
+                    <Circle
+                      fontSize="small"
+                      sx={{ color: COLORS.BLUE_COLOR }}
+                    />
+                    {highlights?.data?.total_orders_today}
+                  </>
+                )}
               </Typography>
+
               <Typography variant="caption">TOTAL ORDERS TODAY</Typography>
             </Stack>
             <Divider orientation="vertical" />
             {/* total order values today */}
-            <Stack>
-              {getFormattedAmount(
-                highlights?.data?.total_orders_value_today,
-                "text-secondary-main text-center"
+            <Stack alignItems="center">
+              {highlightsLoading ? (
+                <Skeleton variant="circular" width={20} height={20} />
+              ) : (
+                getFormattedAmount(
+                  highlights?.data?.total_orders_value_today,
+                  "text-secondary-main text-center"
+                )
               )}
               <Typography variant="caption">TOTAL ORDER VALUE TODAY</Typography>
             </Stack>
             <Divider orientation="vertical" />
             {/* average order value */}
-            <Stack>
-              {getFormattedAmount(
-                highlights?.data?.average_order_value_this_week,
-                "text-secondary-main text-center"
+            <Stack alignItems="center">
+              {highlightsLoading ? (
+                <Skeleton variant="circular" width={20} height={20} />
+              ) : (
+                getFormattedAmount(
+                  highlights?.data?.average_order_value_this_week,
+                  "text-secondary-main text-center"
+                )
               )}
               <Typography variant="caption">AVERAGE ORDER VALUE</Typography>
               <Typography variant="caption" textAlign="center" lineHeight={1}>
@@ -194,15 +225,24 @@ export default function Orders() {
             {/* pending validation */}
             <Stack>
               <Typography
-                variant="h5"
+                variant="h6"
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
                 gap={1}
                 sx={{ color: COLORS.ORANGE_COLOR }}
               >
-                <Circle fontSize="small" sx={{ color: COLORS.ORANGE_COLOR }} />
-                {highlights?.data?.pending_validation_orders_this_week}
+                {highlightsLoading ? (
+                  <Skeleton variant="circular" width={20} height={20} />
+                ) : (
+                  <>
+                    <Circle
+                      fontSize="small"
+                      sx={{ color: COLORS.ORANGE_COLOR }}
+                    />
+                    {highlights?.data?.pending_validation_orders_this_week}
+                  </>
+                )}
               </Typography>
               <Typography variant="caption" sx={{ color: COLORS.ORANGE_COLOR }}>
                 PENDING VALIDATION
@@ -292,6 +332,7 @@ export default function Orders() {
           totalPages={data?.data?.totalPages}
           page={data?.data?.pageable?.pageNumber + 1}
           handleChangePage={handleChangePage}
+          salesOrders
         />
         <Typography variant="caption">
           Ozai average order entry speed :{" "}

@@ -1,7 +1,7 @@
 import { FilterList } from "@mui/icons-material";
 import { Button } from "@nextui-org/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@nextui-org/popover";
-import { useCustomers, useSalesOrders } from "@/app/api";
+import { useCustomers, useSalesOrders, useSalesOrderStatuses } from "@/app/api";
 import React, { useEffect, useState } from "react";
 import { Select, SelectItem } from "@nextui-org/select";
 import { Status } from "@/app/utils/constants";
@@ -31,6 +31,7 @@ const Filter = () => {
     page: "0",
   });
   const { data: customers, isLoading: customerLoading } = useCustomers();
+  const { data: statuses } = useSalesOrderStatuses();
   const handleDateRangeReset = () => {
     setDate(null);
     setDateRangeOpen(false);
@@ -181,7 +182,7 @@ const Filter = () => {
               }))
             }
           >
-            {Object.entries(Status).map(([key, status]) => (
+            {statuses?.data?.map(({ key, label }) => (
               <SelectItem
                 key={key}
                 className="capitalize"
@@ -192,9 +193,9 @@ const Filter = () => {
                   ],
                 }}
               >
-                {status}
+                {label}
               </SelectItem>
-            ))}
+            )) ?? []}
           </Select>
           {/* date */}
           <DateRangePicker

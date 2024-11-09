@@ -21,7 +21,7 @@ const index = ({ status }: { status: keyof typeof Status }) => {
     <Chip
       variant="outlined"
       label={
-        status.toLocaleLowerCase() === Status.PROCESSING ? (
+        status?.toLocaleLowerCase() === Status.PROCESSING ? (
           <Stack direction="row" alignItems="center" gap={1}>
             {Status[status]}
             <Spinner size="sm" color="default" />
@@ -35,9 +35,8 @@ const index = ({ status }: { status: keyof typeof Status }) => {
         height: 24,
         textTransform: "capitalize",
         color: getChipColor(status),
-        borderColor: getChipColor(status),
         backgroundColor: alpha(getChipColor(status), 0.1),
-        borderWidth: 0.5,
+        borderWidth: 0,
         fontWeight: 500,
         minWidth: 140,
       }}

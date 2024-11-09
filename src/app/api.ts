@@ -91,12 +91,15 @@ import {
   ITEMS,
   LINE_ITEMS,
   LOGIN,
+  MARK_AS_VALIDATED,
+  MISSING_ITEMS,
   NYLAS,
   ORDER_DESK,
   PASSWORD,
   REFRESH,
   ROLE,
   SALES_ORDERS,
+  STATUS,
   UOM,
   USERS,
   VERIFY_EMAIL,
@@ -253,6 +256,7 @@ export const useHighlights = () => {
   return useQuery<IResponse<IHighlights>>({
     queryKey: ["highlights"],
     queryFn: () => getData(VERSION1 + COMPANY + SALES_ORDERS + HIGHLIGHTS),
+    refetchOnWindowFocus: false,
   });
 };
 
@@ -275,14 +279,22 @@ export const useSalesOrders = (filters?: { page?: string }) => {
   });
 };
 // get sales order
-export const useSalesOrder = (id: string) => {
+export const useSalesOrder = (id: string, enabled?: boolean) => {
   return useQuery<IResponse<SalesOrder>>({
     queryKey: ["saleorder", id],
     queryFn: () => getData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}`),
     refetchOnWindowFocus: false,
+    enabled: enabled ?? true,
   });
 };
-
+// get sales order statuses
+export const useSalesOrderStatuses = () => {
+  return useQuery<IResponse<{ key: string; label: string }[]>>({
+    queryKey: ["saleorderstatuses"],
+    queryFn: () => getData(`${VERSION1 + COMPANY + SALES_ORDERS + STATUS}`),
+    refetchOnWindowFocus: false,
+  });
+};
 // create sales order
 export const useCreateSalesOrder = () => {
   const queryClient = useQueryClient();
@@ -354,6 +366,31 @@ export const useDeleteSalesOrderItem = () => {
     },
   });
 };
+// delete missing item
+export const useDeleteSalesOrderMissingItem = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      salesOrderId,
+      missing_item_id,
+    }: {
+      salesOrderId: string;
+      missing_item_id: string;
+    }) =>
+      postData(
+        `${
+          VERSION1 + COMPANY + SALES_ORDERS
+        }/${salesOrderId}${MISSING_ITEMS}/${missing_item_id}`,
+        "DELETE"
+      ),
+    onSuccess: (_, { salesOrderId }) => {
+      queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+    },
+    onError: (error) => {
+      console.error("Failed to delete sales order missing item", error);
+    },
+  });
+};
 // confirm sales order
 export const useConfirmSalesOrder = () => {
   const queryClient = useQueryClient();
@@ -365,6 +402,31 @@ export const useConfirmSalesOrder = () => {
     },
     onError: (error) => {
       console.error("Failed to create sales order", error);
+    },
+  });
+};
+// mark as validated
+export const useMarkAsValidated = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      salesOrderId,
+      line_item_id,
+    }: {
+      salesOrderId: string;
+      line_item_id: string;
+    }) =>
+      postData(
+        `${
+          VERSION1 + COMPANY + SALES_ORDERS
+        }/${salesOrderId}${LINE_ITEMS}/${line_item_id}${MARK_AS_VALIDATED}`,
+        "PUT"
+      ),
+    onSuccess: (_, { salesOrderId }) => {
+      queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+    },
+    onError: (error) => {
+      console.error("Failed to mark as validate sales order item", error);
     },
   });
 };

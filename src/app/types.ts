@@ -135,6 +135,7 @@ export interface SalesOrder {
   total: string;
   status: keyof typeof Status;
   price_details: PriceDetails;
+  validated: boolean;
   line_items: (SalesOrderItem & {
     line_item_suggestions: SalesOrderItem[];
     validation_needed: boolean;
@@ -143,6 +144,10 @@ export interface SalesOrder {
   })[];
   shipping_address: string;
   input_details: InputDetails;
+  missingItems: {
+    id: string;
+    name: string;
+  }[];
 }
 
 export interface Integration {
