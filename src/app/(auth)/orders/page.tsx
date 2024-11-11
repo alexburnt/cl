@@ -127,21 +127,23 @@ export default function Orders() {
       });
       const [number, decimal] = newValue?.split(".") || [""];
       return (
-        <Typography
-          variant="h6"
-          className={classNames}
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          gap={1}
-        >
+        <Stack direction="row" alignItems="center">
           <Circle fontSize="small" sx={{ color: COLORS.BLUE_COLOR }} />
-          {currency}
-          {number}.
-          {!!decimal && (
-            <sup style={{ fontSize: 18, margin: "0 0 0 4px" }}>{decimal}</sup>
-          )}
-        </Typography>
+          <Typography
+            variant="h6"
+            className={classNames}
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            gap={1}
+          >
+            {currency}
+            {number}.
+            {!!decimal && (
+              <sup style={{ fontSize: 18, marginLeft: "-5px" }}>{decimal}</sup>
+            )}
+          </Typography>
+        </Stack>
       );
     },
     [currency]

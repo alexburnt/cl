@@ -1,6 +1,12 @@
 "use client";
 import Table from "@/components/Table";
-import { Add, CheckOutlined, Edit } from "@mui/icons-material";
+import {
+  Add,
+  CheckOutlined,
+  Edit,
+  MailOutlined,
+  PhoneOutlined,
+} from "@mui/icons-material";
 import {
   Box,
   Collapse,
@@ -90,6 +96,12 @@ const VerificationPage = () => {
   }, [orderSuccess]);
   const headers = [
     {
+      field: "",
+      headerName: "#",
+      renderCell: ({ i }: { i: number }) => <>{i + 1}</>,
+      width: 30,
+    },
+    {
       field: "code",
       headerName: "Item Code",
       width: 120,
@@ -122,20 +134,33 @@ const VerificationPage = () => {
             )}
             <Typography variant="body2">{row.description}</Typography>
           </Stack>
+          <Typography
+            variant="caption"
+            className="italic"
+            fontWeight={400}
+            color="GrayText"
+          >
+            Ordered: {row.input_text}
+          </Typography>
+
+          {!!row.special_notes && (
+            <Typography
+              variant="caption"
+              className="italic"
+              fontWeight={400}
+              sx={{ color: (theme) => theme.palette.success.main }}
+            >
+              Itemp prep: {row.special_notes}
+            </Typography>
+          )}
           {row.validation_needed ? (
-            <>
-              <Typography
-                variant="caption"
-                className="italic"
-                fontWeight={400}
-                color="GrayText"
-              >
-                Ordered: {row.input_text}
-              </Typography>
-              <Typography variant="caption" sx={{ color: COLORS.ORANGE_COLOR }}>
-                {row.validation_reason}
-              </Typography>
-            </>
+            <Typography
+              variant="caption"
+              className="text-right"
+              sx={{ color: COLORS.ORANGE_COLOR }}
+            >
+              {row.validation_reason}
+            </Typography>
           ) : (
             ""
           )}
@@ -314,6 +339,20 @@ const VerificationPage = () => {
                   )}
                 </Typography>
               </Stack>
+              <Stack gap={1}>
+                <Stack direction="row" alignItems="center" gap={1}>
+                  <MailOutlined fontSize="small" />
+                  <Typography variant="caption">
+                    {order?.data?.customer_email?.[0]}
+                  </Typography>
+                </Stack>
+                <Stack direction="row" alignItems="center" gap={1}>
+                  <PhoneOutlined fontSize="small" />
+                  <Typography variant="caption">
+                    {order?.data?.customer_phone?.[0]}
+                  </Typography>
+                </Stack>
+              </Stack>
             </Stack>
             {/* Sales order number and account number */}
             <Stack gap={2}>
@@ -453,6 +492,7 @@ const VerificationPage = () => {
           <Stack sx={{ flex: 2 }}>
             <Table
               headers={headers}
+              isLoading={orderLoading}
               data={order?.data?.line_items}
               isPagination={false}
               showAddNewItem={showAddNewItem}
@@ -478,6 +518,15 @@ const VerificationPage = () => {
                   />
                 ))}
               </Stack>
+            )}
+            {!!order?.data?.delivery_notes && (
+              <Typography
+                variant="body2"
+                fontStyle="italic"
+                sx={{ mt: 2, color: (theme) => theme.palette.success.main }}
+              >
+                Delivery Notes: {order?.data?.delivery_notes}
+              </Typography>
             )}
             <PriceDetails
               isLoading={orderLoading}

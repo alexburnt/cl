@@ -127,11 +127,14 @@ export interface SalesOrder {
   id: string;
   customer_id: string;
   customer_account_number: string;
+  customer_email: string[];
+  customer_phone: string[];
   sales_order_id: string;
   sales_order_number: string;
   sales_order_date: string;
   customer_name: string;
   delivery_date: string;
+  delivery_notes: string;
   total: string;
   status: keyof typeof Status;
   price_details: PriceDetails;
@@ -141,6 +144,7 @@ export interface SalesOrder {
     validation_needed: boolean;
     validation_reason: string;
     input_text: string;
+    special_notes: string;
   })[];
   shipping_address: string;
   input_details: InputDetails;

@@ -61,6 +61,16 @@ const OrderPage = () => {
           >
             Ordered: {row.input_text}
           </Typography>
+          {!!row.special_notes && (
+            <Typography
+              variant="caption"
+              className="italic"
+              fontWeight={400}
+              sx={{ color: (theme) => theme.palette.success.main }}
+            >
+              Itemp prep: {row.special_notes}
+            </Typography>
+          )}
         </Stack>
       ),
     },
