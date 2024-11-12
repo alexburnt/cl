@@ -341,13 +341,13 @@ const VerificationPage = () => {
               </Stack>
               <Stack gap={1}>
                 <Stack direction="row" alignItems="center" gap={1}>
-                  <MailOutlined fontSize="small" />
+                  <MailOutlined fontSize="small" color="disabled" />
                   <Typography variant="caption">
                     {order?.data?.customer_email?.[0]}
                   </Typography>
                 </Stack>
                 <Stack direction="row" alignItems="center" gap={1}>
-                  <PhoneOutlined fontSize="small" />
+                  <PhoneOutlined fontSize="small" color="disabled" />
                   <Typography variant="caption">
                     {order?.data?.customer_phone?.[0]}
                   </Typography>

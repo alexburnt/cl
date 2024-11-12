@@ -15,6 +15,7 @@ import TextViewer from "@/components/TextViewer";
 import DocCompareToggle from "@/components/DocCompareToggle";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
+import { MailOutlined, PhoneOutlined } from "@mui/icons-material";
 
 const OrderPage = () => {
   const params = useParams();
@@ -148,6 +149,21 @@ const OrderPage = () => {
                     data?.data?.customer_name
                   )}
                 </Typography>
+              </Stack>
+
+              <Stack gap={1}>
+                <Stack direction="row" alignItems="center" gap={1}>
+                  <MailOutlined fontSize="small" color="disabled" />
+                  <Typography variant="caption">
+                    {data?.data?.customer_email?.[0]}
+                  </Typography>
+                </Stack>
+                <Stack direction="row" alignItems="center" gap={1}>
+                  <PhoneOutlined fontSize="small" color="disabled" />
+                  <Typography variant="caption">
+                    {data?.data?.customer_phone?.[0]}
+                  </Typography>
+                </Stack>
               </Stack>
             </Stack>
             {/* sales order number and account number */}
