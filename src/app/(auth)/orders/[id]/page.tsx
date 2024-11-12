@@ -309,6 +309,15 @@ const OrderPage = () => {
               data={data?.data?.line_items}
               isPagination={false}
             />
+            {!!data?.data?.delivery_notes && (
+              <Typography
+                variant="body2"
+                fontStyle="italic"
+                sx={{ mt: 2, color: (theme) => theme.palette.success.main }}
+              >
+                Delivery Notes: {data?.data?.delivery_notes}
+              </Typography>
+            )}
             {/* Price details */}
             <PriceDetails
               isLoading={isLoading}

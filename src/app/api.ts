@@ -301,13 +301,18 @@ export const useCreateSalesOrder = () => {
   return useMutation({
     mutationFn: ({
       customer_id,
+      delivery_date,
       data,
     }: {
       customer_id: string;
+      delivery_date: string;
       data: { type: "FILE" | "TEXT"; text: string; file: FormData };
     }) =>
       postData(
-        VERSION1 + COMPANY + SALES_ORDERS + `?customer_id=${customer_id}`,
+        VERSION1 +
+          COMPANY +
+          SALES_ORDERS +
+          `?customer_id=${customer_id}&delivery_date=${delivery_date}`,
         "POST",
         data.type === "TEXT" ? { text: data.text } : data.file,
         {

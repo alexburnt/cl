@@ -1,17 +1,6 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import {
-  Box,
-  MenuItem,
-  FormControl,
-  Select,
-  TextField,
-  Typography,
-  SelectChangeEvent,
-  Stack,
-  InputLabel,
-  Divider,
-} from "@mui/material";
+import React, { ChangeEvent, useEffect, useState } from "react";
+import { Box, TextField, Typography, Stack, Divider } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { COLORS } from "@/app/Theme";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
@@ -20,8 +9,12 @@ import { Tabs, Tab } from "@nextui-org/tabs";
 import File from "@mui/icons-material/InsertDriveFile";
 import TextFields from "@mui/icons-material/Segment";
 import { Button } from "@nextui-org/button";
+import { DatePicker } from "@nextui-org/date-picker";
 import { Customer } from "@/app/types";
 import { toast } from "sonner";
+import { getLocalTimeZone, parseDate } from "@internationalized/date";
+import { addDays, format } from "date-fns";
+import { Select, SelectItem } from "@nextui-org/select";
 
 const OrderEntry: React.FC = () => {
   const router = useRouter();
@@ -29,6 +22,9 @@ const OrderEntry: React.FC = () => {
   const [textValue, setTextValue] = useState<string>("");
   const [fileValue, setFileValue] = useState<File | null>(null);
   const [customer, setCustomer] = useState<Customer["id"]>();
+  const [deliveryDate, setDeliveryDate] = useState(
+    parseDate(format(addDays(new Date(), 1), "yyyy-MM-dd"))
+  );
   const { data: customers, isLoading } = useCustomers();
   const {
     mutate: createOrder,
@@ -43,7 +39,7 @@ const OrderEntry: React.FC = () => {
   };
   const handleBack = () => router.push("/");
 
-  const handleCustomerChange = (event: SelectChangeEvent) => {
+  const handleCustomerChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setCustomer(event.target.value as string);
   };
 
@@ -67,6 +63,10 @@ const OrderEntry: React.FC = () => {
       createOrder(
         {
           customer_id: customer,
+          delivery_date: format(
+            deliveryDate.toDate(getLocalTimeZone()),
+            "dd-MM-yyyy"
+          ),
           data: {
             type: !!textValue ? "TEXT" : "FILE",
             text: textValue,
@@ -96,21 +96,31 @@ const OrderEntry: React.FC = () => {
       <Stack gap={2} sx={{ width: "600px", margin: "auto", mt: 5 }}>
         <Typography variant="h6">Order entry</Typography>
         <Stack alignItems="center" gap={2}>
-          <FormControl fullWidth size="small" sx={{ maxWidth: 600 }}>
-            <InputLabel>Customer</InputLabel>
+          <Stack direction="row" gap={2} className="w-full">
             <Select
+              size="md"
+              label="Customer"
               value={customer || ""}
               onChange={handleCustomerChange}
-              label="Customer"
-              sx={{ borderRadius: 3 }}
+              classNames={{ trigger: "bg-transparent shadow-none border" }}
             >
               {customers?.data?.map((customer) => (
-                <MenuItem key={customer.id} value={customer.id}>
-                  {customer.name}
-                </MenuItem>
-              ))}
+                <SelectItem key={customer.id}>{customer.name}</SelectItem>
+              )) || []}
             </Select>
-          </FormControl>
+            <DatePicker
+              label="Delivery Date"
+              value={deliveryDate}
+              dateInputClassNames={{
+                inputWrapper: "bg-transparent shadow-none border",
+              }}
+              classNames={{
+                calendar: "data-[selected=true]:bg-primary-main",
+              }}
+              className="max-w-[284px]"
+              onChange={setDeliveryDate}
+            />
+          </Stack>
           <Tabs selectedKey={option} onSelectionChange={handleOptionChange}>
             <Tab
               value="file"
