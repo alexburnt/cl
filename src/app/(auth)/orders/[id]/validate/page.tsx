@@ -41,9 +41,12 @@ import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
 import { COLORS } from "@/app/Theme";
 import AddNewItem from "@/components/AddNewItem";
+import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
+import { useHelpers } from "@/app/hooks/useHelpers";
 
 const VerificationPage = () => {
   const router = useRouter();
+  const { formatDecimal } = useHelpers();
   const params = useParams();
   const [
     {
@@ -53,7 +56,9 @@ const VerificationPage = () => {
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [modalMode, setModalMode] = useState("");
+  const [modalMode, setModalMode] = useState<
+    "edit" | "delete" | "deleteorder"
+  >();
   const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
   const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
   const [docCompare, setDocCompare] = useState<boolean>(false);
@@ -150,13 +155,13 @@ const VerificationPage = () => {
               fontWeight={400}
               sx={{ color: (theme) => theme.palette.success.main }}
             >
-              Itemp prep: {row.special_notes}
+              Item prep: {row.special_notes}
             </Typography>
           )}
           {row.validation_needed ? (
             <Typography
               variant="caption"
-              className="text-right"
+              className="text-right pr-20"
               sx={{ color: COLORS.ORANGE_COLOR }}
             >
               {row.validation_reason}
@@ -189,7 +194,7 @@ const VerificationPage = () => {
       renderCell: ({ row }: { row: any }) => (
         <Typography variant="body2" fontWeight={500}>
           {currency}
-          {row.price}
+          {formatDecimal(row.price)}
         </Typography>
       ),
     },
@@ -226,7 +231,7 @@ const VerificationPage = () => {
           height={"100%"}
         >
           {currency}
-          {row?.total}
+          {formatDecimal(row?.total)}
         </Typography>
       ),
     },
@@ -311,6 +316,11 @@ const VerificationPage = () => {
         label="Order validation"
         status={order?.data?.status as keyof typeof Status}
         back
+        hasDelete
+        handleDelete={() => {
+          setModalMode("deleteorder");
+          onOpen();
+        }}
       />
       <Stack>
         <Box sx={{ display: "flex", justifyContent: "space-between" }}>
@@ -323,7 +333,7 @@ const VerificationPage = () => {
             px={5}
           >
             {/* customer */}
-            <Stack gap={2}>
+            <Stack gap={1}>
               <Stack>
                 <Typography
                   variant="body2"
@@ -339,19 +349,17 @@ const VerificationPage = () => {
                   )}
                 </Typography>
               </Stack>
-              <Stack gap={1}>
-                <Stack direction="row" alignItems="center" gap={1}>
-                  <MailOutlined fontSize="small" color="disabled" />
-                  <Typography variant="caption">
-                    {order?.data?.customer_email?.[0]}
-                  </Typography>
-                </Stack>
-                <Stack direction="row" alignItems="center" gap={1}>
-                  <PhoneOutlined fontSize="small" color="disabled" />
-                  <Typography variant="caption">
-                    {order?.data?.customer_phone?.[0]}
-                  </Typography>
-                </Stack>
+              <Stack direction="row" alignItems="center" gap={1}>
+                <MailOutlined fontSize="small" color="disabled" />
+                <Typography variant="body2">
+                  {order?.data?.customer_email?.[0]}
+                </Typography>
+              </Stack>
+              <Stack direction="row" alignItems="center" gap={1}>
+                <PhoneOutlined fontSize="small" color="disabled" />
+                <Typography variant="body2">
+                  {order?.data?.customer_phone?.[0]}
+                </Typography>
               </Stack>
             </Stack>
             {/* Sales order number and account number */}
@@ -557,7 +565,7 @@ const VerificationPage = () => {
           open={isOpen}
           onClose={onClose}
           handleOpenChange={(open) => {
-            if (!open) setModalMode("");
+            if (!open) setModalMode(undefined);
           }}
         >
           {modalMode === "edit" ? (
@@ -569,12 +577,19 @@ const VerificationPage = () => {
                 salesOrderId: order?.data?.id || "",
               }}
             />
-          ) : (
+          ) : modalMode === "delete" ? (
             <DeleteLineItem
               {...{
                 onClose,
                 salesOrderId: order?.data?.id || "",
                 line_item_id: editItem?.line_item_id || "",
+              }}
+            />
+          ) : (
+            <DeleteSalesOrder
+              {...{
+                onClose,
+                salesOrderId: order?.data?.id || "",
               }}
             />
           )}

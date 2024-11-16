@@ -42,7 +42,10 @@ const TextViewer = ({ inputDetails }: { inputDetails: InputDetails }) => {
           p: 4,
         }}
       >
-        <Typography variant="body1" sx={{ whiteSpace: "pre-wrap" }}>
+        <Typography
+          variant="body1"
+          sx={{ whiteSpace: "pre-wrap", wordWrap: "break-word" }}
+        >
           {inputDetails?.text}
         </Typography>
       </Stack>

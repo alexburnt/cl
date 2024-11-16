@@ -16,9 +16,11 @@ import DocCompareToggle from "@/components/DocCompareToggle";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
 import { MailOutlined, PhoneOutlined } from "@mui/icons-material";
+import { useHelpers } from "@/app/hooks/useHelpers";
 
 const OrderPage = () => {
   const params = useParams();
+  const { formatDecimal } = useHelpers();
   const [
     {
       activeCompany: { currency },
@@ -69,7 +71,7 @@ const OrderPage = () => {
               fontWeight={400}
               sx={{ color: (theme) => theme.palette.success.main }}
             >
-              Itemp prep: {row.special_notes}
+              Item prep: {row.special_notes}
             </Typography>
           )}
         </Stack>
@@ -88,7 +90,7 @@ const OrderPage = () => {
       renderCell: ({ row }: { row: any }) => (
         <Typography variant="body2" fontWeight={500} textAlign={"center"}>
           {currency}
-          {row.price}
+          {formatDecimal(row.price)}
         </Typography>
       ),
     },
@@ -106,7 +108,7 @@ const OrderPage = () => {
       renderCell: ({ row }: { row: any }) => (
         <Typography variant="body2" fontWeight={500}>
           {currency}
-          {row.total}
+          {formatDecimal(row.total)}
         </Typography>
       ),
     },
@@ -134,7 +136,7 @@ const OrderPage = () => {
             px={5}
           >
             {/* Customer */}
-            <Stack gap={2}>
+            <Stack gap={1}>
               <Stack>
                 <Typography
                   variant="body2"
@@ -151,19 +153,17 @@ const OrderPage = () => {
                 </Typography>
               </Stack>
 
-              <Stack gap={1}>
-                <Stack direction="row" alignItems="center" gap={1}>
-                  <MailOutlined fontSize="small" color="disabled" />
-                  <Typography variant="caption">
-                    {data?.data?.customer_email?.[0]}
-                  </Typography>
-                </Stack>
-                <Stack direction="row" alignItems="center" gap={1}>
-                  <PhoneOutlined fontSize="small" color="disabled" />
-                  <Typography variant="caption">
-                    {data?.data?.customer_phone?.[0]}
-                  </Typography>
-                </Stack>
+              <Stack direction="row" alignItems="center" gap={1}>
+                <MailOutlined fontSize="small" color="disabled" />
+                <Typography variant="body2">
+                  {data?.data?.customer_email?.[0]}
+                </Typography>
+              </Stack>
+              <Stack direction="row" alignItems="center" gap={1}>
+                <PhoneOutlined fontSize="small" color="disabled" />
+                <Typography variant="body2">
+                  {data?.data?.customer_phone?.[0]}
+                </Typography>
               </Stack>
             </Stack>
             {/* sales order number and account number */}

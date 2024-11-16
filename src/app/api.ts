@@ -410,6 +410,23 @@ export const useConfirmSalesOrder = () => {
     },
   });
 };
+// delete sales order
+export const useDeleteSalesOrder = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ salesOrderId }: { salesOrderId: string }) =>
+      postData(
+        `${VERSION1 + COMPANY + SALES_ORDERS}/${salesOrderId}`,
+        "DELETE"
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["saleorders"] });
+    },
+    onError: (error) => {
+      console.error("Failed to delete sales order", error);
+    },
+  });
+};
 // mark as validated
 export const useMarkAsValidated = () => {
   const queryClient = useQueryClient();

@@ -14,6 +14,7 @@ import OrdersHeader from "@/components/OrdersHeader";
 import { motion } from "framer-motion";
 import Filter from "@/components/Filter";
 import { COLORS } from "@/app/Theme";
+import { useHelpers } from "@/app/hooks/useHelpers";
 
 type Filters = {
   page?: string;
@@ -25,6 +26,7 @@ type Filters = {
 
 export default function Orders() {
   const router = useRouter();
+  const { formatDecimal } = useHelpers();
   const [
     {
       activeCompany: { currency, tenant_id },
@@ -98,7 +100,7 @@ export default function Orders() {
           height={"100%"}
         >
           {currency}
-          {row?.price_details?.total}
+          {formatDecimal(row?.price_details?.total)}
         </Typography>
       ),
     },
@@ -312,13 +314,12 @@ export default function Orders() {
           isLoading={isLoading || isFetching}
           data={isLoading || isFetching ? [] : data?.data?.content}
           getRowClasses={(row) =>
-            row.status === "PROCESSING" || row.status === "FAILED"
+            row.status === "PROCESSING"
               ? ""
               : `hover:bg-primary-light cursor-pointer`
           }
           onRowClick={(row) =>
             row.status !== "PROCESSING" &&
-            row.status !== "FAILED" &&
             router.push(
               `/orders/${row.id}/${
                 Status[row?.status as keyof typeof Status] ===
@@ -327,6 +328,8 @@ export default function Orders() {
                   : Status[row?.status as keyof typeof Status] ===
                     Status.CUSTOMER_VALIDATION_NEEDED
                   ? "customer-validation"
+                  : Status[row?.status as keyof typeof Status] === Status.FAILED
+                  ? "failed"
                   : ""
               }`
             )
