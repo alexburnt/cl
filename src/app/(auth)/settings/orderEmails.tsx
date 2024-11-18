@@ -4,6 +4,7 @@ import {
   useAddOrderDeskEmail,
   useDeleteOrderDeskEmail,
   useGetOrderDeskEmails,
+  useRequestChange,
 } from "@/app/api";
 import { Button } from "@nextui-org/button";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
@@ -16,10 +17,13 @@ import {
 } from "@nextui-org/modal";
 import { Spinner } from "@nextui-org/spinner";
 import { toast } from "sonner";
+import { Call } from "@mui/icons-material";
 
 const OrderEmails = () => {
   const [newEmail, setNewEmail] = useState("");
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const { mutate: requestChange, isPending: requestingChange } =
+    useRequestChange();
   const [emailToDelete, setEmailToDelete] = useState<{
     id: string;
     email: string;
@@ -151,6 +155,58 @@ const OrderEmails = () => {
           <Divider />
         </React.Fragment>
       ))}
+      <Typography variant="h6">Provisioned WhatsApp number</Typography>
+      <Stack gap={2}>
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="center"
+          gap={4}
+          maxWidth="35%"
+        >
+          <Typography
+            variant="body1"
+            display="flex"
+            alignItems="center"
+            gap={1}
+          >
+            <Call fontSize="small" color="success" /> Sales team number
+          </Typography>
+          <Typography variant="body1">678905432</Typography>
+        </Stack>
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="center"
+          gap={4}
+          maxWidth="35%"
+        >
+          <Typography
+            variant="body1"
+            display="flex"
+            alignItems="center"
+            gap={1}
+          >
+            <Call fontSize="small" color="success" /> Customer number
+          </Typography>
+          <Typography variant="body1">678905432</Typography>
+        </Stack>
+        <Stack
+          direction="row"
+          gap={2}
+          alignItems="center"
+          justifyContent="flex-end"
+        >
+          <Button
+            variant="solid"
+            className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+            isLoading={requestingChange}
+            onPress={() => requestChange()}
+          >
+            Request change
+          </Button>
+        </Stack>
+      </Stack>
       {/* Delete email modal */}
       <ModalDialog open={isOpen} onClose={onClose} isDismissable={true}>
         <ModalContent>

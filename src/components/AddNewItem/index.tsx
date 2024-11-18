@@ -220,7 +220,10 @@ const AddNewItem = ({
           InputLabelProps={{ style: { fontSize: 12 } }}
           inputProps={{ style: { fontSize: 12 } }}
           value={product?.quantity}
-          onChange={handleValueChange}
+          onChange={(e) => {
+            const val = e.target.value;
+            if (/^\d*\.?\d{0,3}$/.test(val) && !!val) handleValueChange(e);
+          }}
         />
         <Stack direction={"row"} gap={0.5}>
           <Button

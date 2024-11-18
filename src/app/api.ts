@@ -475,6 +475,16 @@ export const useUpdateCompany = () => {
     },
   });
 };
+// request change
+export const useRequestChange = () => {
+  return useMutation({
+    mutationFn: () => postData(`${VERSION1 + COMPANY}`, "POST"),
+    onSuccess: () => {},
+    onError: (error) => {
+      console.error("Failed to request order email change", error);
+    },
+  });
+};
 // update delivery details
 export const useUpdateDeliveryDetails = () => {
   const queryClient = useQueryClient();

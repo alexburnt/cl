@@ -172,9 +172,13 @@ const EditLineItem = ({
                 name="quantity"
                 variant="outlined"
                 sx={{ minHeight: 40 }}
-                inputProps={{ style: { fontSize: 14 } }}
+                inputProps={{ style: { fontSize: 14 }, pattern: "^d*.?d*$" }}
                 value={salesOrder?.quantity}
-                onChange={handleValueChange}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
+                    handleValueChange(e);
+                }}
               />
               <Stack
                 direction={"row"}

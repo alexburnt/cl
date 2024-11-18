@@ -17,10 +17,14 @@ import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
 import { MailOutlined, PhoneOutlined } from "@mui/icons-material";
 import { useHelpers } from "@/app/hooks/useHelpers";
+import { useDisclosure } from "@nextui-org/modal";
+import { ModalDialog } from "@/components/Modals/ModalDialog";
+import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 
 const OrderPage = () => {
   const params = useParams();
   const { formatDecimal } = useHelpers();
+  const { isOpen, onOpen, onClose } = useDisclosure();
   const [
     {
       activeCompany: { currency },
@@ -53,6 +57,7 @@ const OrderPage = () => {
             display={"flex"}
             alignItems={"center"}
             height={"100%"}
+            sx={{ wordBreak: "break-all" }}
           >
             {row.description}
           </Typography>
@@ -124,6 +129,8 @@ const OrderPage = () => {
         label="Sales order details"
         status={data?.data?.status as keyof typeof Status}
         back
+        hasDelete
+        handleDelete={() => onOpen()}
       />
       <Stack>
         <Box sx={{ display: "flex", justifyContent: "space-between" }}>
@@ -327,6 +334,14 @@ const OrderPage = () => {
             />
           </Stack>
         </Stack>
+        <ModalDialog open={isOpen} onClose={onClose}>
+          <DeleteSalesOrder
+            {...{
+              onClose,
+              salesOrderId: data?.data?.id || "",
+            }}
+          />
+        </ModalDialog>
       </Stack>
     </>
   );

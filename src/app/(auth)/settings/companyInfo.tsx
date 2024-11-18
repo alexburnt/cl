@@ -21,6 +21,7 @@ import {
 import { Company } from "@/app/types";
 import { Button } from "@nextui-org/button";
 import { toast } from "sonner";
+import Switch from "@/components/Switch";
 
 const CompanyInfo = () => {
   const [info, setInfo] = useState<Partial<Company>>({
@@ -42,6 +43,7 @@ const CompanyInfo = () => {
   });
   const [isChanged, setIsChanged] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [validationRequired, setValidationRequired] = useState(false);
   const [error, setError] = useState({
     name: false,
     address_line1: false,
@@ -89,32 +91,51 @@ const CompanyInfo = () => {
     }));
   };
   const handleSubmit = () => {
-    const completeInfo = {
-      id: info?.id || "",
-      name: info?.name || "",
-      address: {
-        ...info?.address,
-        address_line1: info?.address?.address_line1 || "",
-        city: info?.address?.city || "",
-        state: info?.address?.state || "",
-        country: info?.address?.country || "",
-        zip_code: info?.address?.zip_code || "",
-      },
-      phone: info?.phone || "",
-      tax_number: info?.tax_number || "",
-      annual_revenue: info?.annual_revenue || "",
-      customer_range: info?.customer_range || "",
-      employee_range: info?.employee_range || "",
+    setSubmitted(true);
+    const errors = {
+      name: !info?.name,
+      address_line1: !info?.address?.address_line1,
+      city: !info?.address?.city,
+      state: !info?.address?.state,
+      country: !info?.address?.country,
+      zip_code: !info?.address?.zip_code,
+      phone: !info?.phone,
+      tax_number: !info?.tax_number,
+      annual_revenue: !info?.annual_revenue,
+      customer_range: !info?.customer_range,
+      employee_range: !info?.employee_range,
     };
-    updateCompany(completeInfo, {
-      onSuccess: ({ display_message }) => toast.success(display_message),
-      onError: (error) => {
-        console.error("Failed to update company information", error);
-        toast.error(
-          (error as any).display_message || (error as any).internal_message
-        );
-      },
-    });
+    if (Object.values(errors)?.some((v) => v)) {
+      setError(errors);
+      return false;
+    } else {
+      const completeInfo = {
+        id: info?.id || "",
+        name: info?.name || "",
+        address: {
+          ...info?.address,
+          address_line1: info?.address?.address_line1 || "",
+          city: info?.address?.city || "",
+          state: info?.address?.state || "",
+          country: info?.address?.country || "",
+          zip_code: info?.address?.zip_code || "",
+        },
+        phone: info?.phone || "",
+        tax_number: info?.tax_number || "",
+        annual_revenue: info?.annual_revenue || "",
+        customer_range: info?.customer_range || "",
+        employee_range: info?.employee_range || "",
+      };
+      updateCompany(completeInfo, {
+        onSuccess: ({ display_message }) => toast.success(display_message),
+        onError: (error) => {
+          console.error("Failed to update company information", error);
+          toast.error(
+            (error as any).display_message || (error as any).internal_message
+          );
+        },
+      });
+    }
   };
   useEffect(() => {
     if (
@@ -130,26 +151,9 @@ const CompanyInfo = () => {
     isAnnualRevenueSuccess,
     isEmployeeRangesSuccess,
   ]);
-  useEffect(() => {
-    if (submitted) {
-      setError({
-        name: !info?.name,
-        address_line1: !info?.address?.address_line1,
-        city: !info?.address?.city,
-        state: !info?.address?.state,
-        country: !info?.address?.country,
-        zip_code: !info?.address?.zip_code,
-        phone: !info?.phone,
-        tax_number: !info?.tax_number,
-        annual_revenue: !info?.annual_revenue,
-        customer_range: !info?.customer_range,
-        employee_range: !info?.employee_range,
-      });
-    }
-  }, [submitted, info]);
   return (
     <Stack width={"100%"} gap={2}>
-      <Typography variant="h5">Company Info</Typography>
+      <Typography variant="h6">Company Info</Typography>
       {/* Company Name */}
       <Stack direction="row" gap={2} alignItems="flex-start">
         <Typography sx={{ minWidth: 200, marginTop: 1 }}>
@@ -356,6 +360,19 @@ const CompanyInfo = () => {
 
       {/* Save Changes */}
       <Divider sx={{ my: 2 }} />
+      {/* Order Preferences */}
+      <Stack>
+        <Typography variant="h6">Order preferences</Typography>
+        <Stack direction="row" gap={2} alignItems="center" my={2}>
+          <Typography sx={{ minWidth: 200 }}>
+            Require validation always
+          </Typography>
+          <Switch
+            checked={validationRequired}
+            onChange={() => setValidationRequired((prev) => !prev)}
+          />
+        </Stack>
+      </Stack>
       <Stack
         direction="row"
         gap={2}

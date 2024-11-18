@@ -24,7 +24,11 @@ const index = ({ status }: { status: keyof typeof Status }) => {
         status?.toLocaleLowerCase() === Status.PROCESSING ? (
           <Stack direction="row" alignItems="center" gap={1}>
             {Status[status]}
-            <Spinner size="sm" color="default" />
+            <Spinner
+              size="sm"
+              color="default"
+              classNames={{ wrapper: "w-4 h-4" }}
+            />
           </Stack>
         ) : (
           Status[status]

@@ -2,11 +2,12 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import React from "react";
 import StatusChip from "../StatusChip";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import IconButton from "@mui/material/IconButton";
 import { ArrowBackIosNew } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
 import Box from "@mui/material/Box";
+import { Button } from "@nextui-org/button";
 
 interface OrdersHeader {
   back?: boolean;
@@ -23,7 +24,6 @@ const OrdersHeader = ({
   hasDelete,
   handleDelete,
 }: OrdersHeader) => {
-  const pathname = usePathname();
   const router = useRouter();
   return (
     <Stack direction={"row"} alignItems={"center"} gap={1}>
@@ -48,13 +48,22 @@ const OrdersHeader = ({
         {!!status && <StatusChip status={status} />}
       </Stack>
       {hasDelete && (
-        <Box
-          component="img"
-          className="cursor-pointer text-red-500"
-          src="/icons/trash.png"
-          sx={{ width: 18, height: 18, objectFit: "contain" }}
-          onClick={handleDelete}
-        />
+        <Stack flex={1} direction={"row"} justifyContent="flex-end">
+          <Button
+            className="bg-white border"
+            isIconOnly
+            size="sm"
+            radius="full"
+            onClick={handleDelete}
+          >
+            <Box
+              component="img"
+              className="cursor-pointer text-red-500"
+              src="/icons/trash.png"
+              sx={{ width: 18, height: 18, objectFit: "contain" }}
+            />
+          </Button>
+        </Stack>
       )}
     </Stack>
   );

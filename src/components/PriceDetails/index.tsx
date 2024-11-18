@@ -1,4 +1,5 @@
 import { useAppContext } from "@/app/hooks/useAppContext";
+import { useHelpers } from "@/app/hooks/useHelpers";
 import { COLORS } from "@/app/Theme";
 import Divider from "@mui/material/Divider";
 import Skeleton from "@mui/material/Skeleton";
@@ -17,6 +18,7 @@ const PriceDetails = ({
   total: string;
   isLoading: boolean;
 }) => {
+  const { formatDecimal: _ } = useHelpers();
   const [
     {
       activeCompany: { currency },
@@ -29,7 +31,6 @@ const PriceDetails = ({
           <Typography
             variant="body1"
             textAlign={"right"}
-            flex={1}
             color={"text.secondary"}
             minWidth={64}
           >
@@ -41,7 +42,8 @@ const PriceDetails = ({
               <Skeleton variant="text" width={30} />
             ) : (
               <>
-                {currency} {sub_total}
+                {currency}
+                {sub_total}
               </>
             )}
           </Typography>
@@ -50,7 +52,6 @@ const PriceDetails = ({
           <Typography
             variant="body1"
             textAlign={"right"}
-            flex={1}
             color={"text.secondary"}
             minWidth={64}
           >
@@ -62,7 +63,8 @@ const PriceDetails = ({
               <Skeleton variant="text" width={30} />
             ) : (
               <>
-                {currency} {tax}
+                {currency}
+                {tax}
               </>
             )}
           </Typography>
@@ -72,7 +74,6 @@ const PriceDetails = ({
           <Typography
             variant="body1"
             textAlign={"right"}
-            flex={1}
             sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
             minWidth={64}
           >
@@ -88,7 +89,8 @@ const PriceDetails = ({
               <Skeleton variant="text" width={30} />
             ) : (
               <>
-                {currency} {total}
+                {currency}
+                {total}
               </>
             )}
           </Typography>

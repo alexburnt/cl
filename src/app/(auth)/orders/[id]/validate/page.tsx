@@ -101,7 +101,7 @@ const VerificationPage = () => {
   }, [orderSuccess]);
   const headers = [
     {
-      field: "",
+      field: "#",
       headerName: "#",
       renderCell: ({ i }: { i: number }) => <>{i + 1}</>,
       width: 30,
@@ -137,7 +137,9 @@ const VerificationPage = () => {
             ) : (
               ""
             )}
-            <Typography variant="body2">{row.description}</Typography>
+            <Typography variant="body2" sx={{ wordBreak: "break-all" }}>
+              {row.description}
+            </Typography>
           </Stack>
           <Typography
             variant="caption"
@@ -236,7 +238,7 @@ const VerificationPage = () => {
       ),
     },
     {
-      field: "",
+      field: "action",
       headerName: "",
       headerStyles: {
         textAlign: "center",
