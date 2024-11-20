@@ -150,6 +150,9 @@ export default function Orders() {
     },
     [currency]
   );
+  const handleFilterChange = (newFilters: Filters) => {
+    setFilters((prev) => ({ page: prev.page, ...newFilters }));
+  };
 
   useEffect(() => {
     refetch();
@@ -270,7 +273,7 @@ export default function Orders() {
             gap={2}
           ></Stack>
           <Stack direction={"row"} gap={1} alignItems={"center"}>
-            <Filter />
+            <Filter onChange={handleFilterChange} />
             <motion.div
               className="bg-primary-light min-w-8 max-w-full rounded-full shadow-sm flex overflow-hidden"
               initial={{ width: "32px" }}

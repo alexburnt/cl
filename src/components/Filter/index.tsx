@@ -1,7 +1,7 @@
 import { FilterList } from "@mui/icons-material";
 import { Button } from "@nextui-org/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@nextui-org/popover";
-import { useCustomers, useSalesOrders, useSalesOrderStatuses } from "@/app/api";
+import { useCustomers, useSalesOrderStatuses } from "@/app/api";
 import React, { useEffect, useState } from "react";
 import { Select, SelectItem } from "@nextui-org/select";
 import { Status } from "@/app/utils/constants";
@@ -13,40 +13,36 @@ import { getLocalTimeZone, today } from "@internationalized/date";
 import { Badge, Divider } from "@mui/material";
 
 type Filters = {
-  page?: string;
   status?: keyof typeof Status;
   customer_id?: string;
   start_date?: string;
   end_date?: string;
 };
 
-const Filter = () => {
+const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState<any>(null);
   const [dateRangeOpen, setDateRangeOpen] = useState(false);
-  const [apiFilters, setApiFilters] = useState<Filters>({
-    page: "0",
-  });
-  const [filters, setFilters] = useState<Filters>({
-    page: "0",
-  });
+  const [apiFilters, setApiFilters] = useState<Filters>({});
+  const [filters, setFilters] = useState<Filters>({});
   const { data: customers, isLoading: customerLoading } = useCustomers();
   const { data: statuses } = useSalesOrderStatuses();
   const handleDateRangeReset = () => {
     setDate(null);
     setDateRangeOpen(false);
   };
-  const { refetch } = useSalesOrders(apiFilters);
 
   const clearAllFilters = () => {
     setDate(null);
-    setFilters({ page: "0" });
+    setFilters({});
     setOpen(false);
-    setApiFilters({ page: "0" });
+    setApiFilters({});
+    onChange({});
   };
   const applyFilters = () => {
     setOpen(false);
     setApiFilters(filters);
+    onChange(apiFilters);
   };
 
   useEffect(() => {
@@ -63,9 +59,6 @@ const Filter = () => {
         end_date: "",
       }));
   }, [date]);
-  useEffect(() => {
-    refetch();
-  }, [apiFilters]);
   return (
     <Popover placement="bottom-end" isOpen={open} onOpenChange={setOpen}>
       <Badge

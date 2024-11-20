@@ -257,6 +257,7 @@ export const useHighlights = () => {
     queryKey: ["highlights"],
     queryFn: () => getData(VERSION1 + COMPANY + SALES_ORDERS + HIGHLIGHTS),
     refetchOnWindowFocus: false,
+    enabled: false,
   });
 };
 
@@ -276,6 +277,7 @@ export const useSalesOrders = (filters?: { page?: string }) => {
       );
     },
     refetchOnWindowFocus: false,
+    enabled: false,
   });
 };
 // get sales order

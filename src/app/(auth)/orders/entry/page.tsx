@@ -153,8 +153,15 @@ const OrderEntry: React.FC = () => {
                       sx={{ width: 60, height: 70, objectFit: "contain" }}
                     />
                   </Box>
-                  <Typography variant="body2" color="textSecondary" mt={1}>
-                    Upload PDFs, mp3, mp4, mpweg, mpga, m4a, wav, and webm
+                  <Typography
+                    variant="body2"
+                    color="textSecondary"
+                    mt={1}
+                    textAlign="center"
+                    mx={4}
+                  >
+                    Upload PDFs, mp3, mp4, mpweg, mpga, m4a, wav, webm, ogg,
+                    jpg, jpeg, png, doc, docx, txt, xls, xlsx and csv
                   </Typography>
                   <Button
                     variant="bordered"
@@ -165,7 +172,7 @@ const OrderEntry: React.FC = () => {
                     <input
                       hidden
                       type="file"
-                      accept=".pdf, .mp3, .mp4, .mpweg, .mpga, .m4a, .wav, .webm"
+                      accept=".pdf, .mp3, .mp4, .mpweg, .mpga, .m4a, .wav, .webm, .ogg, .jpg, .jpeg, .png, .doc, .docx, .txt, .xls, .xlsx, .csv"
                       onChange={handleFileChange}
                     />
                   </Button>
