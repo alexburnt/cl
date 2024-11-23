@@ -100,6 +100,7 @@ import {
   ROLE,
   SALES_ORDERS,
   STATUS,
+  TABLE_VIEW,
   UOM,
   USERS,
   VERIFY_EMAIL,
@@ -287,6 +288,16 @@ export const useSalesOrder = (id: string, enabled?: boolean) => {
     queryFn: () => getData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}`),
     refetchOnWindowFocus: false,
     enabled: enabled ?? true,
+  });
+};
+// get single sales order detail for processing status
+export const useSalesOrderDetail = (id: string, enabled?: boolean) => {
+  return useQuery<IResponse<SalesOrder>>({
+    queryKey: ["singlesaleorder", id],
+    queryFn: () =>
+      getData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}${TABLE_VIEW}`),
+    refetchOnWindowFocus: false,
+    enabled: false,
   });
 };
 // get sales order statuses

@@ -50,7 +50,7 @@ const OrdersHeader = ({
       {hasDelete && (
         <Stack flex={1} direction={"row"} justifyContent="flex-end">
           <Button
-            className="bg-white border"
+            className="bg-white border-none opacity-50 hover:opacity:100"
             isIconOnly
             size="sm"
             radius="full"

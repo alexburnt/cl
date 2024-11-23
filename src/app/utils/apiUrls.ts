@@ -19,6 +19,7 @@ export const PASSWORD = "/password";
 export const CUSTOMERS = "/customers";
 export const HIGHLIGHTS = "/highlights";
 export const LINE_ITEMS = "/line-items";
+export const TABLE_VIEW = "/table-view";
 export const ORDER_DESK = "/order-desk";
 export const INTEGRATION = "/integration";
 export const SALES_ORDERS = "/sales-orders";

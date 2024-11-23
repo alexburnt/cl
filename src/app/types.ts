@@ -95,7 +95,7 @@ export interface DeliveryDetails {
 export interface InputDetails {
   text: string;
   file: string;
-  type: "TEXT" | "AUDIO" | "PDF";
+  type: "TEXT" | "AUDIO" | "PDF" | "IMAGE";
   phone: string;
   email: string;
   channel: string;

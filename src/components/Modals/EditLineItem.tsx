@@ -134,6 +134,7 @@ const EditLineItem = ({
                   if (newValue) {
                     setSalesOrder((prev) => ({
                       ...prev,
+                      description: newValue.description,
                       item_id: newValue.item_id,
                       price: newValue.price,
                       uom: newValue.uom,

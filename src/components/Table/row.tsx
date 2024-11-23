@@ -1,9 +1,7 @@
-import { useSalesOrder } from "@/app/api";
-import { Status } from "@/app/utils/constants";
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import React, { useEffect, useState } from "react";
+import React from "react";
 type IRow = {
   headers: any[];
   row: any;

@@ -1,9 +1,9 @@
-import { useSalesOrder } from "@/app/api";
+import { useSalesOrderDetail } from "@/app/api";
 import { Status } from "@/app/utils/constants";
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 type IRow = {
   headers: any[];
   row: any;
@@ -44,7 +44,7 @@ const SalesOrderRow = ({
     refetch,
     isSuccess,
     isFetching,
-  } = useSalesOrder(row.id, false);
+  } = useSalesOrderDetail(row.id, false);
   const processing = row.status?.toLocaleLowerCase() === Status.PROCESSING;
   useEffect(() => {
     if (processing) {
