@@ -497,36 +497,34 @@ const VerificationPage = () => {
                   text={inputDetails?.text || ""}
                 />
               ) : inputDetails?.type === "IMAGE" ? (
-                <img src={inputDetails.file} alt={inputDetails.text} />
+                <img src={inputDetails?.file} alt={inputDetails?.text} />
               ) : (
-                inputDetails?.type === "DOC" && (
-                  <Stack
-                    component={"a"}
-                    href={inputDetails?.file}
-                    target="_blank"
-                    sx={{
-                      textDecoration: "none",
-                    }}
+                <Stack
+                  component={"a"}
+                  href={inputDetails?.file}
+                  target="_blank"
+                  sx={{
+                    textDecoration: "none",
+                  }}
+                  my={1}
+                >
+                  <Typography
+                    p={2}
                     my={1}
+                    sx={{
+                      backgroundColor: colors.grey[100],
+                      color: (theme) => theme.palette.common.black,
+                      borderRadius: 2,
+                      display: "flex",
+                      justifyContent: "flex-start",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
                   >
-                    <Typography
-                      p={2}
-                      my={1}
-                      sx={{
-                        backgroundColor: colors.grey[100],
-                        color: (theme) => theme.palette.common.black,
-                        borderRadius: 2,
-                        display: "flex",
-                        justifyContent: "flex-start",
-                        alignItems: "center",
-                        gap: 1,
-                      }}
-                    >
-                      Preview not available. Click to download.
-                      <FileDownload fontSize="small" />
-                    </Typography>
-                  </Stack>
-                )
+                    Preview not available. Click to download.
+                    <FileDownload fontSize="small" />
+                  </Typography>
+                </Stack>
               )}
             </Stack>
           </Collapse>

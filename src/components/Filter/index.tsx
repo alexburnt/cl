@@ -42,7 +42,7 @@ const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
   const applyFilters = () => {
     setOpen(false);
     setApiFilters(filters);
-    onChange(apiFilters);
+    onChange(filters);
   };
 
   useEffect(() => {
@@ -99,6 +99,7 @@ const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
                 direction="row"
                 alignItems="center"
                 justifyContent="space-between"
+                gap={1}
               >
                 <Typography
                   variant="body2"

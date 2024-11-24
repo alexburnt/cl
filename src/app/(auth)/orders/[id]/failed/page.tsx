@@ -4,12 +4,14 @@ import {
   Add,
   CheckOutlined,
   Edit,
+  FileDownload,
   MailOutlined,
   PhoneOutlined,
 } from "@mui/icons-material";
 import {
   Box,
   Collapse,
+  colors,
   IconButton,
   Skeleton,
   Stack,
@@ -483,17 +485,44 @@ const VerificationPage = () => {
                 ...(!docCompare && { maxHeight: 10 }),
               }}
             >
-              {inputDetails?.type === "PDF" && (
+              {inputDetails?.type === "PDF" ? (
                 <PDFViewer url={inputDetails?.file} />
-              )}
-              {inputDetails?.type === "TEXT" && (
+              ) : inputDetails?.type === "TEXT" ? (
                 <TextViewer inputDetails={inputDetails} />
-              )}
-              {inputDetails?.type === "AUDIO" && (
+              ) : inputDetails?.type === "AUDIO" ? (
                 <AudioViewer
                   url={inputDetails?.file}
                   text={inputDetails?.text || ""}
                 />
+              ) : inputDetails?.type === "IMAGE" ? (
+                <img src={inputDetails?.file} alt={inputDetails?.text} />
+              ) : (
+                <Stack
+                  component={"a"}
+                  href={inputDetails?.file}
+                  target="_blank"
+                  sx={{
+                    textDecoration: "none",
+                  }}
+                  my={1}
+                >
+                  <Typography
+                    p={2}
+                    my={1}
+                    sx={{
+                      backgroundColor: colors.grey[100],
+                      color: (theme) => theme.palette.common.black,
+                      borderRadius: 2,
+                      display: "flex",
+                      justifyContent: "flex-start",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    Preview not available. Click to download.
+                    <FileDownload fontSize="small" />
+                  </Typography>
+                </Stack>
               )}
             </Stack>
           </Collapse>

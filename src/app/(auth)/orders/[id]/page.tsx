@@ -1,6 +1,13 @@
 "use client";
 import Table from "@/components/Table";
-import { Box, Collapse, Skeleton, Stack, Typography } from "@mui/material";
+import {
+  Box,
+  Collapse,
+  colors,
+  Skeleton,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { lightBlue } from "@mui/material/colors";
@@ -15,7 +22,7 @@ import TextViewer from "@/components/TextViewer";
 import DocCompareToggle from "@/components/DocCompareToggle";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
-import { MailOutlined, PhoneOutlined } from "@mui/icons-material";
+import { FileDownload, MailOutlined, PhoneOutlined } from "@mui/icons-material";
 import { useHelpers } from "@/app/hooks/useHelpers";
 import { useDisclosure } from "@nextui-org/modal";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
@@ -295,17 +302,44 @@ const OrderPage = () => {
                 ...(!docCompare && { maxHeight: 10 }),
               }}
             >
-              {inputDetails?.type === "PDF" && (
+              {inputDetails?.type === "PDF" ? (
                 <PDFViewer url={inputDetails?.file} />
-              )}
-              {inputDetails?.type === "TEXT" && (
+              ) : inputDetails?.type === "TEXT" ? (
                 <TextViewer inputDetails={inputDetails} />
-              )}
-              {inputDetails?.type === "AUDIO" && (
+              ) : inputDetails?.type === "AUDIO" ? (
                 <AudioViewer
                   url={inputDetails?.file}
                   text={inputDetails?.text || ""}
                 />
+              ) : inputDetails?.type === "IMAGE" ? (
+                <img src={inputDetails?.file} alt={inputDetails?.text} />
+              ) : (
+                <Stack
+                  component={"a"}
+                  href={inputDetails?.file}
+                  target="_blank"
+                  sx={{
+                    textDecoration: "none",
+                  }}
+                  my={1}
+                >
+                  <Typography
+                    p={2}
+                    my={1}
+                    sx={{
+                      backgroundColor: colors.grey[100],
+                      color: (theme) => theme.palette.common.black,
+                      borderRadius: 2,
+                      display: "flex",
+                      justifyContent: "flex-start",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    Preview not available. Click to download.
+                    <FileDownload fontSize="small" />
+                  </Typography>
+                </Stack>
               )}
             </Stack>
           </Collapse>
