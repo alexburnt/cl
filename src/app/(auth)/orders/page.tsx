@@ -343,7 +343,7 @@ export default function Orders() {
           salesOrders
         />
         <Typography variant="caption">
-          Ozai average order entry speed :{" "}
+          burnt average order entry speed :{" "}
           {highlights?.data?.order_processing_speed}s
         </Typography>
       </Stack>

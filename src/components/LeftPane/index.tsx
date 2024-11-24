@@ -9,7 +9,7 @@ import {
   Divider,
   Card,
 } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { CSSObject, styled, Theme } from "@mui/material/styles";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import SettingsIcon from "@mui/icons-material/Settings";
@@ -32,33 +32,57 @@ import {
 } from "@nextui-org/modal";
 import { ModalDialog } from "../Modals/ModalDialog";
 import Check from "@mui/icons-material/Check";
+import { AnimatePresence, motion } from "framer-motion";
+
+const drawerWidth = 220;
+const openedMixin = (theme: Theme): CSSObject => ({
+  width: drawerWidth,
+  transition: theme.transitions.create("width", {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.enteringScreen,
+  }),
+  overflowX: "hidden",
+  borderTopRightRadius: 20,
+  borderBottomRightRadius: 20,
+  padding: theme.spacing(1),
+});
+const closedMixin = (theme: Theme): CSSObject => ({
+  transition: theme.transitions.create("width", {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
+  overflowX: "hidden",
+  borderTopRightRadius: 20,
+  borderBottomRightRadius: 20,
+  padding: theme.spacing(1),
+  width: `calc(${theme.spacing(8)} + 1px)`,
+  [theme.breakpoints.up("sm")]: {
+    width: `calc(${theme.spacing(8)} + 1px)`,
+  },
+});
 
 // Custom styles for the sidebar
 const DrawerContainer = styled(Drawer)(({ theme }) => ({
-  width: 220,
+  width: drawerWidth,
   flexShrink: 0,
   whiteSpace: "nowrap",
-  "& .MuiDrawer-paper": {
-    width: 220,
-    borderTopRightRadius: 20,
-    borderBottomRightRadius: 20,
-    padding: theme.spacing(1),
-    overflowX: "hidden",
-    transition: theme.transitions.create("width", {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
+  boxSizing: "border-box",
+  "& .MuiDrawer-paper:hover": {
+    ...openedMixin(theme),
+    "& .MuiDrawer-paper": openedMixin(theme),
   },
+  ...closedMixin(theme),
+  "& .MuiDrawer-paper": closedMixin(theme),
 }));
 
-const LogoContainer = styled("div")<{ open: boolean }>(({ theme }) => ({
+const LogoContainer = styled("div")<{ open: boolean }>(({ theme, open }) => ({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
   gap: 2,
-  padding: theme.spacing(2),
-  transition: "transform 0.3s",
-  transform: "scale(1.1)",
+  height: 64,
+  padding: open ? theme.spacing(2) : `${theme.spacing(1)} 0`,
+  overflow: "hidden",
 }));
 
 type MenuItem = {
@@ -96,6 +120,7 @@ const Sidebar: React.FC = () => {
   const router = useRouter();
   const pathname = usePathname();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [hover, setHover] = useState(false);
   const [modalType, setModalType] = useState<"logout" | "switchCompany">();
   const [selectedTenant, setSelectedTenant] = useState("");
   const { isOpen, onClose, onOpen } = useDisclosure();
@@ -134,20 +159,33 @@ const Sidebar: React.FC = () => {
     }
   };
 
-  const renderMenuItem = (item: MenuItem) => (
-    <Button
-      key={item.id}
-      className={`group w-full rounded-lg justify-start text-sm px-2 ${
-        pathname.includes(item.path)
-          ? "bg-primary-dark text-white"
-          : "bg-transparent hover:bg-secondary-light"
-      }`}
-      startContent={item.icon}
-      onClick={() => handleOptionClick(item.path)}
-    >
-      {item.label}
-    </Button>
-  );
+  const renderMenuItem = (item: MenuItem) =>
+    hover ? (
+      <Button
+        key={item.id}
+        className={`group w-full rounded-lg justify-start text-sm px-2 ${
+          pathname.includes(item.path)
+            ? "bg-primary-dark text-white"
+            : "bg-transparent hover:bg-secondary-light"
+        }`}
+        startContent={item.icon}
+        onClick={() => handleOptionClick(item.path)}
+      >
+        {item.label}
+      </Button>
+    ) : (
+      <Button
+        key={item.id}
+        className={`group rounded-lg justify-start text-sm px-2 ${
+          pathname.includes(item.path)
+            ? "bg-primary-dark text-white"
+            : "bg-transparent hover:bg-secondary-light"
+        }`}
+        isIconOnly
+      >
+        {item.icon}
+      </Button>
+    );
 
   const renderProfileOptions = () => {
     return (
@@ -160,6 +198,7 @@ const Sidebar: React.FC = () => {
           <Button
             size="lg"
             className={`rounded-lg group w-full justify-start p-1 text-sm bg-primary-light hover:bg-secondary-light`}
+            isIconOnly={!hover}
           >
             <Stack
               direction="row"
@@ -172,26 +211,32 @@ const Sidebar: React.FC = () => {
                 className="transition-transform"
                 src="https://avatar.iran.liara.run/public/15"
               />
-              <Stack flex={1} overflow="hidden">
-                <Typography
-                  variant="body2"
-                  textAlign="left"
-                  fontWeight={600}
-                  overflow="hidden"
-                  textOverflow="ellipsis"
-                  title={first_name}
-                >
-                  {first_name}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  textAlign="left"
-                  className="capitalize"
-                >
-                  {role?.toLocaleLowerCase()}
-                </Typography>
-              </Stack>
-              <UnfoldMore color="action" />
+              {hover ? (
+                <>
+                  <Stack flex={1} overflow="hidden">
+                    <Typography
+                      variant="body2"
+                      textAlign="left"
+                      fontWeight={600}
+                      overflow="hidden"
+                      textOverflow="ellipsis"
+                      title={first_name}
+                    >
+                      {first_name}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      textAlign="left"
+                      className="capitalize"
+                    >
+                      {role?.toLocaleLowerCase()}
+                    </Typography>
+                  </Stack>
+                  <UnfoldMore color="action" />
+                </>
+              ) : (
+                <></>
+              )}
             </Stack>
           </Button>
         </PopoverTrigger>
@@ -230,22 +275,57 @@ const Sidebar: React.FC = () => {
   };
 
   return (
-    <DrawerContainer variant="permanent">
-      <LogoContainer open>
-        <Image
-          src="/images/logo.png"
-          alt="Expanded Logo"
-          width={120}
-          height={60}
-          style={{ objectFit: "contain" }}
-          priority={true}
-        />
+    <DrawerContainer
+      variant="permanent"
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+    >
+      <LogoContainer open={hover}>
+        <AnimatePresence mode="wait">
+          {hover ? (
+            <motion.div
+              key="expanded-logo"
+              initial={{ y: "-100%" }} // Start off-screen to the right
+              animate={{ y: 0 }} // Slide into view
+              exit={{ y: "-100%" }} // Slide out to the left
+              transition={{ duration: 0.1, ease: "easeInOut" }}
+            >
+              <Image
+                src="/images/burnt.png"
+                alt="Expanded Logo"
+                width={120}
+                height={60}
+                style={{ objectFit: "contain" }}
+                priority={true}
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="short-logo"
+              initial={{ y: "-100%" }} // Start off-screen to the left
+              animate={{ y: 0 }} // Slide into view
+              exit={{ y: "-100%" }} // Slide out to the right
+              transition={{ duration: 0.1, ease: "easeInOut" }}
+            >
+              <Image
+                src="/images/burnt_short.png"
+                alt="Short Logo"
+                width={100}
+                height={60}
+                style={{ objectFit: "contain" }}
+                priority={true}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </LogoContainer>
       <List sx={{ flexGrow: 1 }}>
-        <Stack gap={0.5}>{topMenuItems.map(renderMenuItem)}</Stack>
+        <Stack gap={0.5} alignItems="center">
+          {topMenuItems.map(renderMenuItem)}
+        </Stack>
       </List>
       <List>
-        <Stack gap={0.5}>
+        <Stack gap={0.5} alignItems="center">
           {bottomMenuItems.map(renderMenuItem)}
           <Divider sx={{ my: 0.5 }} />
           {renderProfileOptions()}

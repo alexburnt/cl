@@ -72,7 +72,7 @@ const CustomerUnavailable = ({
   return (
     <Stack gap={2} sx={style}>
       <Typography variant="h6">
-        Ozai was unable to detect the customer.
+        burnt was unable to detect the customer.
       </Typography>
       <Typography variant="body1" sx={{ color: COLORS.DARK_GREY }}>
         Please assign a customer to this email from the drop down below.
