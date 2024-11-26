@@ -280,10 +280,10 @@ export default function Orders() {
               whileHover={{ width: 140 }}
               transition={{ duration: 0.3 }}
             >
-              <motion.div whileHover="hover">
+              <motion.div whileHover="hover" className="flex-1">
                 <Button
                   size="sm"
-                  className="bg-primary-light rounded-full shadow-sm"
+                  className="bg-primary-light w-full min-w-8 rounded-full shadow-sm"
                   onPress={() => router.push("/orders/entry")}
                   style={{
                     display: "flex",

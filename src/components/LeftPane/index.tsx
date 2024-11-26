@@ -62,18 +62,21 @@ const closedMixin = (theme: Theme): CSSObject => ({
 });
 
 // Custom styles for the sidebar
-const DrawerContainer = styled(Drawer)(({ theme }) => ({
-  width: drawerWidth,
-  flexShrink: 0,
-  whiteSpace: "nowrap",
-  boxSizing: "border-box",
-  "& .MuiDrawer-paper:hover": {
-    ...openedMixin(theme),
-    "& .MuiDrawer-paper": openedMixin(theme),
-  },
-  ...closedMixin(theme),
-  "& .MuiDrawer-paper": closedMixin(theme),
-}));
+const DrawerContainer = styled(Drawer)<{ hover: boolean }>(
+  ({ theme, hover }) => ({
+    width: drawerWidth,
+    flexShrink: 0,
+    whiteSpace: "nowrap",
+    boxSizing: "border-box",
+    ...(hover && {
+      "& .MuiDrawer-paper": {
+        ...openedMixin(theme),
+      },
+    }),
+    ...closedMixin(theme),
+    "& .MuiDrawer-paper": hover ? openedMixin(theme) : closedMixin(theme),
+  })
+);
 
 const LogoContainer = styled("div")<{ open: boolean }>(({ theme, open }) => ({
   display: "flex",
@@ -176,7 +179,7 @@ const Sidebar: React.FC = () => {
     ) : (
       <Button
         key={item.id}
-        className={`group rounded-lg justify-start text-sm px-2 ${
+        className={`group rounded-lg justify-start text-sm px-2 min-w-12 justify-center ${
           pathname.includes(item.path)
             ? "bg-primary-dark text-white"
             : "bg-transparent hover:bg-secondary-light"
@@ -275,62 +278,65 @@ const Sidebar: React.FC = () => {
   };
 
   return (
-    <DrawerContainer
-      variant="permanent"
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-    >
-      <LogoContainer open={hover}>
-        <AnimatePresence mode="wait">
-          {hover ? (
-            <motion.div
-              key="expanded-logo"
-              initial={{ y: "-100%" }} // Start off-screen to the right
-              animate={{ y: 0 }} // Slide into view
-              exit={{ y: "-100%" }} // Slide out to the left
-              transition={{ duration: 0.1, ease: "easeInOut" }}
-            >
-              <Image
-                src="/images/burnt.png"
-                alt="Expanded Logo"
-                width={120}
-                height={60}
-                style={{ objectFit: "contain" }}
-                priority={true}
-              />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="short-logo"
-              initial={{ y: "-100%" }} // Start off-screen to the left
-              animate={{ y: 0 }} // Slide into view
-              exit={{ y: "-100%" }} // Slide out to the right
-              transition={{ duration: 0.1, ease: "easeInOut" }}
-            >
-              <Image
-                src="/images/burnt_short.png"
-                alt="Short Logo"
-                width={100}
-                height={60}
-                style={{ objectFit: "contain" }}
-                priority={true}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </LogoContainer>
-      <List sx={{ flexGrow: 1 }}>
-        <Stack gap={0.5} alignItems="center">
-          {topMenuItems.map(renderMenuItem)}
-        </Stack>
-      </List>
-      <List>
-        <Stack gap={0.5} alignItems="center">
-          {bottomMenuItems.map(renderMenuItem)}
-          <Divider sx={{ my: 0.5 }} />
-          {renderProfileOptions()}
-        </Stack>
-      </List>
+    <>
+      <DrawerContainer
+        variant="permanent"
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        hover={hover}
+      >
+        <LogoContainer open={hover}>
+          <AnimatePresence mode="wait">
+            {hover ? (
+              <motion.div
+                key="expanded-logo"
+                initial={{ x: "-50%", opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }} // Slide into view
+                exit={{ x: "-50%", opacity: 0 }} // Slide out to the left
+                transition={{ duration: 0.1, type: "tween" }}
+              >
+                <Image
+                  src="/images/burnt.png"
+                  alt="Expanded Logo"
+                  width={120}
+                  height={60}
+                  style={{ objectFit: "contain" }}
+                  priority={true}
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="short-logo"
+                initial={{ x: "-50%", opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }} // Slide into view
+                exit={{ x: "-50%", opacity: 0 }}
+                transition={{ duration: 0.1, type: "tween" }}
+              >
+                <Image
+                  src="/images/burnt_short.png"
+                  alt="Short Logo"
+                  width={100}
+                  height={60}
+                  style={{ objectFit: "contain", borderRadius: 8 }}
+                  priority={true}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </LogoContainer>
+        <List sx={{ flexGrow: 1 }}>
+          <Stack gap={0.5} alignItems="center">
+            {topMenuItems.map(renderMenuItem)}
+          </Stack>
+        </List>
+        <List>
+          <Stack gap={0.5} alignItems="center">
+            {bottomMenuItems.map(renderMenuItem)}
+            <Divider sx={{ my: 0.5 }} />
+            {renderProfileOptions()}
+          </Stack>
+        </List>
+      </DrawerContainer>
       {/* Logout confirmation modal */}
       <ModalDialog
         size={modalType === "logout" ? "md" : "lg"}
@@ -418,7 +424,7 @@ const Sidebar: React.FC = () => {
           }
         </ModalContent>
       </ModalDialog>
-    </DrawerContainer>
+    </>
   );
 };
 
