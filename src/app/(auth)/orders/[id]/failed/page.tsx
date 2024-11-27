@@ -45,6 +45,7 @@ import { COLORS } from "@/app/Theme";
 import AddNewItem from "@/components/AddNewItem";
 import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import { useHelpers } from "@/app/hooks/useHelpers";
+import OrderDetails from "@/components/OrderDetails";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -325,132 +326,7 @@ const VerificationPage = () => {
         }}
       />
       <Stack>
-        <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-          <Stack
-            flex={1}
-            direction={"row"}
-            justifyContent={"space-between"}
-            alignItems={"flex-start"}
-            gap={1}
-            px={5}
-          >
-            {/* customer */}
-            <Stack gap={1}>
-              <Stack>
-                <Typography
-                  variant="body2"
-                  sx={{ color: lightBlue[800], fontWeight: 600 }}
-                >
-                  Customer
-                </Typography>
-                <Typography variant="body2">
-                  {orderLoading ? (
-                    <Skeleton variant="text" />
-                  ) : (
-                    order?.data?.customer_name
-                  )}
-                </Typography>
-              </Stack>
-              <Stack direction="row" alignItems="center" gap={1}>
-                <MailOutlined fontSize="small" color="disabled" />
-                <Typography variant="body2">
-                  {order?.data?.customer_email?.[0]}
-                </Typography>
-              </Stack>
-              <Stack direction="row" alignItems="center" gap={1}>
-                <PhoneOutlined fontSize="small" color="disabled" />
-                <Typography variant="body2">
-                  {order?.data?.customer_phone?.[0]}
-                </Typography>
-              </Stack>
-            </Stack>
-            {/* Sales order number and account number */}
-            <Stack gap={2}>
-              <Stack>
-                <Typography
-                  variant="body2"
-                  sx={{ color: lightBlue[800], fontWeight: 600 }}
-                >
-                  Sales order number
-                </Typography>
-                <Typography variant="body2">
-                  {orderLoading ? (
-                    <Skeleton variant="text" />
-                  ) : (
-                    order?.data?.sales_order_number
-                  )}
-                </Typography>
-              </Stack>
-              <Stack>
-                <Typography
-                  variant="body2"
-                  sx={{ color: lightBlue[800], fontWeight: 600 }}
-                >
-                  Account number
-                </Typography>
-                <Typography variant="body2">
-                  {orderLoading ? (
-                    <Skeleton variant="text" />
-                  ) : (
-                    order?.data?.customer_account_number
-                  )}
-                </Typography>
-              </Stack>
-            </Stack>
-            {/* Order and delivery dates */}
-            <Stack gap={2}>
-              <Stack>
-                <Typography
-                  variant="body2"
-                  sx={{ color: lightBlue[800], fontWeight: 600 }}
-                >
-                  Order date
-                </Typography>
-                <Box>
-                  {orderLoading ? (
-                    <Skeleton variant="text" />
-                  ) : (
-                    formatDate(order?.data?.sales_order_date, "flex-start")
-                  )}
-                </Box>
-              </Stack>
-              <Stack>
-                <Typography
-                  variant="body2"
-                  sx={{ color: lightBlue[800], fontWeight: 600 }}
-                >
-                  Delivery date
-                </Typography>
-                <Typography variant="body2">
-                  {orderLoading ? (
-                    <Skeleton variant="text" />
-                  ) : (
-                    order?.data?.delivery_date
-                  )}
-                </Typography>
-              </Stack>
-            </Stack>
-
-            {/* shipping address */}
-            <Stack gap={2}>
-              <Stack>
-                <Typography
-                  variant="body2"
-                  sx={{ color: lightBlue[800], fontWeight: 600 }}
-                >
-                  Shipping Address
-                </Typography>
-                <Typography variant="body2" maxWidth={200}>
-                  {orderLoading ? (
-                    <Skeleton variant="text" width={200} />
-                  ) : (
-                    order?.data?.shipping_address
-                  )}
-                </Typography>
-              </Stack>
-            </Stack>
-          </Stack>
-        </Box>
+        <OrderDetails loading={orderLoading} data={order?.data} />
         <Stack
           direction={"row"}
           justifyContent={"flex-end"}

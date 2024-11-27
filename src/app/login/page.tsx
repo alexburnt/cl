@@ -93,11 +93,11 @@ const Login = () => {
           {/* Logo section */}
           <Stack direction="row" justifyContent="center" alignItems="center">
             <Image
-              src="/images/logo.png"
+              src="/images/burnt.png"
               alt="Logo"
               width={200}
               height={150}
-              style={{ marginBottom: "20px", objectFit: "contain" }}
+              style={{ objectFit: "contain" }}
             />
           </Stack>
           <Stack gap={4}>

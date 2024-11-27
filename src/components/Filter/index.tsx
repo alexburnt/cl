@@ -11,6 +11,7 @@ import { DateRangePicker } from "@nextui-org/date-picker";
 import { format } from "date-fns";
 import { getLocalTimeZone, today } from "@internationalized/date";
 import { Badge, Divider } from "@mui/material";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 type Filters = {
   status?: keyof typeof Status;
@@ -20,17 +21,25 @@ type Filters = {
 };
 
 const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
+  const [{ activeCompany }] = useAppContext();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState<any>(null);
   const [dateRangeOpen, setDateRangeOpen] = useState(false);
   const [apiFilters, setApiFilters] = useState<Filters>({});
   const [filters, setFilters] = useState<Filters>({});
-  const { data: customers, isLoading: customerLoading } = useCustomers();
+  const {
+    data: customers,
+    isLoading: customerLoading,
+    refetch: refetchCustomers,
+  } = useCustomers();
   const { data: statuses } = useSalesOrderStatuses();
   const handleDateRangeReset = () => {
     setDate(null);
     setDateRangeOpen(false);
   };
+  useEffect(() => {
+    refetchCustomers();
+  }, [activeCompany]);
 
   const clearAllFilters = () => {
     setDate(null);
@@ -151,6 +160,7 @@ const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
                 direction="row"
                 alignItems="center"
                 justifyContent="space-between"
+                gap={1}
               >
                 <Typography
                   variant="body2"
