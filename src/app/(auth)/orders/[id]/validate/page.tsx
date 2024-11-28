@@ -315,6 +315,9 @@ const VerificationPage = () => {
       ),
     },
   ];
+  const minHeaders = headers.filter(
+    (v) => v.field !== "total" && v.field !== "price"
+  );
   return (
     <>
       <OrdersHeader
@@ -406,7 +409,7 @@ const VerificationPage = () => {
           </Collapse>
           <Stack sx={{ flex: 2 }}>
             <Table
-              headers={headers}
+              headers={docCompare ? minHeaders : headers}
               isLoading={orderLoading}
               data={order?.data?.line_items}
               isPagination={false}

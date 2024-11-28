@@ -131,6 +131,9 @@ const OrderPage = () => {
       setInputDetails(data?.data?.input_details);
     }
   }, [isSuccess]);
+  const minHeaders = headers.filter(
+    (v) => v.field !== "total" && v.field !== "price"
+  );
   return (
     <>
       <OrdersHeader
@@ -221,7 +224,7 @@ const OrderPage = () => {
           </Collapse>
           <Stack sx={{ flex: 2 }}>
             <Table
-              headers={headers}
+              headers={docCompare ? minHeaders : headers}
               isLoading={isLoading}
               data={data?.data?.line_items}
               isPagination={false}

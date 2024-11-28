@@ -130,7 +130,7 @@ export default function Orders() {
       const [number, decimal] = newValue?.split(".") || [""];
       return (
         <Stack direction="row" alignItems="center">
-          <Circle sx={{ color: COLORS.BLUE_COLOR, fontSize: 18 }} />
+          <Circle sx={{ color: COLORS.BLUE_COLOR, fontSize: 16 }} />
           <Typography
             variant="h6"
             className={classNames}
@@ -188,7 +188,7 @@ export default function Orders() {
                   <Skeleton variant="circular" width={20} height={20} />
                 ) : (
                   <>
-                    <Circle sx={{ color: COLORS.BLUE_COLOR, fontSize: 18 }} />
+                    <Circle sx={{ color: COLORS.BLUE_COLOR, fontSize: 16 }} />
                     {highlights?.data?.total_orders_today}
                   </>
                 )}
@@ -240,7 +240,7 @@ export default function Orders() {
                   <Skeleton variant="circular" width={20} height={20} />
                 ) : (
                   <>
-                    <Circle sx={{ color: COLORS.ORANGE_COLOR, fontSize: 18 }} />
+                    <Circle sx={{ color: COLORS.ORANGE_COLOR, fontSize: 16 }} />
                     {highlights?.data?.pending_validation_orders_this_week}
                   </>
                 )}
