@@ -131,6 +131,7 @@ export interface SalesOrder {
   customer_phone: string[];
   sales_order_id: string;
   sales_order_number: string;
+  purchase_order_number: string;
   sales_order_date: string;
   customer_name: string;
   delivery_date: string;

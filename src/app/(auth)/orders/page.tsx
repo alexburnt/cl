@@ -47,6 +47,7 @@ export default function Orders() {
     {
       field: "customer_name",
       headerName: "Customer",
+      width: 220,
       renderCell: ({ row }: { row: any }) => (
         <Typography
           gap={0.5}
@@ -62,9 +63,26 @@ export default function Orders() {
       ),
     },
     {
+      field: "purchase_order_number",
+      headerName: "Purchase order",
+      width: 280,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          gap={0.5}
+          variant="body2"
+          fontWeight={500}
+          display={"flex"}
+          alignItems={"center"}
+          height={"100%"}
+        >
+          {row?.purchase_order_number}
+        </Typography>
+      ),
+    },
+    {
       field: "sales_order_number",
       headerName: "Sales order number",
-      width: 340,
+      width: 280,
       renderCell: ({ row }: { row: any }) => (
         <Typography
           gap={0.5}
@@ -109,7 +127,7 @@ export default function Orders() {
       headerName: "Status",
       headerStyles: { textAlign: "center" },
       styles: { textAlign: "center" },
-      width: 250,
+      width: 200,
       renderCell: ({ row }: { row: any }) => (
         <StatusChip status={row.status as keyof typeof Status} />
       ),

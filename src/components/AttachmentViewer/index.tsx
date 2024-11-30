@@ -11,9 +11,14 @@ import Box from "@mui/material/Box";
 interface IAttachmentViewer {
   docCompare: boolean;
   inputDetails?: SalesOrder["input_details"];
+  style?: any;
 }
 
-const AttachmentViewer = ({ docCompare, inputDetails }: IAttachmentViewer) => {
+const AttachmentViewer = ({
+  docCompare,
+  inputDetails,
+  style,
+}: IAttachmentViewer) => {
   return (
     <Stack
       sx={{
@@ -23,6 +28,7 @@ const AttachmentViewer = ({ docCompare, inputDetails }: IAttachmentViewer) => {
         minWidth: 520,
         mr: 2,
         ...(!docCompare && { maxHeight: 10 }),
+        ...style,
       }}
     >
       {inputDetails?.type === "PDF" ? (

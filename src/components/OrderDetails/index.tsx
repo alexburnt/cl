@@ -104,7 +104,11 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               Purchase order number
             </Typography>
             <Typography variant="body2">
-              {loading ? <Skeleton variant="text" /> : "-"}
+              {loading ? (
+                <Skeleton variant="text" />
+              ) : (
+                data?.purchase_order_number
+              )}
             </Typography>
           </Stack>
         </Stack>
