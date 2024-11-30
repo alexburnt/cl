@@ -1,33 +1,21 @@
 "use client";
 import Table from "@/components/Table";
-import {
-  Box,
-  Collapse,
-  colors,
-  Skeleton,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Collapse, Stack, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { lightBlue } from "@mui/material/colors";
-import { formatDate } from "@/components/date";
 import PriceDetails from "@/components/PriceDetails";
 import { useSalesOrder } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { SalesOrder } from "@/app/types";
-import AudioViewer from "@/components/AudioViewer";
-import PDFViewer from "@/components/PDFViewer";
-import TextViewer from "@/components/TextViewer";
 import DocCompareToggle from "@/components/DocCompareToggle";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
-import { FileDownload, MailOutlined, PhoneOutlined } from "@mui/icons-material";
 import { useHelpers } from "@/app/hooks/useHelpers";
 import { useDisclosure } from "@nextui-org/modal";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import OrderDetails from "@/components/OrderDetails";
+import AttachmentViewer from "@/components/AttachmentViewer";
 
 const OrderPage = () => {
   const params = useParams();
@@ -170,57 +158,10 @@ const OrderPage = () => {
         </Stack>
         <Stack direction={"row"}>
           <Collapse in={docCompare} orientation="horizontal">
-            <Stack
-              sx={{
-                flex: 1.5,
-                backgroundColor: (theme) => theme.palette.grey[100],
-                borderRadius: 3,
-                p: 4,
-                maxWidth: 520,
-                mr: 4,
-                ...(!docCompare && { maxHeight: 10 }),
-              }}
-            >
-              {inputDetails?.type === "PDF" ? (
-                <PDFViewer url={inputDetails?.file} />
-              ) : inputDetails?.type === "TEXT" ? (
-                <TextViewer inputDetails={inputDetails} />
-              ) : inputDetails?.type === "AUDIO" ? (
-                <AudioViewer
-                  url={inputDetails?.file}
-                  text={inputDetails?.text || ""}
-                />
-              ) : inputDetails?.type === "IMAGE" ? (
-                <img src={inputDetails?.file} alt={inputDetails?.text} />
-              ) : (
-                <Stack
-                  component={"a"}
-                  href={inputDetails?.file}
-                  target="_blank"
-                  sx={{
-                    textDecoration: "none",
-                  }}
-                  my={1}
-                >
-                  <Typography
-                    p={2}
-                    my={1}
-                    sx={{
-                      backgroundColor: colors.grey[100],
-                      color: (theme) => theme.palette.common.black,
-                      borderRadius: 2,
-                      display: "flex",
-                      justifyContent: "flex-start",
-                      alignItems: "center",
-                      gap: 1,
-                    }}
-                  >
-                    Preview not available. Click to download.
-                    <FileDownload fontSize="small" />
-                  </Typography>
-                </Stack>
-              )}
-            </Stack>
+            <AttachmentViewer
+              inputDetails={inputDetails}
+              docCompare={docCompare}
+            />
           </Collapse>
           <Stack sx={{ flex: 2 }}>
             <Table

@@ -1,15 +1,13 @@
 "use client";
 import { Box, Stack } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import AudioViewer from "@/components/AudioViewer";
 import CustomerUnavailable from "@/components/CustomerUnavailable";
-import TextViewer from "@/components/TextViewer";
-import PDFViewer from "@/components/PDFViewer";
 import { useSalesOrder } from "@/app/api";
 import { useParams } from "next/navigation";
 import { SalesOrder } from "@/app/types";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
+import AttachmentViewer from "@/components/AttachmentViewer";
 
 const CustomerValidationPage = () => {
   const params = useParams();
@@ -43,28 +41,7 @@ const CustomerValidationPage = () => {
             flex: 1,
           }}
         >
-          <Stack
-            sx={{
-              flex: 1.5,
-              backgroundColor: (theme) => theme.palette.grey[100],
-              borderRadius: 3,
-              p: 4,
-              height: "100%",
-            }}
-          >
-            {inputDetails?.type === "PDF" && (
-              <PDFViewer url={inputDetails?.file} />
-            )}
-            {inputDetails?.type === "TEXT" && (
-              <TextViewer inputDetails={inputDetails} />
-            )}
-            {inputDetails?.type === "AUDIO" && (
-              <AudioViewer
-                url={inputDetails?.file}
-                text={inputDetails?.text || ""}
-              />
-            )}
-          </Stack>
+          <AttachmentViewer inputDetails={inputDetails} docCompare={true} />
           <CustomerUnavailable
             salesOrder_id={order?.data?.id || ""}
             style={{ flex: 2 }}

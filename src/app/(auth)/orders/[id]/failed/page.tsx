@@ -1,28 +1,9 @@
 "use client";
 import Table from "@/components/Table";
-import {
-  Add,
-  CheckOutlined,
-  Edit,
-  FileDownload,
-  MailOutlined,
-  PhoneOutlined,
-} from "@mui/icons-material";
-import {
-  Box,
-  Collapse,
-  colors,
-  IconButton,
-  Skeleton,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Add, CheckOutlined, Edit } from "@mui/icons-material";
+import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { lightBlue } from "@mui/material/colors";
-import PDFViewer from "@/components/PDFViewer";
-import TextViewer from "@/components/TextViewer";
-import AudioViewer from "@/components/AudioViewer";
 import PriceDetails from "@/components/PriceDetails";
 import {
   useConfirmSalesOrder,
@@ -38,7 +19,6 @@ import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { toast } from "sonner";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import DocCompareToggle from "@/components/DocCompareToggle";
-import { formatDate } from "@/components/date";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
 import { COLORS } from "@/app/Theme";
@@ -46,6 +26,7 @@ import AddNewItem from "@/components/AddNewItem";
 import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import { useHelpers } from "@/app/hooks/useHelpers";
 import OrderDetails from "@/components/OrderDetails";
+import AttachmentViewer from "@/components/AttachmentViewer";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -353,57 +334,10 @@ const VerificationPage = () => {
         </Stack>
         <Stack direction={"row"}>
           <Collapse in={docCompare} orientation="horizontal">
-            <Stack
-              sx={{
-                flex: 1.5,
-                backgroundColor: (theme) => theme.palette.grey[100],
-                borderRadius: 3,
-                p: 4,
-                maxWidth: 520,
-                mr: 4,
-                ...(!docCompare && { maxHeight: 10 }),
-              }}
-            >
-              {inputDetails?.type === "PDF" ? (
-                <PDFViewer url={inputDetails?.file} />
-              ) : inputDetails?.type === "TEXT" ? (
-                <TextViewer inputDetails={inputDetails} />
-              ) : inputDetails?.type === "AUDIO" ? (
-                <AudioViewer
-                  url={inputDetails?.file}
-                  text={inputDetails?.text || ""}
-                />
-              ) : inputDetails?.type === "IMAGE" ? (
-                <img src={inputDetails?.file} alt={inputDetails?.text} />
-              ) : (
-                <Stack
-                  component={"a"}
-                  href={inputDetails?.file}
-                  target="_blank"
-                  sx={{
-                    textDecoration: "none",
-                  }}
-                  my={1}
-                >
-                  <Typography
-                    p={2}
-                    my={1}
-                    sx={{
-                      backgroundColor: colors.grey[100],
-                      color: (theme) => theme.palette.common.black,
-                      borderRadius: 2,
-                      display: "flex",
-                      justifyContent: "flex-start",
-                      alignItems: "center",
-                      gap: 1,
-                    }}
-                  >
-                    Preview not available. Click to download.
-                    <FileDownload fontSize="small" />
-                  </Typography>
-                </Stack>
-              )}
-            </Stack>
+            <AttachmentViewer
+              inputDetails={inputDetails}
+              docCompare={docCompare}
+            />
           </Collapse>
           <Stack sx={{ flex: 2 }}>
             <Table
