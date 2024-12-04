@@ -1,0 +1,52 @@
+import React, { useEffect, useState } from "react";
+import { Autocomplete, AutocompleteItem } from "@nextui-org/autocomplete";
+import { useCustomers } from "@/app/api";
+import { Customer } from "@/app/types";
+
+interface ICustomerAutocomplete {
+  props?: any;
+}
+
+const CustomersAutocomplete = ({ props }: ICustomerAutocomplete) => {
+  const [search, setSearch] = useState("");
+  const [debouncedValue, setDebouncedValue] = useState("");
+  const { data: customers, isFetching, refetch } = useCustomers(debouncedValue);
+  let timer: NodeJS.Timeout | undefined;
+
+  useEffect(() => {
+    if (timer) {
+      clearTimeout(timer);
+    }
+    timer = setTimeout(() => {
+      setDebouncedValue(search);
+    }, 500);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [search]);
+
+  useEffect(() => {
+    if (debouncedValue) refetch();
+  }, [debouncedValue]);
+  return (
+    <Autocomplete
+      inputProps={{
+        classNames: { inputWrapper: "bg-transparent shadow-none border" },
+      }}
+      listboxProps={{
+        emptyContent: "No results found. Try different keyword.",
+      }}
+      aria-label="customer autocomplete"
+      items={customers?.data || []}
+      onInputChange={setSearch}
+      isLoading={isFetching}
+      {...props}
+    >
+      {(customer: Customer) => (
+        <AutocompleteItem key={customer.id}>{customer.name}</AutocompleteItem>
+      )}
+    </Autocomplete>
+  );
+};
+
+export default CustomersAutocomplete;

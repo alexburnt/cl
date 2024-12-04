@@ -513,11 +513,13 @@ export const useUpdateDeliveryDetails = () => {
   });
 };
 // customers
-export const useCustomers = () => {
+export const useCustomers = (search: string) => {
   return useQuery<IResponse<Customer[]>>({
     queryKey: ["customers"],
-    queryFn: () => getData(VERSION1 + COMPANY + CUSTOMERS),
+    queryFn: () =>
+      getData(VERSION1 + COMPANY + CUSTOMERS + `?search=${search}`),
     refetchOnWindowFocus: false,
+    enabled: false,
   });
 };
 // refresh customers

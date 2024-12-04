@@ -64,7 +64,7 @@ export default function Orders() {
     },
     {
       field: "purchase_order_number",
-      headerName: "Purchase order",
+      headerName: "Purchase order number",
       width: 280,
       renderCell: ({ row }: { row: any }) => (
         <Typography

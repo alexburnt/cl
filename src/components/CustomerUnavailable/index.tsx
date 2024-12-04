@@ -1,19 +1,14 @@
-import {
-  useCustomerConfirm,
-  useCustomers,
-  useRefreshCustomers,
-} from "@/app/api";
+import { useCustomerConfirm, useRefreshCustomers } from "@/app/api";
 import { COLORS } from "@/app/Theme";
 import { Customer } from "@/app/types";
 import { Refresh } from "@mui/icons-material";
-import Autocomplete from "@mui/material/Autocomplete";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { Button } from "@nextui-org/button";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
+import CustomersAutocomplete from "../CustomersAutocomplete";
 
 const CustomerUnavailable = ({
   salesOrder_id,
@@ -25,8 +20,7 @@ const CustomerUnavailable = ({
   const router = useRouter();
   const { mutate: refresh, isPending: refreshingCustomers } =
     useRefreshCustomers();
-  const [customer, setCustomer] = useState<Customer>();
-  const { data, isLoading: customerLoading } = useCustomers();
+  const [customer, setCustomer] = useState<string>();
   const {
     mutate: confirm,
     isPending: confirming,
@@ -48,7 +42,7 @@ const CustomerUnavailable = ({
   const handleSubmit = () => {
     if (customer) {
       confirm(
-        { salesOrder_id, customer_id: customer.id },
+        { salesOrder_id, customer_id: customer },
         {
           onSuccess: ({ display_message }) => {
             toast.success(display_message);
@@ -82,20 +76,13 @@ const CustomerUnavailable = ({
         their presence in the ERP system, then return and refresh the page.
       </Typography>
       <Stack direction="row" gap={1}>
-        <Autocomplete
-          sx={{ flex: 1 }}
-          size="small"
-          value={customer}
-          options={data?.data || []}
-          getOptionLabel={(option) => option.name}
-          renderInput={(params) => <TextField {...params} label="Customer" />}
-          onChange={(_e, newValue) => {
-            if (newValue) {
-              setCustomer(newValue);
-            }
+        <CustomersAutocomplete
+          props={{
+            label: "Customer",
+            size: "sm",
+            defaultInputValue: customer,
+            onSelectionChange: (value: string) => setCustomer(value),
           }}
-          disabled={customerLoading}
-          disableClearable
         />
         <Button
           isIconOnly

@@ -25,7 +25,6 @@ const AttachmentViewer = ({
         backgroundColor: (theme) => theme.palette.grey[100],
         borderRadius: 3,
         p: 1,
-        minWidth: 520,
         mr: 2,
         ...(!docCompare && { maxHeight: 10 }),
         ...style,
@@ -39,7 +38,11 @@ const AttachmentViewer = ({
         <AudioViewer url={inputDetails?.file} text={inputDetails?.text || ""} />
       ) : (
         inputDetails?.file && (
-          <Box>
+          <Box
+            sx={{
+              minWidth: 520,
+            }}
+          >
             <DocViewer
               documents={[{ uri: inputDetails.file }]}
               pluginRenderers={DocViewerRenderers}

@@ -1,7 +1,7 @@
 import { FilterList } from "@mui/icons-material";
 import { Button } from "@nextui-org/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@nextui-org/popover";
-import { useCustomers, useSalesOrderStatuses } from "@/app/api";
+import { useSalesOrderStatuses } from "@/app/api";
 import React, { useEffect, useState } from "react";
 import { Select, SelectItem } from "@nextui-org/select";
 import { Status } from "@/app/utils/constants";
@@ -11,7 +11,7 @@ import { DateRangePicker } from "@nextui-org/date-picker";
 import { format } from "date-fns";
 import { getLocalTimeZone, today } from "@internationalized/date";
 import { Badge, Divider } from "@mui/material";
-import { useAppContext } from "@/app/hooks/useAppContext";
+import CustomersAutocomplete from "../CustomersAutocomplete";
 
 type Filters = {
   status?: keyof typeof Status;
@@ -21,25 +21,16 @@ type Filters = {
 };
 
 const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
-  const [{ activeCompany }] = useAppContext();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState<any>(null);
   const [dateRangeOpen, setDateRangeOpen] = useState(false);
   const [apiFilters, setApiFilters] = useState<Filters>({});
   const [filters, setFilters] = useState<Filters>({});
-  const {
-    data: customers,
-    isLoading: customerLoading,
-    refetch: refetchCustomers,
-  } = useCustomers();
   const { data: statuses } = useSalesOrderStatuses();
   const handleDateRangeReset = () => {
     setDate(null);
     setDateRangeOpen(false);
   };
-  useEffect(() => {
-    refetchCustomers();
-  }, [activeCompany]);
 
   const clearAllFilters = () => {
     setDate(null);
@@ -71,7 +62,7 @@ const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
   return (
     <Popover placement="bottom-end" isOpen={open} onOpenChange={setOpen}>
       <Badge
-        badgeContent={Object.values(apiFilters)?.length > 1 ? 1 : 0}
+        badgeContent={Object.values(apiFilters)?.length > 0 ? 1 : 0}
         overlap="circular"
         variant="dot"
         color="error"
@@ -96,56 +87,15 @@ const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
         <Stack gap={2} p={2}>
           <Typography fontWeight={600}>Filters</Typography>
           {/* customers */}
-          <Select
-            size="sm"
-            aria-label="customer"
-            placeholder="Customer"
-            classNames={{ trigger: "bg-transparent border shadow-none" }}
-            className="w-full flex-1"
-            selectedKeys={[filters.customer_id || ""]}
-            renderValue={(items) => (
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                gap={1}
-              >
-                <Typography
-                  variant="body2"
-                  color={(theme) => theme.palette.text.secondary}
-                >
-                  Customer
-                </Typography>
-                {items.map((item) => (
-                  <Typography
-                    variant="body2"
-                    key={item.key}
-                    className="capitalize"
-                  >
-                    {item.textValue}
-                  </Typography>
-                ))}
-              </Stack>
-            )}
-            onChange={(e) =>
-              setFilters((prev) => ({ ...prev, customer_id: e.target.value }))
-            }
-            disabled={customerLoading}
-          >
-            {customers?.data?.map((customer) => (
-              <SelectItem
-                key={customer.id}
-                classNames={{
-                  base: [
-                    "data-[hover=true]:bg-secondary-light",
-                    "data-[selectable=true]:focus:bg-secondary-light",
-                  ],
-                }}
-              >
-                {customer.name}
-              </SelectItem>
-            )) ?? []}
-          </Select>
+          <CustomersAutocomplete
+            props={{
+              size: "sm",
+              placeholder: "Customer",
+              defaultInputValue: filters.customer_id,
+              onSelectionChange: (value: string) =>
+                setFilters((prev) => ({ ...prev, customer_id: value })),
+            }}
+          />
           <Divider />
           {/* status */}
           <Select
