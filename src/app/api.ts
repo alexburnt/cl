@@ -567,12 +567,20 @@ export const useCustomerConfirm = () => {
   });
 };
 // get customer items
-export const useCustomerItems = (customerId: string) => {
+export const useCustomerItems = (customerId: string, search: string) => {
   return useQuery<IResponse<CustomerItems[]>>({
     queryKey: ["customerItems", customerId],
     queryFn: () =>
-      getData(VERSION1 + COMPANY + CUSTOMERS + `/${customerId}` + ITEMS),
+      getData(
+        VERSION1 +
+          COMPANY +
+          CUSTOMERS +
+          `/${customerId}` +
+          ITEMS +
+          `?search=${search}`
+      ),
     refetchOnWindowFocus: false,
+    enabled: false,
   });
 };
 

@@ -19,7 +19,7 @@ import { Button } from "@nextui-org/button";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
 import { COLORS } from "@/app/Theme";
-import { Typography } from "@mui/material";
+import { CircularProgress, Typography } from "@mui/material";
 
 interface AddNewItemProps {
   customerId: string;
@@ -46,7 +46,31 @@ const AddNewItem = ({
     id: customerId,
     enabled: !!customerId,
   });
-  const { data: items, isLoading: itemsLoading } = useCustomerItems(customerId);
+  const [search, setSearch] = useState("");
+  const [debouncedValue, setDebouncedValue] = useState("");
+  const {
+    data: items,
+    isFetching: itemsLoading,
+    refetch: itemsRefetch,
+  } = useCustomerItems(customerId, debouncedValue);
+  let timer: NodeJS.Timeout | undefined;
+
+  useEffect(() => {
+    if (timer) {
+      clearTimeout(timer);
+    }
+    timer = setTimeout(() => {
+      setDebouncedValue(search);
+    }, 500);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [search]);
+
+  useEffect(() => {
+    if (debouncedValue) itemsRefetch();
+  }, [debouncedValue]);
+
   const { mutate: deleteMissingItem, isPending: deletingMissingItem } =
     useDeleteSalesOrderMissingItem();
   const [product, setProduct] = useState<Item>({
@@ -150,6 +174,7 @@ const AddNewItem = ({
           size="small"
           disablePortal
           options={items?.data || []}
+          filterOptions={(x) => x}
           getOptionLabel={(row: any) => row?.name}
           sx={{
             flex: 1,
@@ -166,6 +191,14 @@ const AddNewItem = ({
                     sx={{ color: (theme) => theme.palette.primary.light }}
                   />
                 ),
+                endAdornment: (
+                  <>
+                    {itemsLoading ? (
+                      <CircularProgress color="inherit" size={20} />
+                    ) : null}
+                    {params.InputProps.endAdornment}
+                  </>
+                ),
               }}
               inputProps={{
                 ...params.inputProps,
@@ -177,7 +210,9 @@ const AddNewItem = ({
               size="small"
             />
           )}
-          disabled={itemsLoading}
+          loading={itemsLoading}
+          inputValue={search}
+          onInputChange={(_, newValue) => setSearch(newValue)}
           onChange={(_, product) => {
             if (product)
               setProduct((prev) => ({
