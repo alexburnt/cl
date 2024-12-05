@@ -7,6 +7,7 @@ import PDFViewer from "../PDFViewer";
 import TextViewer from "../TextViewer";
 import AudioViewer from "../AudioViewer";
 import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 interface IAttachmentViewer {
   docCompare: boolean;
@@ -38,14 +39,36 @@ const AttachmentViewer = ({
         <AudioViewer url={inputDetails?.file} text={inputDetails?.text || ""} />
       ) : (
         inputDetails?.file && (
-          <Box
-            sx={{
-              minWidth: 520,
-            }}
-          >
+          <Box>
+            {(inputDetails?.channel === "Email" ||
+              inputDetails?.channel === "Phone") && (
+              <Stack
+                sx={{
+                  backgroundColor: (theme) => theme.palette.common.white,
+                  borderRadius: 2,
+                  py: 2,
+                  px: 4,
+                  mb: 1,
+                }}
+              >
+                <Typography variant="body1">
+                  {inputDetails?.channel}:{" "}
+                  {inputDetails?.channel === "Email"
+                    ? inputDetails?.email
+                    : inputDetails?.phone}
+                </Typography>
+              </Stack>
+            )}
             <DocViewer
               documents={[{ uri: inputDetails.file }]}
               pluginRenderers={DocViewerRenderers}
+              config={{
+                header: {
+                  disableHeader:
+                    inputDetails?.channel === "Email" ||
+                    inputDetails?.channel === "Phone",
+                },
+              }}
             />
           </Box>
         )

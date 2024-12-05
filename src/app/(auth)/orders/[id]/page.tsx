@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Collapse, Stack, Typography } from "@mui/material";
+import { Box, Collapse, Stack, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import PriceDetails from "@/components/PriceDetails";
@@ -157,12 +157,19 @@ const OrderPage = () => {
           <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
         </Stack>
         <Stack direction={"row"}>
-          <Collapse in={docCompare} orientation="horizontal">
-            <AttachmentViewer
-              inputDetails={inputDetails}
-              docCompare={docCompare}
-            />
-          </Collapse>
+          <Box
+            sx={{
+              maxWidth: "40%",
+              overflow: "hidden",
+            }}
+          >
+            <Collapse in={docCompare} orientation="horizontal">
+              <AttachmentViewer
+                inputDetails={inputDetails}
+                docCompare={docCompare}
+              />
+            </Collapse>
+          </Box>
           <Stack sx={{ flex: 2 }}>
             <Table
               headers={docCompare ? minHeaders : headers}

@@ -335,7 +335,12 @@ const VerificationPage = () => {
           </Stack>
         </Stack>
         <Stack direction="row">
-          <Box>
+          <Box
+            sx={{
+              maxWidth: "40%",
+              overflow: "hidden",
+            }}
+          >
             <Collapse in={docCompare} orientation="horizontal">
               <AttachmentViewer
                 inputDetails={inputDetails}

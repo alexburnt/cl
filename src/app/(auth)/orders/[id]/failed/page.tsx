@@ -333,12 +333,19 @@ const VerificationPage = () => {
           </Stack>
         </Stack>
         <Stack direction={"row"}>
-          <Collapse in={docCompare} orientation="horizontal">
-            <AttachmentViewer
-              inputDetails={inputDetails}
-              docCompare={docCompare}
-            />
-          </Collapse>
+          <Box
+            sx={{
+              maxWidth: "40%",
+              overflow: "hidden",
+            }}
+          >
+            <Collapse in={docCompare} orientation="horizontal">
+              <AttachmentViewer
+                inputDetails={inputDetails}
+                docCompare={docCompare}
+              />
+            </Collapse>
+          </Box>
           <Stack sx={{ flex: 2 }}>
             <Table
               headers={docCompare ? minHeaders : headers}
