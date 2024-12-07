@@ -171,5 +171,5 @@ export interface Integration {
 }
 export interface OrderDesk {
   order_desk_emails: { id: string; email: string }[];
-  order_desk_phone: string[];
+  order_desk_phone: { id: string; type: string; phone: string }[];
 }

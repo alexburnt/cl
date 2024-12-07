@@ -157,9 +157,9 @@ const OrderEmails = () => {
       ))}
       <Typography variant="h6">Provisioned WhatsApp number</Typography>
       <Stack gap={2}>
-        {orderDeskEmails?.data?.order_desk_phone?.map((phone) => (
+        {orderDeskEmails?.data?.order_desk_phone?.map(({ id, type, phone }) => (
           <Stack
-            key={phone}
+            key={id}
             direction="row"
             justifyContent="space-between"
             alignItems="center"
@@ -172,7 +172,7 @@ const OrderEmails = () => {
               alignItems="center"
               gap={1}
             >
-              <Call fontSize="small" color="success" /> Customer number
+              <Call fontSize="small" color="success" /> {type}
             </Typography>
             <Typography variant="body1">{phone}</Typography>
           </Stack>

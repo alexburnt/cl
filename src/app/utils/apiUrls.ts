@@ -26,6 +26,7 @@ export const SALES_ORDERS = "/sales-orders";
 export const VERIFY_EMAIL = "/verify-email";
 export const AVAILABLE_ERP = "/available-erp";
 export const MISSING_ITEMS = "/missing-items";
+export const REQUEST_CHANGE = "/request-change";
 export const ANNUAL_REVENUE = "/annual-revenue";
 export const CUSTOMER_RANGE = "/customer-range";
 export const EMPLOYEE_RANGE = "/employee-range";

@@ -97,6 +97,7 @@ import {
   ORDER_DESK,
   PASSWORD,
   REFRESH,
+  REQUEST_CHANGE,
   ROLE,
   SALES_ORDERS,
   STATUS,
@@ -491,7 +492,8 @@ export const useUpdateCompany = () => {
 // request change
 export const useRequestChange = () => {
   return useMutation({
-    mutationFn: () => postData(`${VERSION1 + COMPANY}`, "POST"),
+    mutationFn: () =>
+      postData(`${VERSION1 + COMPANY + ORDER_DESK + REQUEST_CHANGE}`, "POST"),
     onSuccess: () => {},
     onError: (error) => {
       console.error("Failed to request order email change", error);
