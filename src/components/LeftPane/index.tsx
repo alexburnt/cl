@@ -62,19 +62,19 @@ const closedMixin = (theme: Theme): CSSObject => ({
 });
 
 // Custom styles for the sidebar
-const DrawerContainer = styled(Drawer)<{ hover: boolean }>(
+const DrawerContainer = styled(Drawer)<{ hover: number }>(
   ({ theme, hover }) => ({
     width: drawerWidth,
     flexShrink: 0,
     whiteSpace: "nowrap",
     boxSizing: "border-box",
-    ...(hover && {
+    ...(!!hover && {
       "& .MuiDrawer-paper": {
         ...openedMixin(theme),
       },
     }),
     ...closedMixin(theme),
-    "& .MuiDrawer-paper": hover ? openedMixin(theme) : closedMixin(theme),
+    "& .MuiDrawer-paper": !!hover ? openedMixin(theme) : closedMixin(theme),
   })
 );
 
@@ -283,7 +283,7 @@ const Sidebar: React.FC = () => {
         variant="permanent"
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
-        hover={hover}
+        hover={+hover}
       >
         <LogoContainer open={hover}>
           <AnimatePresence mode="wait">

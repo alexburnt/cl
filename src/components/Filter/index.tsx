@@ -9,9 +9,10 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { DateRangePicker } from "@nextui-org/date-picker";
 import { format } from "date-fns";
-import { getLocalTimeZone, today } from "@internationalized/date";
+import { getLocalTimeZone, parseDate, today } from "@internationalized/date";
 import { Badge, Divider } from "@mui/material";
 import CustomersAutocomplete from "../CustomersAutocomplete";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 type Filters = {
   status?: keyof typeof Status;
@@ -20,31 +21,48 @@ type Filters = {
   end_date?: string;
 };
 
-const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
+const Filter = ({
+  appliedFilters,
+  onChange,
+}: {
+  appliedFilters: Filters;
+  onChange: (filters: Filters) => void;
+}) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState<any>(null);
   const [dateRangeOpen, setDateRangeOpen] = useState(false);
-  const [apiFilters, setApiFilters] = useState<Filters>({});
   const [filters, setFilters] = useState<Filters>({});
   const { data: statuses } = useSalesOrderStatuses();
   const handleDateRangeReset = () => {
     setDate(null);
     setDateRangeOpen(false);
   };
-
+  const updateQueryString = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    Object.entries(filters).map(([name, value]) => {
+      params.set(name, value || "");
+    });
+    router.push(pathname + "?" + params.toString());
+  };
   const clearAllFilters = () => {
     setDate(null);
     setFilters({});
     setOpen(false);
-    setApiFilters({});
     onChange({});
   };
   const applyFilters = () => {
     setOpen(false);
-    setApiFilters(filters);
-    onChange(filters);
+    updateQueryString();
   };
 
+  const parseDateFromString = (dateString: any) => {
+    if (!dateString) return null;
+    const date = dateString.split("-");
+    return date.reverse().join("-");
+  };
   useEffect(() => {
     if (!!date?.start && !!date?.end)
       setFilters((prev) => ({
@@ -59,10 +77,20 @@ const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
         end_date: "",
       }));
   }, [date]);
+  useEffect(() => {
+    if (appliedFilters) {
+      setFilters(appliedFilters);
+      if (appliedFilters.start_date && appliedFilters.end_date)
+        setDate({
+          start: parseDate(parseDateFromString(appliedFilters.start_date)),
+          end: parseDate(parseDateFromString(appliedFilters.end_date)),
+        });
+    }
+  }, [appliedFilters]);
   return (
     <Popover placement="bottom-end" isOpen={open} onOpenChange={setOpen}>
       <Badge
-        badgeContent={Object.values(apiFilters)?.length > 0 ? 1 : 0}
+        badgeContent={Object.values(appliedFilters)?.length > 1 ? 1 : 0}
         overlap="circular"
         variant="dot"
         color="error"
@@ -91,7 +119,7 @@ const Filter = ({ onChange }: { onChange: (filters: Filters) => void }) => {
             props={{
               size: "sm",
               placeholder: "Customer",
-              defaultInputValue: filters.customer_id,
+              selectedKey: filters.customer_id,
               onSelectionChange: (value: string) =>
                 setFilters((prev) => ({ ...prev, customer_id: value })),
             }}

@@ -43,7 +43,6 @@ const CompanyInfo = () => {
   });
   const [isChanged, setIsChanged] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [validationRequired, setValidationRequired] = useState(false);
   const [error, setError] = useState({
     name: false,
     address_line1: false,
@@ -75,6 +74,14 @@ const CompanyInfo = () => {
     setInfo((prev) => ({
       ...(prev as Company),
       [e.target.name]: e.target.value,
+    }));
+  };
+
+  const onCheckValueChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (!isChanged) setIsChanged(!isChanged);
+    setInfo((prev) => ({
+      ...(prev as Company),
+      [e.target.name]: e.target.checked,
     }));
   };
 
@@ -125,6 +132,7 @@ const CompanyInfo = () => {
         annual_revenue: info?.annual_revenue || "",
         customer_range: info?.customer_range || "",
         employee_range: info?.employee_range || "",
+        require_validation_always: info?.require_validation_always || false,
       };
       updateCompany(completeInfo, {
         onSuccess: ({ display_message }) => toast.success(display_message),
@@ -368,8 +376,9 @@ const CompanyInfo = () => {
             Require validation always
           </Typography>
           <Switch
-            checked={validationRequired}
-            onChange={() => setValidationRequired((prev) => !prev)}
+            name="require_validation_always"
+            checked={info?.require_validation_always}
+            onChange={onCheckValueChange}
           />
         </Stack>
       </Stack>

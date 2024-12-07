@@ -1,7 +1,7 @@
 "use client";
 import Table from "@/components/Table";
 import { Divider, Skeleton, Stack, Typography } from "@mui/material";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Add, Circle } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
 import StatusChip from "@/components/StatusChip";
@@ -26,6 +26,9 @@ type Filters = {
 
 export default function Orders() {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const params = new URLSearchParams(searchParams.toString());
   const { formatDecimal } = useHelpers();
   const [
     {
@@ -34,8 +37,11 @@ export default function Orders() {
   ] = useAppContext();
   const [filters, setFilters] = useState<Filters>({
     page: "0",
+    ...Array.from(searchParams.keys()).reduce(
+      (a, v) => ({ ...a, [v]: searchParams.get(v) }),
+      {}
+    ),
   });
-
   const { data, isLoading, isFetching, refetch } = useSalesOrders(filters);
   const {
     data: highlights,
@@ -47,7 +53,6 @@ export default function Orders() {
     {
       field: "customer_name",
       headerName: "Customer",
-      width: 220,
       renderCell: ({ row }: { row: any }) => (
         <Typography
           gap={0.5}
@@ -65,7 +70,7 @@ export default function Orders() {
     {
       field: "purchase_order_number",
       headerName: "Purchase order number",
-      width: 280,
+      width: 180,
       renderCell: ({ row }: { row: any }) => (
         <Typography
           gap={0.5}
@@ -82,7 +87,7 @@ export default function Orders() {
     {
       field: "sales_order_number",
       headerName: "Sales order number",
-      width: 280,
+      width: 180,
       renderCell: ({ row }: { row: any }) => (
         <Typography
           gap={0.5}
@@ -97,6 +102,7 @@ export default function Orders() {
       ),
     },
     {
+      width: 180,
       field: "sales_order_date",
       headerName: "Sales order date",
       headerStyles: { textAlign: "center" },
@@ -168,17 +174,30 @@ export default function Orders() {
     },
     [currency]
   );
+  const updateQueryString = () => {
+    const params = new URLSearchParams();
+    Object.entries(filters).map(([name, value]) => {
+      !!value && params.set(name, value);
+    });
+    router.push(pathname + "?" + params.toString());
+  };
   const handleFilterChange = (newFilters: Filters) => {
     setFilters((prev) => ({ page: prev.page, ...newFilters }));
   };
-
   useEffect(() => {
     refetch();
+    updateQueryString();
   }, [filters, tenant_id]);
-
   useEffect(() => {
     highlightsRefetch();
   }, [tenant_id]);
+  useEffect(() => {
+    const queryFilters = Array.from(searchParams.keys()).reduce(
+      (a, v) => ({ ...a, [v]: searchParams.get(v) }),
+      {}
+    );
+    setFilters((prev) => ({ page: prev.page, ...queryFilters }));
+  }, [searchParams]);
 
   return (
     <>
@@ -285,7 +304,7 @@ export default function Orders() {
             gap={2}
           ></Stack>
           <Stack direction={"row"} gap={1} alignItems={"center"}>
-            <Filter onChange={handleFilterChange} />
+            <Filter appliedFilters={filters} onChange={handleFilterChange} />
             <motion.div
               className="bg-primary-light min-w-8 max-w-full rounded-full shadow-sm flex overflow-hidden"
               initial={{ width: "32px" }}
@@ -346,11 +365,11 @@ export default function Orders() {
                   : Status[row?.status as keyof typeof Status] === Status.FAILED
                   ? "failed"
                   : ""
-              }`
+              }?${params}`
             )
           }
           totalPages={data?.data?.totalPages}
-          page={data?.data?.pageable?.pageNumber + 1}
+          page={+(filters?.page || 0) + 1}
           handleChangePage={handleChangePage}
           salesOrders
         />

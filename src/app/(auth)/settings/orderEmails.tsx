@@ -157,40 +157,26 @@ const OrderEmails = () => {
       ))}
       <Typography variant="h6">Provisioned WhatsApp number</Typography>
       <Stack gap={2}>
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-          gap={4}
-          maxWidth="35%"
-        >
-          <Typography
-            variant="body1"
-            display="flex"
+        {orderDeskEmails?.data?.order_desk_phone?.map((phone) => (
+          <Stack
+            key={phone}
+            direction="row"
+            justifyContent="space-between"
             alignItems="center"
-            gap={1}
+            gap={4}
+            maxWidth="35%"
           >
-            <Call fontSize="small" color="success" /> Sales team number
-          </Typography>
-          <Typography variant="body1">678905432</Typography>
-        </Stack>
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-          gap={4}
-          maxWidth="35%"
-        >
-          <Typography
-            variant="body1"
-            display="flex"
-            alignItems="center"
-            gap={1}
-          >
-            <Call fontSize="small" color="success" /> Customer number
-          </Typography>
-          <Typography variant="body1">678905432</Typography>
-        </Stack>
+            <Typography
+              variant="body1"
+              display="flex"
+              alignItems="center"
+              gap={1}
+            >
+              <Call fontSize="small" color="success" /> Customer number
+            </Typography>
+            <Typography variant="body1">{phone}</Typography>
+          </Stack>
+        ))}
         <Stack
           direction="row"
           gap={2}
@@ -201,7 +187,19 @@ const OrderEmails = () => {
             variant="solid"
             className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
             isLoading={requestingChange}
-            onPress={() => requestChange()}
+            onPress={() =>
+              requestChange(undefined, {
+                onSuccess: ({ display_message }) =>
+                  toast.success(display_message),
+                onError: (error) => {
+                  console.error("Failed to request phone number change", error);
+                  toast.error(
+                    (error as any).display_message ||
+                      (error as any).internal_message
+                  );
+                },
+              })
+            }
           >
             Request change
           </Button>

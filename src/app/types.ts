@@ -86,6 +86,7 @@ export interface Company {
   annual_revenue: string;
   id: string;
   delivery_details?: DeliveryDetails;
+  require_validation_always: boolean;
 }
 export interface DeliveryDetails {
   minimum_order_amount: string;
@@ -170,5 +171,5 @@ export interface Integration {
 }
 export interface OrderDesk {
   order_desk_emails: { id: string; email: string }[];
-  order_desk_phone: string;
+  order_desk_phone: string[];
 }

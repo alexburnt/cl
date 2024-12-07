@@ -265,7 +265,7 @@ export const useHighlights = () => {
 // get sales orders
 export const useSalesOrders = (filters?: { page?: string }) => {
   return useQuery({
-    queryKey: ["saleorders"],
+    queryKey: ["saleorders", filters],
     queryFn: () => {
       const newFilters = Object.entries(filters || {}).filter(
         ([_key, value]) => !!value

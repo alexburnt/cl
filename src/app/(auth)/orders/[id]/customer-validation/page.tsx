@@ -8,6 +8,9 @@ import { SalesOrder } from "@/app/types";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
 import AttachmentViewer from "@/components/AttachmentViewer";
+import { useDisclosure } from "@nextui-org/modal";
+import { ModalDialog } from "@/components/Modals/ModalDialog";
+import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 
 const CustomerValidationPage = () => {
   const params = useParams();
@@ -16,6 +19,7 @@ const CustomerValidationPage = () => {
   const { data: order, isSuccess: orderSuccess } = useSalesOrder(
     params.id as string
   );
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
   useEffect(() => {
     if (orderSuccess) {
@@ -28,6 +32,10 @@ const CustomerValidationPage = () => {
         label="Sales order details"
         status={order?.data?.status as keyof typeof Status}
         back
+        hasDelete
+        handleDelete={() => {
+          onOpen();
+        }}
       />
       <Stack flex={1}>
         <Box
@@ -52,6 +60,14 @@ const CustomerValidationPage = () => {
           />
         </Box>
       </Stack>
+      <ModalDialog open={isOpen} onClose={onClose}>
+        <DeleteSalesOrder
+          {...{
+            onClose,
+            salesOrderId: order?.data?.id || "",
+          }}
+        />
+      </ModalDialog>
     </>
   );
 };

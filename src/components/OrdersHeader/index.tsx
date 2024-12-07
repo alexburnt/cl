@@ -2,7 +2,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import React from "react";
 import StatusChip from "../StatusChip";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import IconButton from "@mui/material/IconButton";
 import { ArrowBackIosNew } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
@@ -25,12 +25,14 @@ const OrdersHeader = ({
   handleDelete,
 }: OrdersHeader) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const params = new URLSearchParams(searchParams.toString());
   return (
     <Stack direction={"row"} alignItems={"center"} gap={1}>
       {back && (
         <IconButton
           size="small"
-          onClick={() => router.push("/orders")}
+          onClick={() => router.push(`/orders?${params}`)}
           sx={{
             backgroundColor: (theme) => theme.palette.secondary.light,
           }}

@@ -48,6 +48,7 @@ const AddNewItem = ({
   });
   const [search, setSearch] = useState("");
   const [debouncedValue, setDebouncedValue] = useState("");
+  const [submitted, setSubmitted] = useState(false);
   const {
     data: items,
     isFetching: itemsLoading,
@@ -91,6 +92,7 @@ const AddNewItem = ({
     setProduct((prev) => ({ ...(prev as Item), [name]: value }));
   };
   const handleSubmit = () => {
+    setSubmitted(true);
     if (!product.item_id || !product.quantity || !product.uom) return;
     addSalesOrderItem(
       {
@@ -208,6 +210,7 @@ const AddNewItem = ({
                 },
               }}
               size="small"
+              error={submitted && !product.item_id}
             />
           )}
           loading={itemsLoading}
@@ -223,7 +226,12 @@ const AddNewItem = ({
             else setProduct({ item_id: "", uom: "", quantity: "" });
           }}
         />
-        <FormControl variant="outlined" size="small" sx={{ minWidth: 80 }}>
+        <FormControl
+          variant="outlined"
+          size="small"
+          sx={{ minWidth: 80 }}
+          error={submitted && !product.uom}
+        >
           <InputLabel sx={{ fontSize: 12 }}>Unit</InputLabel>
           <Select
             variant="outlined"
@@ -253,12 +261,13 @@ const AddNewItem = ({
           variant="outlined"
           sx={{ width: 100 }}
           InputLabelProps={{ style: { fontSize: 12 } }}
-          inputProps={{ style: { fontSize: 12 } }}
+          inputProps={{ style: { fontSize: 12 }, min: 1 }}
           value={product?.quantity}
           onChange={(e) => {
             const val = e.target.value;
-            if (/^\d*\.?\d{0,3}$/.test(val) && !!val) handleValueChange(e);
+            if (/^\d*\.?\d{0,3}$/.test(val) && !!+val) handleValueChange(e);
           }}
+          error={submitted && !product.quantity}
         />
         <Stack direction={"row"} gap={0.5}>
           <Button
