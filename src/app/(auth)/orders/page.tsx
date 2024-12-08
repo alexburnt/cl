@@ -69,8 +69,8 @@ export default function Orders() {
     },
     {
       field: "purchase_order_number",
-      headerName: "Purchase order number",
-      width: 180,
+      headerName: "Purchase order no.",
+      width: 200,
       renderCell: ({ row }: { row: any }) => (
         <Typography
           gap={0.5}
@@ -86,7 +86,7 @@ export default function Orders() {
     },
     {
       field: "sales_order_number",
-      headerName: "Sales order number",
+      headerName: "Sales order no.",
       width: 180,
       renderCell: ({ row }: { row: any }) => (
         <Typography
