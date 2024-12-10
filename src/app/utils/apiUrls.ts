@@ -31,6 +31,7 @@ export const ANNUAL_REVENUE = "/annual-revenue";
 export const CUSTOMER_RANGE = "/customer-range";
 export const EMPLOYEE_RANGE = "/employee-range";
 export const CONSTANT_RANGE = "/constant-range";
+export const SHIPPING_ADDRESS = "/shipping-address";
 export const DELIVERY_DETAILS = "/delivery-details";
 export const MARK_AS_VALIDATED = "/mark-as-validated";
 export const CHANGE_PASSWORD = "/change-temp-password";

@@ -1,4 +1,8 @@
-import { useCustomerConfirm, useRefreshCustomers } from "@/app/api";
+import {
+  useCustomerConfirm,
+  useCustomersAddress,
+  useRefreshCustomers,
+} from "@/app/api";
 import { COLORS } from "@/app/Theme";
 import { Customer } from "@/app/types";
 import { Refresh } from "@mui/icons-material";
@@ -9,6 +13,7 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import CustomersAutocomplete from "../CustomersAutocomplete";
+import { Select, SelectItem } from "@nextui-org/select";
 
 const CustomerUnavailable = ({
   salesOrder_id,
@@ -26,6 +31,13 @@ const CustomerUnavailable = ({
     isPending: confirming,
     isSuccess: confirmed,
   } = useCustomerConfirm();
+  const [address, setAddress] = useState<string>();
+  const {
+    data: customerAddress,
+    refetch: getCustomerAddress,
+    isSuccess: addressSuccess,
+    isFetching: addressFetching,
+  } = useCustomersAddress(customer || "");
   const handleRefresh = () => {
     refresh(undefined, {
       onSuccess: ({ display_message }) => {
@@ -42,7 +54,11 @@ const CustomerUnavailable = ({
   const handleSubmit = () => {
     if (customer) {
       confirm(
-        { salesOrder_id, customer_id: customer },
+        {
+          salesOrder_id,
+          customer_id: customer,
+          customer_shipping_address_id: address || "",
+        },
         {
           onSuccess: ({ display_message }) => {
             toast.success(display_message);
@@ -63,6 +79,19 @@ const CustomerUnavailable = ({
     }
   }, [confirmed]);
 
+  useEffect(() => {
+    if (customer) {
+      setAddress("");
+      getCustomerAddress();
+    }
+  }, [customer]);
+  useEffect(() => {
+    if (addressSuccess) {
+      const value = customerAddress?.data;
+      if (value?.length === 1 && !!customer)
+        setAddress(value[0]?.customer_shipping_address_id);
+    }
+  }, [addressFetching, addressSuccess]);
   return (
     <Stack gap={2} sx={style}>
       <Typography variant="h6">
@@ -94,6 +123,33 @@ const CustomerUnavailable = ({
           <Refresh className="hover:rotate-180 !transition-transform ease-linear" />
         </Button>
       </Stack>
+      {/* address */}
+      <Select
+        aria-label="status"
+        classNames={{ trigger: "bg-transparent border" }}
+        className="w-full flex-1"
+        placeholder="Address"
+        selectedKeys={[address || ""]}
+        onChange={(e) => setAddress(e.target.value)}
+        isLoading={addressFetching}
+      >
+        {customerAddress?.data?.map(
+          ({ customer_shipping_address, customer_shipping_address_id }) => (
+            <SelectItem
+              key={customer_shipping_address_id}
+              className="capitalize"
+              classNames={{
+                base: [
+                  "data-[hover=true]:bg-secondary-light",
+                  "data-[selectable=true]:focus:bg-secondary-light",
+                ],
+              }}
+            >
+              {customer_shipping_address}
+            </SelectItem>
+          )
+        ) ?? []}
+      </Select>
       <Stack
         direction={"row"}
         justifyContent={"flex-end"}
@@ -106,7 +162,7 @@ const CustomerUnavailable = ({
           className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
           onClick={handleSubmit}
           isLoading={confirming}
-          isDisabled={!customer}
+          isDisabled={!customer || !address}
         >
           Confirm
         </Button>

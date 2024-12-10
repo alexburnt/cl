@@ -1,10 +1,10 @@
 "use client";
-import React, { ChangeEvent, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Box, TextField, Typography, Stack, Divider } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { COLORS } from "@/app/Theme";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
-import { useCreateSalesOrder } from "@/app/api";
+import { useCreateSalesOrder, useCustomersAddress } from "@/app/api";
 import { Tabs, Tab } from "@nextui-org/tabs";
 import File from "@mui/icons-material/InsertDriveFile";
 import TextFields from "@mui/icons-material/Segment";
@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { getLocalTimeZone, parseDate } from "@internationalized/date";
 import { addDays, format } from "date-fns";
 import CustomersAutocomplete from "@/components/CustomersAutocomplete";
+import { Select, SelectItem } from "@nextui-org/select";
 
 const OrderEntry: React.FC = () => {
   const router = useRouter();
@@ -22,9 +23,16 @@ const OrderEntry: React.FC = () => {
   const [textValue, setTextValue] = useState<string>("");
   const [fileValue, setFileValue] = useState<File | null>(null);
   const [customer, setCustomer] = useState<Customer["id"]>();
+  const [address, setAddress] = useState<string>();
   const [deliveryDate, setDeliveryDate] = useState(
     parseDate(format(addDays(new Date(), 1), "yyyy-MM-dd"))
   );
+  const {
+    data: customerAddress,
+    refetch: getCustomerAddress,
+    isSuccess: addressSuccess,
+    isFetching: addressFetching,
+  } = useCustomersAddress(customer || "");
   const {
     mutate: createOrder,
     isPending: isCreatingOrder,
@@ -62,6 +70,7 @@ const OrderEntry: React.FC = () => {
       createOrder(
         {
           customer_id: customer,
+          customer_shipping_address_id: address || "",
           delivery_date: format(
             deliveryDate.toDate(getLocalTimeZone()),
             "dd-MM-yyyy"
@@ -90,6 +99,19 @@ const OrderEntry: React.FC = () => {
       router.push("/");
     }
   }, [createdOrder]);
+  useEffect(() => {
+    if (customer) {
+      setAddress("");
+      getCustomerAddress();
+    }
+  }, [customer]);
+  useEffect(() => {
+    if (addressSuccess) {
+      const value = customerAddress?.data;
+      if (value?.length === 1 && !!customer)
+        setAddress(value[0]?.customer_shipping_address_id);
+    }
+  }, [addressFetching, addressSuccess]);
   return (
     <>
       <Stack gap={2} sx={{ width: "600px", margin: "auto", mt: 5 }}>
@@ -116,6 +138,33 @@ const OrderEntry: React.FC = () => {
               onChange={setDeliveryDate}
             />
           </Stack>
+          {/* address */}
+          <Select
+            aria-label="status"
+            classNames={{ trigger: "bg-transparent border" }}
+            className="w-full flex-1"
+            placeholder="Address"
+            selectedKeys={[address || ""]}
+            onChange={(e) => setAddress(e.target.value)}
+            isLoading={addressFetching}
+          >
+            {customerAddress?.data?.map(
+              ({ customer_shipping_address, customer_shipping_address_id }) => (
+                <SelectItem
+                  key={customer_shipping_address_id}
+                  className="capitalize"
+                  classNames={{
+                    base: [
+                      "data-[hover=true]:bg-secondary-light",
+                      "data-[selectable=true]:focus:bg-secondary-light",
+                    ],
+                  }}
+                >
+                  {customer_shipping_address}
+                </SelectItem>
+              )
+            ) ?? []}
+          </Select>
           <Tabs selectedKey={option} onSelectionChange={handleOptionChange}>
             <Tab
               value="file"
@@ -239,7 +288,7 @@ const OrderEntry: React.FC = () => {
             variant="solid"
             className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
             onPress={handleProcessClick}
-            isDisabled={!customer || !(!!fileValue || !!textValue)}
+            isDisabled={!customer || !(!!fileValue || !!textValue) || !address}
             isLoading={isCreatingOrder}
           >
             {isCreatingOrder ? "Processing..." : "Process"}

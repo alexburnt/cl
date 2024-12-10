@@ -51,6 +51,12 @@ export interface Customer {
   }[];
   billing_address: string;
 }
+export interface CustomerAddress {
+  customer_shipping_address_id: string;
+  customer_shipping_address_name: string;
+  customer_shipping_address: string;
+  customer_shipping_address_code: string;
+}
 export interface CustomerItems {
   code: string;
   description: string;
@@ -100,6 +106,7 @@ export interface InputDetails {
   phone: string;
   email: string;
   channel: string;
+  subject?: string;
 }
 export interface FilterData {
   customers: Customer[];

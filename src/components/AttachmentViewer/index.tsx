@@ -49,6 +49,7 @@ const AttachmentViewer = ({
                   py: 2,
                   px: 4,
                   mb: 1,
+                  gap: 1,
                 }}
               >
                 <Typography variant="body1">
@@ -57,6 +58,11 @@ const AttachmentViewer = ({
                     ? inputDetails?.email
                     : inputDetails?.phone}
                 </Typography>
+                {inputDetails?.subject && (
+                  <Typography variant="body1">
+                    Subject: {inputDetails?.subject}
+                  </Typography>
+                )}
               </Stack>
             )}
             <DocViewer

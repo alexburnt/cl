@@ -100,6 +100,7 @@ import {
   REQUEST_CHANGE,
   ROLE,
   SALES_ORDERS,
+  SHIPPING_ADDRESS,
   STATUS,
   TABLE_VIEW,
   UOM,
@@ -111,6 +112,7 @@ import {
   Company,
   Country,
   Customer,
+  CustomerAddress,
   CustomerItems,
   DeliveryDetails,
   IHighlights,
@@ -315,10 +317,12 @@ export const useCreateSalesOrder = () => {
   return useMutation({
     mutationFn: ({
       customer_id,
+      customer_shipping_address_id,
       delivery_date,
       data,
     }: {
       customer_id: string;
+      customer_shipping_address_id: string;
       delivery_date: string;
       data: { type: "FILE" | "TEXT"; text: string; file: FormData };
     }) =>
@@ -326,7 +330,7 @@ export const useCreateSalesOrder = () => {
         VERSION1 +
           COMPANY +
           SALES_ORDERS +
-          `?customer_id=${customer_id}&delivery_date=${delivery_date}`,
+          `?customer_id=${customer_id}&customer_shipping_address_id=${customer_shipping_address_id}&delivery_date=${delivery_date}`,
         "POST",
         data.type === "TEXT" ? { text: data.text } : data.file,
         {
@@ -537,6 +541,16 @@ export const useRefreshCustomers = () => {
     },
   });
 };
+// customers address
+export const useCustomersAddress = (id: string) => {
+  return useQuery<IResponse<CustomerAddress[]>>({
+    queryKey: ["customersaddress"],
+    queryFn: () =>
+      getData(VERSION1 + COMPANY + CUSTOMERS + `/${id}` + SHIPPING_ADDRESS),
+    refetchOnWindowFocus: false,
+    enabled: false,
+  });
+};
 // customer confirm
 export const useCustomerConfirm = () => {
   const queryClient = useQueryClient();
@@ -544,9 +558,11 @@ export const useCustomerConfirm = () => {
     mutationFn: ({
       customer_id,
       salesOrder_id,
+      customer_shipping_address_id,
     }: {
       customer_id: string;
       salesOrder_id: string;
+      customer_shipping_address_id: string;
     }) =>
       postData(
         VERSION1 +
@@ -558,6 +574,7 @@ export const useCustomerConfirm = () => {
         "PUT",
         {
           customer_id,
+          customer_shipping_address_id,
         }
       ),
     onSuccess: () => {
