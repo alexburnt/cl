@@ -169,6 +169,7 @@ export interface Integration {
   logo: string;
   erp_connection_status: keyof typeof integrationStatus;
   instructions: string[];
+  needs_user_input: boolean;
   properties: {
     property_key: string;
     property_name: string;

@@ -21,3 +21,7 @@ body {
 #react-doc-viewer #html-body {
   min-height: 520px;
 }
+#react-doc-viewer {
+  max-height: 720px;
+  overflow: scroll;
+}

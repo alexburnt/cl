@@ -106,9 +106,9 @@ const VerificationPage = () => {
       },
       renderCell: ({ row }: { row: SalesOrder["line_items"][number] }) => (
         <Stack>
-          <Stack direction="row" gap={1}>
+          <Stack direction="row" gap={1} alignItems="center">
             {row.validation_needed ? (
-              <span className="relative flex h-2 w-2 mt-1">
+              <span className="relative flex h-2 w-2">
                 <span
                   className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"
                   style={{ backgroundColor: COLORS.ORANGE_COLOR }}

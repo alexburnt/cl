@@ -139,14 +139,14 @@ const Integrations = () => {
       event.preventDefault();
       if (!newIntegration) return;
       const formData = new FormData(event.currentTarget);
-      const updatedProperties = newIntegration.properties.map((prop) => ({
+      const updatedProperties = newIntegration.properties?.map((prop) => ({
         ...prop,
         property_value: formData.get(prop.property_key) as string,
       }));
       handleAdd({ ...newIntegration, properties: updatedProperties });
     };
 
-    return (
+    return newIntegration?.needs_user_input ? (
       <Stack gap={2} minWidth={760}>
         <Stack
           direction="row"
@@ -246,6 +246,28 @@ const Integrations = () => {
           </Stack>
         </Stack>
         <Divider sx={{ my: 2 }} />
+      </Stack>
+    ) : (
+      <Stack
+        justifyContent="center"
+        alignItems="center"
+        gap={1}
+        component="form"
+        onSubmit={handleConnectClick}
+      >
+        <Box
+          component="img"
+          src={newIntegration?.logo}
+          sx={{ width: 180, height: 180, objectFit: "contain" }}
+        />
+        <Button
+          variant="solid"
+          className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+          type="submit"
+          isLoading={addingERP}
+        >
+          {addingERP ? "Connecting..." : "Connect"}
+        </Button>
       </Stack>
     );
   };
