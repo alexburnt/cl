@@ -263,7 +263,7 @@ const Team = () => {
   };
   const handleRoleChange = (event: SelectChangeEvent<string>) => {
     const { value } = event.target;
-    setNewMember((prev) => ({ ...prev, role: value as ROLES }));
+    setNewMember((prev) => ({ ...prev, user_role: value as ROLES }));
   };
   const handleEdit = (member: UserDetails) => {
     setIsChanging(true);
