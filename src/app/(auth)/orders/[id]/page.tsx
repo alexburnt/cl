@@ -159,7 +159,7 @@ const OrderPage = () => {
         <Stack direction={"row"}>
           <Box
             sx={{
-              maxWidth: "40%",
+              width: docCompare ? "40%" : 0,
               overflow: "hidden",
             }}
           >

@@ -181,25 +181,31 @@ const Integrations = () => {
                 sx={{ width: 180, height: 180, objectFit: "contain" }}
               />
             </Stack>
-            <Typography variant="body2" sx={{ mb: 2 }}>
-              Instructions to find the access information:
-            </Typography>
-            <Stack gap={0.5}>
-              {newIntegration?.instructions?.map((instruction, index) => (
-                <Stack direction="row" gap={1} key={index}>
-                  <Chip
-                    size="small"
-                    label={index + 1}
-                    sx={{
-                      backgroundColor: (theme) => theme.palette.grey[200],
-                      color: COLORS.DARK_GREY,
-                      fontSize: 12,
-                    }}
-                  />
-                  <Typography variant="body2">{instruction}</Typography>
+            {newIntegration?.instructions?.length > 0 ? (
+              <>
+                <Typography variant="body2" sx={{ mb: 2 }}>
+                  Instructions to find the access information:
+                </Typography>
+                <Stack gap={0.5}>
+                  {newIntegration?.instructions?.map((instruction, index) => (
+                    <Stack direction="row" gap={1} key={index}>
+                      <Chip
+                        size="small"
+                        label={index + 1}
+                        sx={{
+                          backgroundColor: (theme) => theme.palette.grey[200],
+                          color: COLORS.DARK_GREY,
+                          fontSize: 12,
+                        }}
+                      />
+                      <Typography variant="body2">{instruction}</Typography>
+                    </Stack>
+                  ))}
                 </Stack>
-              ))}
-            </Stack>
+              </>
+            ) : (
+              <></>
+            )}
           </Stack>
           <Divider sx={{ mx: 2 }} orientation="vertical" flexItem />
           {/* Right Side */}

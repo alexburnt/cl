@@ -157,6 +157,7 @@ export interface SalesOrder {
   })[];
   shipping_address: string;
   input_details: InputDetails;
+  failure_reason?: string;
   missingItems: {
     id: string;
     name: string;

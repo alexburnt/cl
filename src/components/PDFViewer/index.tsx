@@ -24,6 +24,7 @@ const PDFViewer = ({ url }: { url: string }) => {
         type="application/pdf"
         width="450px"
         height="500px"
+        mx="auto"
       >
         <Typography variant="body2" color="text.secondary" mt={1}>
           Your browser doesn&apos;t support embedded PDFs.

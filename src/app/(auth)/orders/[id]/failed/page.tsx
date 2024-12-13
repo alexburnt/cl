@@ -311,31 +311,35 @@ const VerificationPage = () => {
       />
       <Stack>
         <OrderDetails loading={orderLoading} data={order?.data} />
-        <Stack
-          direction={"row"}
-          justifyContent={"flex-end"}
-          gap={3}
-          sx={{ my: 2 }}
-        >
-          <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
-          <Stack direction={"row"} gap={1} alignItems={"center"}>
-            <Typography variant="body2">Add Item</Typography>
-            <IconButton
-              size="small"
-              sx={{ backgroundColor: (theme) => theme.palette.primary.light }}
-              onClick={handleAddNewItem}
-            >
-              <Add
-                fontSize="small"
-                sx={{ color: (theme) => theme.palette.primary.dark }}
-              />
-            </IconButton>
+        <Stack direction="row" justifyContent="space-between" sx={{ my: 2 }}>
+          <Stack justifyContent="end">
+            {!!order?.data?.failure_reason && (
+              <Typography px={5} color="error" variant="body2">
+                Failure Reason: {order?.data?.failure_reason}
+              </Typography>
+            )}
+          </Stack>
+          <Stack direction={"row"} justifyContent={"flex-end"} gap={3}>
+            <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
+            <Stack direction={"row"} gap={1} alignItems={"center"}>
+              <Typography variant="body2">Add Item</Typography>
+              <IconButton
+                size="small"
+                sx={{ backgroundColor: (theme) => theme.palette.primary.light }}
+                onClick={handleAddNewItem}
+              >
+                <Add
+                  fontSize="small"
+                  sx={{ color: (theme) => theme.palette.primary.dark }}
+                />
+              </IconButton>
+            </Stack>
           </Stack>
         </Stack>
         <Stack direction={"row"}>
           <Box
             sx={{
-              maxWidth: "40%",
+              width: docCompare ? "40%" : 0,
               overflow: "hidden",
             }}
           >
