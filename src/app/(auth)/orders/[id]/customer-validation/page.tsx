@@ -52,7 +52,7 @@ const CustomerValidationPage = () => {
           <AttachmentViewer
             inputDetails={inputDetails}
             docCompare={true}
-            style={{ maxWidth: "50%" }}
+            style={{ width: "40%" }}
           />
           <CustomerUnavailable
             salesOrder_id={order?.data?.id || ""}
