@@ -13,7 +13,7 @@ import TextField from "@mui/material/TextField";
 import FormControl from "@mui/material/FormControl";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import { useUnits, useUpdateSalesOrderItem } from "@/app/api";
+import { useCustomerItems, useUnits, useUpdateSalesOrderItem } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { InputLabel, Typography } from "@mui/material";
 import { Spinner } from "@nextui-org/spinner";
@@ -32,6 +32,8 @@ const EditLineItem = ({
   data,
   onClose,
 }: EditItemProps) => {
+  const [search, setSearch] = useState("");
+  const [debouncedValue, setDebouncedValue] = useState("");
   const [
     {
       activeCompany: { currency },
@@ -43,14 +45,16 @@ const EditLineItem = ({
   });
   const [salesOrder, setSalesOrder] = useState<{
     line_item_id: string;
-    item_id: string;
+    id: string;
+    name: string;
     description: string;
     uom: string;
     quantity: string;
     price: string;
   }>({
     line_item_id: "",
-    item_id: "",
+    id: "",
+    name: "",
     description: "",
     quantity: "",
     price: "",
@@ -61,14 +65,35 @@ const EditLineItem = ({
     isPending: updatingSalesOrderItem,
     isSuccess: updatedSalesOrderItem,
   } = useUpdateSalesOrderItem();
+  const {
+    data: items,
+    isFetching: itemsLoading,
+    refetch: itemsRefetch,
+  } = useCustomerItems(customerId, debouncedValue);
+  let timer: NodeJS.Timeout | undefined;
 
+  useEffect(() => {
+    if (timer) {
+      clearTimeout(timer);
+    }
+    timer = setTimeout(() => {
+      setDebouncedValue(search);
+    }, 500);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [search]);
+
+  useEffect(() => {
+    if (debouncedValue) itemsRefetch();
+  }, [debouncedValue]);
   const handleUpdate = () => {
     if (salesOrderId)
       updateSalesOrderItem(
         {
           data: {
             line_item_id: salesOrder.line_item_id,
-            item_id: salesOrder.item_id,
+            item_id: salesOrder.id,
             uom: salesOrder.uom,
             quantity: salesOrder.quantity,
           },
@@ -99,11 +124,14 @@ const EditLineItem = ({
       | SelectChangeEvent
   ) => {
     const { name, value } = e.target;
-    setSalesOrder((prev) => ({ ...(prev as SalesOrderItem), [name]: value }));
+    setSalesOrder((prev) => ({
+      ...(prev as typeof salesOrder),
+      [name]: value,
+    }));
   };
   useEffect(() => {
     if (data && unitsSuccess) {
-      setSalesOrder(data);
+      setSalesOrder({ ...data, id: data.item_id, name: data.description });
     }
   }, [data, unitsSuccess]);
   return (
@@ -117,31 +145,43 @@ const EditLineItem = ({
             <Stack gap={2}>
               <Autocomplete
                 size="small"
-                options={data?.line_item_suggestions || []}
-                getOptionLabel={(option) => option.description}
+                options={items?.data || []}
+                getOptionLabel={(option) => option?.name}
                 isOptionEqualToValue={(option, value) =>
-                  option.item_id === value.item_id
+                  option?.id === value?.id
                 }
-                value={salesOrder}
+                value={salesOrder as any}
                 renderInput={(params) => (
                   <TextField
                     {...params}
                     label="Item Description"
                     size="small"
+                    onChange={(e) => setSearch(e.target.value)}
+                    InputProps={{
+                      ...params.InputProps,
+                      endAdornment: (
+                        <>
+                          {itemsLoading ? <Spinner size="sm" /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      ),
+                    }}
                   />
                 )}
                 onChange={(_e, newValue) => {
                   if (newValue) {
                     setSalesOrder((prev) => ({
                       ...prev,
+                      name: newValue.name,
                       description: newValue.description,
-                      item_id: newValue.item_id,
-                      price: newValue.price,
+                      id: newValue.id,
+                      price: newValue?.price.toString(),
                       uom: newValue.uom,
                     }));
                   }
                 }}
                 disableClearable
+                loading={itemsLoading}
               />
               <FormControl variant="outlined" size="small">
                 <InputLabel size="small" sx={{ fontSize: 14 }}>
@@ -203,7 +243,7 @@ const EditLineItem = ({
           </ModalBody>
           <ModalFooter className="pt-0 justify-between">
             <div>
-              {!salesOrder.item_id && (
+              {!salesOrder.id && (
                 <Spinner
                   classNames={{
                     circle2: "border-b-secondary-light",
