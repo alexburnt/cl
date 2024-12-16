@@ -145,7 +145,10 @@ export const useLogin = () => {
         }
         // store in local storage
         localStorage.setItem("metaData", JSON.stringify(metaData));
-        if (!tenant && !existingTenant)
+        if (
+          (!tenant || (!!tenant && Object.keys(tenant).length === 0)) &&
+          !existingTenant
+        )
           localStorage.setItem(
             "activeCompany",
             JSON.stringify(metaData?.user?.tenants?.[0])
