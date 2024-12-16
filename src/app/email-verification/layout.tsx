@@ -24,7 +24,7 @@ export default function Layout({
     <Stack direction="row" flex={1} p={2} overflow="hidden">
       <Stack>
         <Image
-          src="/images/logo.png"
+          src="/images/burnt.png"
           alt="Expanded Logo"
           width={120}
           height={60}
