@@ -24,6 +24,7 @@ export const ORDER_DESK = "/order-desk";
 export const INTEGRATION = "/integration";
 export const SALES_ORDERS = "/sales-orders";
 export const VERIFY_EMAIL = "/verify-email";
+export const BLOCK_EMAILS = "/block-emails";
 export const AVAILABLE_ERP = "/available-erp";
 export const MISSING_ITEMS = "/missing-items";
 export const REQUEST_CHANGE = "/request-change";

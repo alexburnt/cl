@@ -75,6 +75,7 @@ import {
   ANNUAL_REVENUE,
   AUTH,
   AVAILABLE_ERP,
+  BLOCK_EMAILS,
   CALLBACK,
   CHANGE_PASSWORD,
   COMPANY,
@@ -739,6 +740,51 @@ export const useDeleteOrderDeskEmail = () => {
     },
     onError: (error) => {
       console.error("Failed to delete order desk email", error);
+    },
+  });
+};
+// get restricted order desk email
+export const useGetRestrictedOrderDeskEmails = () => {
+  return useQuery<IResponse<{ blocked_emails: string[] }>>({
+    queryKey: ["restrictedOrderDeskEmails"],
+    queryFn: () => getData(VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS),
+  });
+};
+// restricted order desk email
+export const useRestrictedEmail = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ data }: { data: { email: string } }) =>
+      postData(
+        VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS + `?email=${data.email}`,
+        "POST"
+      ),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: ["restrictedOrderDeskEmails"],
+      });
+    },
+    onError: (error) => {
+      console.error("Failed to add restricted order desk email", error);
+    },
+  });
+};
+// delete blocked order desk email
+export const useDeleteRestrictedOrderDeskEmail = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ email }: { email: string }) =>
+      postData(
+        VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS + `?email=${email}`,
+        "DELETE"
+      ),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: ["restrictedOrderDeskEmails"],
+      });
+    },
+    onError: (error) => {
+      console.error("Failed to delete restricted order desk email", error);
     },
   });
 };
