@@ -100,9 +100,18 @@ export interface DeliveryDetails {
   delivery_days: string[];
 }
 export interface InputDetails {
-  text: string;
-  file: string;
-  type: "TEXT" | "AUDIO" | "PDF" | "IMAGE";
+  attachment: {
+    text: string;
+    url: string;
+    type: "TEXT" | "AUDIO" | "PDF" | "IMAGE";
+    english_translation?: string;
+  };
+  main_content: {
+    text: string;
+    url: string;
+    type: "TEXT" | "AUDIO" | "PDF" | "IMAGE";
+    english_translation?: string;
+  };
   phone: string;
   email: string;
   channel: string;

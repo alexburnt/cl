@@ -20,6 +20,8 @@ module.exports = {
           light: "#d6dace",
           main: "#4F6346",
         },
+        "green-bg": "#EAEDE35E",
+        "green-active": "#E9F0DB",
       },
     },
   },
