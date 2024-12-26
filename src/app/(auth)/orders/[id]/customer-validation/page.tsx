@@ -49,11 +49,9 @@ const CustomerValidationPage = () => {
             flex: 1,
           }}
         >
-          <AttachmentViewer
-            inputDetails={inputDetails}
-            docCompare={true}
-            style={{ width: "40%" }}
-          />
+          <Stack>
+            <AttachmentViewer inputDetails={inputDetails} docCompare={true} />
+          </Stack>
           <CustomerUnavailable
             salesOrder_id={order?.data?.id || ""}
             style={{ flex: 2 }}

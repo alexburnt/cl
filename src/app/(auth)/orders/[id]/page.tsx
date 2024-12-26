@@ -128,7 +128,7 @@ const OrderPage = () => {
         label="Sales order details"
         status={data?.data?.status as keyof typeof Status}
         back
-        hasDelete
+        hasDelete={data?.data?.status === "LOGGED"}
         handleDelete={() => onOpen()}
       />
       <Stack>

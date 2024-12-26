@@ -149,6 +149,7 @@ const AttachmentViewer = ({
                 </span>
               </div>
             }
+            className="py-0"
             key="main_content"
           >
             <Stack
