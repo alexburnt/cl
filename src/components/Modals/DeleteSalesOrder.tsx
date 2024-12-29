@@ -8,7 +8,7 @@ import {
 import { ChangeEvent, useEffect, useState } from "react";
 import { useCancelSalesOrder } from "@/app/api";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Stack from "@mui/material/Stack";
 import {
   FormControl,
@@ -27,6 +27,7 @@ interface DeleteItemProps {
 
 const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [value, setValue] = useState("Customers request");
   const [reason, setReason] = useState("");
 
@@ -61,6 +62,7 @@ const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
   };
   useEffect(() => {
     if (cancelledOrder) {
+      router.push(`/orders/${salesOrderId}` + "?" + searchParams.toString());
       onClose();
     }
   }, [cancelledOrder]);

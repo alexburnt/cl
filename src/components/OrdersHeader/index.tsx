@@ -10,6 +10,7 @@ import Box from "@mui/material/Box";
 import { Button } from "@nextui-org/button";
 import OrderDetailsPanel from "../OrderDetailsPanel";
 import Close from "@mui/icons-material/Close";
+import { COLORS } from "@/app/Theme";
 
 interface OrdersHeader {
   back?: boolean;
@@ -62,7 +63,11 @@ const OrdersHeader = ({
       >
         {hasDelete && (
           <Button
-            className="bg-white border border-red-400 text-red-400 opacity-50 hover:opacity:100 h-7"
+            className="bg-white border opacity-50 hover:opacity:100 h-7"
+            style={{
+              color: COLORS.ORANGE_COLOR,
+              borderColor: COLORS.ORANGE_COLOR,
+            }}
             size="sm"
             radius="full"
             onClick={handleDelete}

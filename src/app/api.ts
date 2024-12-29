@@ -366,6 +366,7 @@ export const useUpdateSalesOrderItem = () => {
       ),
     onSuccess: (_, { salesOrderId }) => {
       queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {
       console.error("Failed to update sales order item", error);
@@ -391,6 +392,7 @@ export const useDeleteSalesOrderItem = () => {
       ),
     onSuccess: (_, { salesOrderId }) => {
       queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {
       console.error("Failed to delete sales order item", error);
@@ -416,6 +418,7 @@ export const useDeleteSalesOrderMissingItem = () => {
       ),
     onSuccess: (_, { salesOrderId }) => {
       queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {
       console.error("Failed to delete sales order missing item", error);
@@ -469,8 +472,9 @@ export const useCancelSalesOrder = () => {
         "PUT",
         { reason }
       ),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["saleorders"] });
+    onSuccess: (_, { salesOrderId }) => {
+      queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {
       console.error("Failed to delete sales order", error);
@@ -496,6 +500,7 @@ export const useMarkAsValidated = () => {
       ),
     onSuccess: (_, { salesOrderId }) => {
       queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {
       console.error("Failed to mark as validate sales order item", error);
