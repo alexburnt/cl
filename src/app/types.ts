@@ -99,6 +99,19 @@ export interface DeliveryDetails {
   order_cutoff_time: string;
   delivery_days: string[];
 }
+export interface Activity {
+  activity: string;
+  activity_date_time: string;
+  type: string;
+  user: string;
+  line_items: {
+    code: string;
+    itemId: string;
+    name: string;
+    newQuantity: number;
+    quantity: number;
+  }[];
+}
 export interface InputDetails {
   attachment: {
     text: string;

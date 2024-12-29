@@ -1,5 +1,5 @@
 enum Status {
-  VALIDATION_NEEDED = "validation needed",
+  VALIDATION_NEEDED = "Order validation",
   PROCESSING = "processing",
   LOGGED = "logged",
   CUSTOMER_VALIDATION_NEEDED = "customer validation",

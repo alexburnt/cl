@@ -72,6 +72,7 @@ export const postData = (
 // Functions
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ACTIVITIES,
   ANNUAL_REVENUE,
   AUTH,
   AVAILABLE_ERP,
@@ -97,6 +98,7 @@ import {
   NYLAS,
   ORDER_DESK,
   PASSWORD,
+  RECENT_SALES_ORDERS,
   REFRESH,
   REQUEST_CHANGE,
   ROLE,
@@ -110,6 +112,7 @@ import {
   VERSION1,
 } from "./utils/apiUrls";
 import {
+  Activity,
   Company,
   Country,
   Customer,
@@ -472,6 +475,38 @@ export const useMarkAsValidated = () => {
     onError: (error) => {
       console.error("Failed to mark as validate sales order item", error);
     },
+  });
+};
+// activities
+export const useActivities = (id: string) => {
+  return useQuery<
+    IResponse<{
+      customer_id: string;
+      customer_name: string;
+      activities: Activity[];
+    }>
+  >({
+    queryKey: ["activities"],
+    queryFn: () =>
+      getData(VERSION1 + COMPANY + SALES_ORDERS + `/${id}` + ACTIVITIES),
+    refetchOnWindowFocus: false,
+  });
+};
+// customer history
+export const useCustomerHistory = (id: string) => {
+  return useQuery<IResponse<SalesOrder[]>>({
+    queryKey: ["customerhistory"],
+    queryFn: () =>
+      getData(
+        VERSION1 +
+          COMPANY +
+          SALES_ORDERS +
+          RECENT_SALES_ORDERS +
+          CUSTOMERS +
+          `/${id}`
+      ),
+    refetchOnWindowFocus: false,
+    enabled: false,
   });
 };
 

@@ -18,7 +18,7 @@ const PriceDetails = ({
   total: string;
   isLoading: boolean;
 }) => {
-  const { formatDecimal: _ } = useHelpers();
+  const { formatDecimal } = useHelpers();
   const [
     {
       activeCompany: { currency },
@@ -43,7 +43,7 @@ const PriceDetails = ({
             ) : (
               <>
                 {currency}
-                {sub_total}
+                {formatDecimal(Number(sub_total))}
               </>
             )}
           </Typography>
@@ -64,7 +64,7 @@ const PriceDetails = ({
             ) : (
               <>
                 {currency}
-                {tax}
+                {formatDecimal(Number(tax))}
               </>
             )}
           </Typography>
@@ -90,7 +90,7 @@ const PriceDetails = ({
             ) : (
               <>
                 {currency}
-                {total}
+                {formatDecimal(Number(total))}
               </>
             )}
           </Typography>

@@ -1,13 +1,15 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import React from "react";
+import React, { useState } from "react";
 import StatusChip from "../StatusChip";
 import { useRouter, useSearchParams } from "next/navigation";
 import IconButton from "@mui/material/IconButton";
-import { ArrowBackIosNew } from "@mui/icons-material";
+import { ArrowBackIosNew, MoreVert } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
 import Box from "@mui/material/Box";
 import { Button } from "@nextui-org/button";
+import OrderDetailsPanel from "../OrderDetailsPanel";
+import Close from "@mui/icons-material/Close";
 
 interface OrdersHeader {
   back?: boolean;
@@ -15,6 +17,7 @@ interface OrdersHeader {
   label: string;
   hasDelete?: boolean;
   handleDelete?: () => void;
+  customerId?: string;
 }
 
 const OrdersHeader = ({
@@ -23,9 +26,11 @@ const OrdersHeader = ({
   status,
   hasDelete,
   handleDelete,
+  customerId,
 }: OrdersHeader) => {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [panelOpen, setPanelOpen] = useState(false);
   const params = new URLSearchParams(searchParams.toString());
   return (
     <Stack direction={"row"} alignItems={"center"} gap={1}>
@@ -50,22 +55,38 @@ const OrdersHeader = ({
         {!!status && <StatusChip status={status} />}
       </Stack>
       {hasDelete && (
-        <Stack flex={1} direction={"row"} justifyContent="flex-end">
+        <Stack
+          flex={1}
+          direction={"row"}
+          justifyContent="flex-end"
+          alignItems="center"
+        >
+          <Button
+            className="bg-white border border-red-400 text-red-400 opacity-50 hover:opacity:100 h-7"
+            size="sm"
+            radius="full"
+            onClick={handleDelete}
+          >
+            Cancel order
+            <Close fontSize="small" sx={{ width: "16px", height: "16px" }} />
+          </Button>
           <Button
             className="bg-white border-none opacity-50 hover:opacity:100"
             isIconOnly
             size="sm"
             radius="full"
-            onClick={handleDelete}
+            onClick={() => setPanelOpen(true)}
           >
-            <Box
-              component="img"
-              className="cursor-pointer text-red-500"
-              src="/icons/trash.png"
-              sx={{ width: 18, height: 18, objectFit: "contain" }}
-            />
+            <MoreVert />
           </Button>
         </Stack>
+      )}
+      {customerId && (
+        <OrderDetailsPanel
+          open={panelOpen}
+          customerId={customerId}
+          onClose={() => setPanelOpen(false)}
+        />
       )}
     </Stack>
   );
