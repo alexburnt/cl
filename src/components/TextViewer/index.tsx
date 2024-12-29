@@ -1,3 +1,4 @@
+import { COLORS } from "@/app/Theme";
 import { InputDetails } from "@/app/types";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -54,6 +55,22 @@ const TextViewer = ({
         >
           {inputDetails?.[valueKey]?.text}
         </Typography>
+        {inputDetails?.[valueKey].english_translation && (
+          <>
+            <Typography
+              variant="body1"
+              sx={{ mt: 4, mb: 1, color: COLORS.BLUE_COLOR, fontSize: 16 }}
+            >
+              English Translation
+            </Typography>
+            <Typography
+              variant="body1"
+              sx={{ whiteSpace: "pre-wrap", wordWrap: "break-word" }}
+            >
+              {inputDetails?.[valueKey]?.english_translation}
+            </Typography>
+          </>
+        )}
       </Stack>
     </>
   );

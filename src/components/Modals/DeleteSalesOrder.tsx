@@ -61,7 +61,6 @@ const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
   };
   useEffect(() => {
     if (cancelledOrder) {
-      router.push("/");
       onClose();
     }
   }, [cancelledOrder]);
