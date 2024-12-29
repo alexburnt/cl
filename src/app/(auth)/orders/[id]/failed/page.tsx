@@ -308,10 +308,11 @@ const VerificationPage = () => {
           setModalMode("deleteorder");
           onOpen();
         }}
+        customerId={order?.data?.customer_id}
       />
       <Stack>
         {!!order?.data?.failure_reason && (
-          <Typography px={5} color="error" variant="body2" mb={2}>
+          <Typography px={4} color="error" variant="body2" mb={2}>
             Reason for failure: {order?.data?.failure_reason}
           </Typography>
         )}

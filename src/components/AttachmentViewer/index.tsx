@@ -75,7 +75,7 @@ const AttachmentViewer = ({
           size="sm"
           classNames={{
             cursor: "bg-green-active",
-            base: `py-2 justify-end mr-4${
+            base: `py-2 px-1 justify-end mr-4${
               !Object.keys(inputDetails?.attachment || {})?.length ||
               !Object.keys(inputDetails?.main_content || {})?.length
                 ? " hidden"

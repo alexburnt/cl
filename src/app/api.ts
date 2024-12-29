@@ -78,6 +78,7 @@ import {
   AVAILABLE_ERP,
   BLOCK_EMAILS,
   CALLBACK,
+  CANCEL,
   CHANGE_PASSWORD,
   COMPANY,
   CONFIRM,
@@ -452,6 +453,30 @@ export const useDeleteSalesOrder = () => {
     },
   });
 };
+// cancel sales order
+export const useCancelSalesOrder = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      salesOrderId,
+      reason,
+    }: {
+      salesOrderId: string;
+      reason: string;
+    }) =>
+      postData(
+        `${VERSION1 + COMPANY + SALES_ORDERS}/${salesOrderId}${CANCEL}`,
+        "PUT",
+        { reason }
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["saleorders"] });
+    },
+    onError: (error) => {
+      console.error("Failed to delete sales order", error);
+    },
+  });
+};
 // mark as validated
 export const useMarkAsValidated = () => {
   const queryClient = useQueryClient();
@@ -565,6 +590,8 @@ export const useCustomers = (search: string) => {
       getData(VERSION1 + COMPANY + CUSTOMERS + `?search=${search}`),
     refetchOnWindowFocus: false,
     enabled: false,
+    staleTime: 0,
+    gcTime: 0,
   });
 };
 // refresh customers

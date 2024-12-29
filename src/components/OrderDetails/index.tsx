@@ -21,7 +21,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
         justifyContent={"space-between"}
         alignItems={"flex-start"}
         gap={1}
-        px={5}
+        px={4}
       >
         {/* customer */}
         <Stack gap={1}>

@@ -54,13 +54,13 @@ const OrdersHeader = ({
         <Typography variant="h6">{label}</Typography>
         {!!status && <StatusChip status={status} />}
       </Stack>
-      {hasDelete && (
-        <Stack
-          flex={1}
-          direction={"row"}
-          justifyContent="flex-end"
-          alignItems="center"
-        >
+      <Stack
+        flex={1}
+        direction={"row"}
+        justifyContent="flex-end"
+        alignItems="center"
+      >
+        {hasDelete && (
           <Button
             className="bg-white border border-red-400 text-red-400 opacity-50 hover:opacity:100 h-7"
             size="sm"
@@ -70,6 +70,8 @@ const OrdersHeader = ({
             Cancel order
             <Close fontSize="small" sx={{ width: "16px", height: "16px" }} />
           </Button>
+        )}
+        {!!customerId && (
           <Button
             className="bg-white border-none opacity-50 hover:opacity:100"
             isIconOnly
@@ -79,8 +81,8 @@ const OrdersHeader = ({
           >
             <MoreVert />
           </Button>
-        </Stack>
-      )}
+        )}
+      </Stack>
       {customerId && (
         <OrderDetailsPanel
           open={panelOpen}

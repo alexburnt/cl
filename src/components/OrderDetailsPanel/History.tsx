@@ -50,7 +50,7 @@ const History = ({
               </Typography>
               {order?.line_items?.map((item) => (
                 <Stack gap={0.5} key={item.item_id}>
-                  <Typography whiteSpace="normal">
+                  <Typography whiteSpace="normal" variant="body2">
                     {item.description}
                   </Typography>
                   <Stack direction="row" alignItems="center" gap={4}>
