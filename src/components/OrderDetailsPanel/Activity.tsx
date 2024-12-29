@@ -109,13 +109,13 @@ const Activity = ({ activities }: { activities: IActivity[] }) => {
               {activity?.line_items?.map((item) => (
                 <Stack whiteSpace="normal" key={item.itemId} gap={0.5} my={1}>
                   {!!item.type && (
-                    <Stack direction="row" alignItems="center" gap={1}>
+                    <Stack direction="row" alignItems="center" gap={0.5}>
                       <Box
                         component="img"
                         src={
                           iconsMeta[item?.type as keyof typeof iconsMeta]?.icon
                         }
-                        sx={{ width: 10, height: 10, objectFit: "contain" }}
+                        sx={{ width: 10, height: 10 }}
                       />
                       <Typography
                         variant="caption"
