@@ -107,9 +107,11 @@ export interface Activity {
   line_items: {
     code: string;
     itemId: string;
+    label: string;
     name: string;
     newQuantity: number;
     quantity: number;
+    type: string;
   }[];
 }
 export interface InputDetails {

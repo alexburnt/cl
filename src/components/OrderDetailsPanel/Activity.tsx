@@ -24,6 +24,7 @@ const iconsMeta = {
   ITEM_REMOVED: { icon: "/images/activity/removed.png" },
   ITEM_REPLACED: { icon: "/images/activity/replaced.png" },
   ITEM_QUANTITY_UPDATED: { icon: "/images/activity/updated.png" },
+  ITEM_CONFIRMED: { icon: "/images/activity/confirmed.png" },
   DELIVERY_DATE_UPDATED: { icon: "/images/activity/delivery.png" },
   ORDER_FAILED: { icon: "/images/activity/validation.png" },
   CUSTOMER_VALIDATION_REQUIRED: {
@@ -106,7 +107,26 @@ const Activity = ({ activities }: { activities: IActivity[] }) => {
                 </Typography>
               </Stack>
               {activity?.line_items?.map((item) => (
-                <Stack whiteSpace="normal" key={item.itemId}>
+                <Stack whiteSpace="normal" key={item.itemId} gap={0.5} my={1}>
+                  {!!item.type && (
+                    <Stack direction="row" alignItems="center" gap={1}>
+                      <Box
+                        component="img"
+                        src={
+                          iconsMeta[item?.type as keyof typeof iconsMeta]?.icon
+                        }
+                        sx={{ width: 10, height: 10, objectFit: "contain" }}
+                      />
+                      <Typography
+                        variant="caption"
+                        lineHeight={1.15}
+                        fontWeight={300}
+                        sx={{ color: COLORS.BLUE_COLOR }}
+                      >
+                        {item.label}
+                      </Typography>
+                    </Stack>
+                  )}
                   <Typography
                     variant="caption"
                     lineHeight={1.15}
