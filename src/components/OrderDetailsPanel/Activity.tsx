@@ -58,8 +58,8 @@ const Activity = ({ activities }: { activities: IActivity[] }) => {
                   sx={{
                     backgroundColor: (theme) => theme.palette.primary.light,
                     boxShadow: "none",
-                    width: 18,
-                    height: 18,
+                    width: 20,
+                    height: 20,
                     p: 0.25,
                   }}
                 >
