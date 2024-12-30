@@ -26,7 +26,7 @@ const iconsMeta = {
   ITEM_QUANTITY_UPDATED: { icon: "/images/activity/updated.png" },
   ITEM_CONFIRMED: { icon: "/images/activity/confirmed.png" },
   DELIVERY_DATE_UPDATED: { icon: "/images/activity/delivery.png" },
-  ORDER_FAILED: { icon: "/images/activity/validation.png" },
+  ORDER_FAILED: { icon: "/images/activity/failed.png" },
   CUSTOMER_VALIDATION_REQUIRED: {
     icon: "/images/activity/customer_validation.png",
   },
@@ -34,163 +34,166 @@ const iconsMeta = {
 };
 const Activity = ({ activities }: { activities: IActivity[] }) => {
   return (
-    <Stack>
+    <Stack overflow="hidden">
       <Typography
         variant="body1"
         sx={{ color: COLORS.LIGHT_BLUE_COLOR, fontSize: 18 }}
       >
-        Activity Log
+        Activity log
       </Typography>
-      <Timeline
-        sx={{
-          px: 0,
-          [`& .${timelineItemClasses.root}:before`]: {
-            flex: 0,
-            padding: 0,
-          },
-        }}
-      >
-        {activities?.map((activity, index: number) => (
-          <TimelineItem key={activity.activity_date_time}>
-            <TimelineSeparator>
-              <TimelineDot
-                sx={{
-                  backgroundColor: (theme) => theme.palette.primary.light,
-                  boxShadow: "none",
-                  width: 18,
-                  height: 18,
-                  p: 0.25,
-                }}
-              >
-                <Box
-                  component="img"
-                  src={
-                    iconsMeta[activity?.type as keyof typeof iconsMeta]?.icon
-                  }
-                />
-              </TimelineDot>
-              {index < activities.length - 1 && (
-                <TimelineConnector
+      <Stack sx={{ overflowY: "scroll" }}>
+        <Timeline
+          sx={{
+            px: 0,
+            [`& .${timelineItemClasses.root}:before`]: {
+              flex: 0,
+              padding: 0,
+            },
+          }}
+        >
+          {activities?.map((activity, index: number) => (
+            <TimelineItem key={activity.activity_date_time}>
+              <TimelineSeparator>
+                <TimelineDot
                   sx={{
                     backgroundColor: (theme) => theme.palette.primary.light,
-                  }}
-                />
-              )}
-            </TimelineSeparator>
-            <TimelineContent component={Stack} sx={{ py: 1.25, pr: 0 }}>
-              {/* Activity type */}
-              <Stack direction="row" alignItems="center" gap={1}>
-                <Typography
-                  variant="caption"
-                  sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
-                >
-                  {activity?.activity}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  fontWeight={300}
-                  fontStyle="italic"
-                  sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
-                >
-                  {activity?.user}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  fontWeight={300}
-                  flex={1}
-                  sx={{
-                    color: COLORS.LIGHT_BLUE_COLOR,
-                    textAlign: "right",
+                    boxShadow: "none",
+                    width: 18,
+                    height: 18,
+                    p: 0.25,
                   }}
                 >
-                  {activity?.activity_date_time}
-                </Typography>
-              </Stack>
-              {activity?.line_items?.map((item) => (
-                <Stack whiteSpace="normal" key={item.itemId} gap={0.5} my={1}>
-                  {!!item.type && (
-                    <Stack direction="row" alignItems="center" gap={0.5}>
-                      <Box
-                        component="img"
-                        src={
-                          iconsMeta[item?.type as keyof typeof iconsMeta]?.icon
-                        }
-                        sx={{ width: 10, height: 10 }}
-                      />
-                      <Typography
-                        variant="caption"
-                        lineHeight={1.15}
-                        fontWeight={300}
-                        sx={{ color: COLORS.BLUE_COLOR }}
-                      >
-                        {item.label}
-                      </Typography>
-                    </Stack>
-                  )}
+                  <Box
+                    component="img"
+                    src={
+                      iconsMeta[activity?.type as keyof typeof iconsMeta]?.icon
+                    }
+                  />
+                </TimelineDot>
+                {index < activities.length - 1 && (
+                  <TimelineConnector
+                    sx={{
+                      backgroundColor: (theme) => theme.palette.primary.light,
+                    }}
+                  />
+                )}
+              </TimelineSeparator>
+              <TimelineContent component={Stack} sx={{ py: 1.25, pr: 0 }}>
+                {/* Activity type */}
+                <Stack direction="row" alignItems="center" gap={1}>
                   <Typography
                     variant="caption"
-                    lineHeight={1.15}
-                    sx={{ color: COLORS.DARK_GREY }}
+                    sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
                   >
-                    {item.name}
+                    {activity?.activity}
                   </Typography>
                   <Typography
                     variant="caption"
-                    lineHeight={1.15}
-                    className="text-slate-300"
+                    fontWeight={300}
+                    fontStyle="italic"
+                    sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
                   >
-                    {item.code}
+                    {activity?.user}
                   </Typography>
-                  <Stack direction="row" alignItems="center" gap={1}>
+                  <Typography
+                    variant="caption"
+                    fontWeight={300}
+                    flex={1}
+                    sx={{
+                      color: COLORS.LIGHT_BLUE_COLOR,
+                      textAlign: "right",
+                    }}
+                  >
+                    {activity?.activity_date_time}
+                  </Typography>
+                </Stack>
+                {activity?.line_items?.map((item) => (
+                  <Stack whiteSpace="normal" key={item.itemId} gap={0.5} my={1}>
+                    {!!item.type && (
+                      <Stack direction="row" alignItems="center" gap={0.5}>
+                        <Box
+                          component="img"
+                          src={
+                            iconsMeta[item?.type as keyof typeof iconsMeta]
+                              ?.icon
+                          }
+                          sx={{ width: 10, height: 10 }}
+                        />
+                        <Typography
+                          variant="caption"
+                          lineHeight={1.15}
+                          fontWeight={300}
+                          sx={{ color: COLORS.BLUE_COLOR }}
+                        >
+                          {item.label}
+                        </Typography>
+                      </Stack>
+                    )}
+                    <Typography
+                      variant="caption"
+                      lineHeight={1.15}
+                      sx={{ color: COLORS.DARK_GREY }}
+                    >
+                      {item.name}
+                    </Typography>
                     <Typography
                       variant="caption"
                       lineHeight={1.15}
                       className="text-slate-300"
                     >
-                      Qt: {item.quantity}
+                      {item.code}
                     </Typography>
-                    {activity.type === "ITEM_QUANTITY_UPDATED" ? (
-                      <>
-                        <Typography
-                          variant="caption"
-                          lineHeight={1.15}
-                          sx={{
-                            color: COLORS.DARK_GREY,
-                            fontWeight: 300,
-                          }}
-                          display="flex"
-                          alignItems="center"
-                        >
-                          <Straight
-                            fontSize="small"
+                    <Stack direction="row" alignItems="center" gap={1}>
+                      <Typography
+                        variant="caption"
+                        lineHeight={1.15}
+                        className="text-slate-300"
+                      >
+                        Qt: {item.quantity}
+                      </Typography>
+                      {activity.type === "ITEM_QUANTITY_UPDATED" ? (
+                        <>
+                          <Typography
+                            variant="caption"
+                            lineHeight={1.15}
                             sx={{
-                              color: COLORS.LIGHT_BLUE_COLOR,
-                              transform:
-                                item.quantity > item.newQuantity
-                                  ? "rotate(180deg)"
-                                  : "rotate(0deg)",
+                              color: COLORS.DARK_GREY,
+                              fontWeight: 300,
                             }}
-                          />
-                          {item.quantity < item.newQuantity ? "In" : "De"}
-                          creased to
-                        </Typography>
+                            display="flex"
+                            alignItems="center"
+                          >
+                            <Straight
+                              fontSize="small"
+                              sx={{
+                                color: COLORS.LIGHT_BLUE_COLOR,
+                                transform:
+                                  item.quantity > item.newQuantity
+                                    ? "rotate(180deg)"
+                                    : "rotate(0deg)",
+                              }}
+                            />
+                            {item.quantity < item.newQuantity ? "In" : "De"}
+                            creased to
+                          </Typography>
 
-                        <Typography
-                          variant="caption"
-                          lineHeight={1.15}
-                          sx={{ color: COLORS.DARK_GREY }}
-                        >
-                          Qt: {item.newQuantity}
-                        </Typography>
-                      </>
-                    ) : null}
+                          <Typography
+                            variant="caption"
+                            lineHeight={1.15}
+                            sx={{ color: COLORS.DARK_GREY }}
+                          >
+                            Qt: {item.newQuantity}
+                          </Typography>
+                        </>
+                      ) : null}
+                    </Stack>
                   </Stack>
-                </Stack>
-              ))}
-            </TimelineContent>
-          </TimelineItem>
-        ))}
-      </Timeline>
+                ))}
+              </TimelineContent>
+            </TimelineItem>
+          ))}
+        </Timeline>
+      </Stack>
     </Stack>
   );
 };

@@ -22,13 +22,13 @@ const History = ({
     if (customerId && open) historyRefetch();
   }, [customerId, open]);
   return (
-    <Stack px={2}>
+    <Stack overflow="hidden">
       {historyLoading && <Loader />}
       <Typography
         variant="body1"
         sx={{ color: COLORS.LIGHT_BLUE_COLOR, fontSize: 18 }}
       >
-        Order History
+        Order history
       </Typography>
       <Typography
         variant="body2"
@@ -38,7 +38,7 @@ const History = ({
         (Last 5 orders)
       </Typography>
       {/* history */}
-      <Stack gap={2}>
+      <Stack gap={2} px={1} sx={{ overflowY: "scroll" }}>
         {history?.data.map((order, index) => (
           <Fragment key={order.customer_id}>
             <Stack gap={1}>

@@ -134,7 +134,13 @@ const OrderPage = () => {
       />
       <Stack>
         {!!data?.data?.cancelled_reason && (
-          <Typography px={4} color="error" variant="body2" mb={2}>
+          <Typography
+            px={4}
+            color="error"
+            variant="body2"
+            fontWeight={300}
+            mb={2}
+          >
             Reason for cancellation: {data?.data?.cancelled_reason}
           </Typography>
         )}

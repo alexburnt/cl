@@ -71,9 +71,9 @@ const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
       {(onClose) => (
         <>
           <ModalHeader className="flex flex-col gap-1">
-            Cancel Order
+            Cancel order
           </ModalHeader>
-          <ModalBody>
+          <ModalBody className="py-0">
             <Stack>
               <FormControl>
                 <FormLabel
@@ -91,28 +91,29 @@ const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
                 >
                   <FormControlLabel
                     value="Customers request"
-                    control={<Radio sx={{ py: 1 }} />}
+                    control={<Radio sx={{ py: 1 }} size="small" />}
                     label="Customers request"
                   />
                   <FormControlLabel
                     value="Duplicate order"
-                    control={<Radio sx={{ py: 1 }} />}
+                    control={<Radio sx={{ py: 1 }} size="small" />}
                     label="Duplicate order"
                   />
                   <FormControlLabel
                     value="Not an order"
-                    control={<Radio sx={{ py: 1 }} />}
+                    control={<Radio sx={{ py: 1 }} size="small" />}
                     label="Not an order"
                   />
                   <FormControlLabel
                     value="other"
-                    control={<Radio sx={{ py: 1 }} />}
+                    control={<Radio sx={{ py: 1 }} size="small" />}
                     label="Other"
                   />
                 </RadioGroup>
               </FormControl>
               {value === "other" && (
                 <TextField
+                  sx={{ mt: 1 }}
                   placeholder="Please let us know the reason for cancellation."
                   helperText="Max. 200 chars."
                   rows={3}
@@ -126,7 +127,7 @@ const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
           </ModalBody>
           <ModalFooter>
             <Button className="border bg-transparent" onPress={onClose}>
-              No, go back
+              No, don&apos;t cancel
             </Button>
             <Button
               className="bg-red-400 text-white"

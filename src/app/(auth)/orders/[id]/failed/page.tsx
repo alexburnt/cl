@@ -312,7 +312,13 @@ const VerificationPage = () => {
       />
       <Stack>
         {!!order?.data?.failure_reason && (
-          <Typography px={4} color="error" variant="body2" mb={2}>
+          <Typography
+            px={4}
+            color="error"
+            variant="body2"
+            mb={2}
+            fontWeight={300}
+          >
             Reason for failure: {order?.data?.failure_reason}
           </Typography>
         )}

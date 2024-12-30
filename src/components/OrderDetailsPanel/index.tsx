@@ -16,7 +16,7 @@ const DrawerContainer = styled(Drawer)(({ theme }) => ({
   whiteSpace: "nowrap",
   boxSizing: "border-box",
   "& .MuiDrawer-paper": {
-    width: 350,
+    width: 370,
     overflowX: "hidden",
     borderTopLeftRadius: 20,
     borderBottomLeftRadius: 20,
@@ -36,14 +36,14 @@ const OrderDetailsPanel = ({
   const params = useParams();
   const [activeTab, setActiveTab] = useState(1);
   const changeActiveTab = (value: number) => setActiveTab(value);
-  const { data, isLoading } = useActivities(params.id as string);
+  const { data, isFetching } = useActivities(params.id as string);
   return (
     <DrawerContainer anchor="right" open={open}>
-      {isLoading && <Loader />}
-      <Stack py={2} px={1} gap={2}>
+      {isFetching && <Loader />}
+      <Stack py={2} px={1} gap={2} overflow="hidden">
         <Stack
           direction="row"
-          alignItems="center"
+          alignItems="flex-start"
           justifyContent="space-between"
         >
           <Typography sx={{ whiteSpace: "normal" }}>
@@ -52,11 +52,11 @@ const OrderDetailsPanel = ({
           <Button
             size="sm"
             radius="full"
-            className="bg-white"
+            className="bg-slate-100 -mt-1.5"
             isIconOnly
             onPress={onClose}
           >
-            <Close fontSize="small" />
+            <Close fontSize="small" onClick={onClose} />
           </Button>
         </Stack>
         {/* Buttons */}
@@ -64,9 +64,11 @@ const OrderDetailsPanel = ({
           direction="row"
           alignItems="center"
           justifyContent="space-evenly"
+          gap={2}
+          mb={1}
         >
           <Button
-            size="lg"
+            size="md"
             radius="full"
             className="bg-primary-light"
             isIconOnly
@@ -77,21 +79,21 @@ const OrderDetailsPanel = ({
                 activeTab === 1 ? "_green" : ""
               }.png`}
               alt="Activity Logo"
-              width={30}
-              height={30}
+              width={24}
+              height={24}
               style={{ objectFit: "contain" }}
               priority={true}
             />
           </Button>
           <Button
-            size="lg"
+            size="md"
             radius="full"
             className="bg-primary-light"
             isIconOnly
             onPress={() => changeActiveTab(2)}
           >
             <HistoryIcon
-              fontSize="large"
+              fontSize="medium"
               sx={{
                 color: activeTab === 2 ? COLORS.GREEN_COLOR : "gray",
               }}
