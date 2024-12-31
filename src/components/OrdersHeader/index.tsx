@@ -71,6 +71,7 @@ const OrdersHeader = ({
               transition={{ duration: 0.3 }}
               style={{
                 borderColor: COLORS.ORANGE_COLOR,
+                height: 32,
               }}
             >
               <motion.div whileHover="hover" className="flex-1">
