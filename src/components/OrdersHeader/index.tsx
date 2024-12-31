@@ -11,6 +11,7 @@ import { Button } from "@nextui-org/button";
 import OrderDetailsPanel from "../OrderDetailsPanel";
 import Close from "@mui/icons-material/Close";
 import { COLORS } from "@/app/Theme";
+import { motion } from "framer-motion";
 
 interface OrdersHeader {
   back?: boolean;
@@ -62,19 +63,60 @@ const OrdersHeader = ({
         alignItems="center"
       >
         {hasDelete && (
-          <Button
-            className="bg-white border opacity-50 hover:opacity:100 h-7"
-            style={{
-              color: COLORS.ORANGE_COLOR,
-              borderColor: COLORS.ORANGE_COLOR,
-            }}
-            size="sm"
-            radius="full"
-            onClick={handleDelete}
-          >
-            Cancel order
-            <Close fontSize="small" sx={{ width: "16px", height: "16px" }} />
-          </Button>
+          <>
+            <motion.div
+              className="bg-primary-light min-w-8 max-w-full rounded-full shadow-sm flex overflow-hidden border"
+              initial={{ width: 32 }}
+              whileHover={{ width: 120 }}
+              transition={{ duration: 0.3 }}
+              style={{
+                borderColor: COLORS.ORANGE_COLOR,
+              }}
+            >
+              <motion.div whileHover="hover" className="flex-1">
+                <Button
+                  size="sm"
+                  className="bg-white border-none w-full min-w-8 rounded-full shadow-sm"
+                  onPress={handleDelete}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "4px",
+                    padding: "0 5px",
+                    color: COLORS.ORANGE_COLOR,
+                  }}
+                >
+                  <Close fontSize="small" sx={{ color: COLORS.ORANGE_COLOR }} />
+                  <motion.p
+                    variants={{
+                      hover: {
+                        opacity: 1,
+                      },
+                    }}
+                    initial={{ opacity: 0 }}
+                    transition={{ duration: 0.1 }}
+                    style={{ whiteSpace: "nowrap", margin: 0, fontSize: 14 }}
+                  >
+                    Cancel order
+                  </motion.p>
+                </Button>
+              </motion.div>
+            </motion.div>
+            {/* <Button
+              className="bg-white border opacity-50 hover:opacity:100 h-7"
+              style={{
+                color: COLORS.ORANGE_COLOR,
+                borderColor: COLORS.ORANGE_COLOR,
+              }}
+              size="sm"
+              radius="full"
+              onClick={handleDelete}
+            >
+              Cancel order
+              <Close fontSize="small" sx={{ width: "16px", height: "16px" }} />
+            </Button> */}
+          </>
         )}
         {!!customerId && (
           <Button
