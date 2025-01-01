@@ -37,16 +37,26 @@ const PriceDetails = ({
             Subtotal:
           </Typography>
 
-          <Typography variant="body1" color={"text.secondary"} flex={1}>
-            {isLoading ? (
-              <Skeleton variant="text" width={30} />
-            ) : (
-              <>
-                {currency}
-                {formatDecimal(Number(sub_total))}
-              </>
-            )}
-          </Typography>
+          <Stack
+            direction="row"
+            alignItems="center"
+            flex={1}
+            sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
+          >
+            {currency}
+            <Typography
+              variant="body1"
+              color={"text.secondary"}
+              flex={1}
+              sx={{ textAlign: "right" }}
+            >
+              {isLoading ? (
+                <Skeleton variant="text" width={30} />
+              ) : (
+                formatDecimal(Number(sub_total))
+              )}
+            </Typography>
+          </Stack>
         </Stack>
         <Stack direction={"row"} gap={4}>
           <Typography
@@ -58,16 +68,26 @@ const PriceDetails = ({
             Tax:
           </Typography>
 
-          <Typography variant="body1" color={"text.secondary"} flex={1}>
-            {isLoading ? (
-              <Skeleton variant="text" width={30} />
-            ) : (
-              <>
-                {currency}
-                {formatDecimal(Number(tax))}
-              </>
-            )}
-          </Typography>
+          <Stack
+            direction="row"
+            alignItems="center"
+            flex={1}
+            sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
+          >
+            {currency}
+            <Typography
+              variant="body1"
+              color={"text.secondary"}
+              flex={1}
+              sx={{ textAlign: "right" }}
+            >
+              {isLoading ? (
+                <Skeleton variant="text" width={30} />
+              ) : (
+                formatDecimal(Number(tax))
+              )}
+            </Typography>
+          </Stack>
         </Stack>
         <Divider />
         <Stack direction={"row"} gap={4}>
@@ -79,21 +99,25 @@ const PriceDetails = ({
           >
             Total:
           </Typography>
-
-          <Typography
-            variant="body1"
-            sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
+          <Stack
+            direction="row"
+            alignItems="center"
             flex={1}
+            sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
           >
-            {isLoading ? (
-              <Skeleton variant="text" width={30} />
-            ) : (
-              <>
-                {currency}
-                {formatDecimal(Number(total))}
-              </>
-            )}
-          </Typography>
+            {currency}
+            <Typography
+              variant="body1"
+              sx={{ color: COLORS.LIGHT_BLUE_COLOR, textAlign: "right" }}
+              flex={1}
+            >
+              {isLoading ? (
+                <Skeleton variant="text" width={30} />
+              ) : (
+                formatDecimal(Number(total))
+              )}
+            </Typography>
+          </Stack>
         </Stack>
       </Stack>
     </Stack>
