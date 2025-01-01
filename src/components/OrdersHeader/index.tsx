@@ -65,13 +65,14 @@ const OrdersHeader = ({
         {hasDelete && (
           <>
             <motion.div
-              className="bg-primary-light min-w-8 max-w-full rounded-full shadow-sm flex overflow-hidden border"
-              initial={{ width: 32 }}
-              whileHover={{ width: 120 }}
+              className="bg-primary-light max-w-full rounded-full shadow-sm flex overflow-hidden border"
+              initial={{ width: 26 }}
+              whileHover={{ width: 115 }}
               transition={{ duration: 0.3 }}
               style={{
                 borderColor: COLORS.ORANGE_COLOR,
-                height: 32,
+                height: 26,
+                boxSizing: "border-box",
               }}
             >
               <motion.div whileHover="hover" className="flex-1">
@@ -82,13 +83,16 @@ const OrdersHeader = ({
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    justifyContent: "center",
+                    justifyContent: "flex-start",
                     gap: "4px",
-                    padding: "0 5px",
+                    padding: "0 4px",
                     color: COLORS.ORANGE_COLOR,
+                    height: 24,
                   }}
                 >
-                  <Close fontSize="small" sx={{ color: COLORS.ORANGE_COLOR }} />
+                  <Close
+                    sx={{ color: COLORS.ORANGE_COLOR, width: 16, height: 16 }}
+                  />
                   <motion.p
                     variants={{
                       hover: {
