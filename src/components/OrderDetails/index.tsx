@@ -21,7 +21,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
         justifyContent={"space-between"}
         alignItems={"flex-start"}
         gap={1}
-        px={5}
+        px={4}
       >
         {/* customer */}
         <Stack gap={1}>
@@ -93,7 +93,11 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               Sales order number
             </Typography>
             <Typography variant="body2">
-              {loading ? <Skeleton variant="text" /> : data?.sales_order_number}
+              {loading ? (
+                <Skeleton variant="text" />
+              ) : (
+                data?.sales_order_number || "-"
+              )}
             </Typography>
           </Stack>
           <Stack>
@@ -107,7 +111,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" />
               ) : (
-                data?.purchase_order_number
+                data?.purchase_order_number || "-"
               )}
             </Typography>
           </Stack>

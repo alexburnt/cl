@@ -72,10 +72,13 @@ export const postData = (
 // Functions
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ACTIVITIES,
   ANNUAL_REVENUE,
   AUTH,
   AVAILABLE_ERP,
+  BLOCK_EMAILS,
   CALLBACK,
+  CANCEL,
   CHANGE_PASSWORD,
   COMPANY,
   CONFIRM,
@@ -96,6 +99,7 @@ import {
   NYLAS,
   ORDER_DESK,
   PASSWORD,
+  RECENT_SALES_ORDERS,
   REFRESH,
   REQUEST_CHANGE,
   ROLE,
@@ -109,6 +113,7 @@ import {
   VERSION1,
 } from "./utils/apiUrls";
 import {
+  Activity,
   Company,
   Country,
   Customer,
@@ -361,6 +366,7 @@ export const useUpdateSalesOrderItem = () => {
       ),
     onSuccess: (_, { salesOrderId }) => {
       queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {
       console.error("Failed to update sales order item", error);
@@ -386,6 +392,7 @@ export const useDeleteSalesOrderItem = () => {
       ),
     onSuccess: (_, { salesOrderId }) => {
       queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {
       console.error("Failed to delete sales order item", error);
@@ -411,6 +418,7 @@ export const useDeleteSalesOrderMissingItem = () => {
       ),
     onSuccess: (_, { salesOrderId }) => {
       queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {
       console.error("Failed to delete sales order missing item", error);
@@ -448,6 +456,31 @@ export const useDeleteSalesOrder = () => {
     },
   });
 };
+// cancel sales order
+export const useCancelSalesOrder = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      salesOrderId,
+      reason,
+    }: {
+      salesOrderId: string;
+      reason: string;
+    }) =>
+      postData(
+        `${VERSION1 + COMPANY + SALES_ORDERS}/${salesOrderId}${CANCEL}`,
+        "PUT",
+        { reason }
+      ),
+    onSuccess: (_, { salesOrderId }) => {
+      queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
+    },
+    onError: (error) => {
+      console.error("Failed to delete sales order", error);
+    },
+  });
+};
 // mark as validated
 export const useMarkAsValidated = () => {
   const queryClient = useQueryClient();
@@ -467,10 +500,43 @@ export const useMarkAsValidated = () => {
       ),
     onSuccess: (_, { salesOrderId }) => {
       queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {
       console.error("Failed to mark as validate sales order item", error);
     },
+  });
+};
+// activities
+export const useActivities = (id: string) => {
+  return useQuery<
+    IResponse<{
+      customer_id: string;
+      customer_name: string;
+      activities: Activity[];
+    }>
+  >({
+    queryKey: ["activities"],
+    queryFn: () =>
+      getData(VERSION1 + COMPANY + SALES_ORDERS + `/${id}` + ACTIVITIES),
+    refetchOnWindowFocus: false,
+  });
+};
+// customer history
+export const useCustomerHistory = (id: string) => {
+  return useQuery<IResponse<SalesOrder[]>>({
+    queryKey: ["customerhistory"],
+    queryFn: () =>
+      getData(
+        VERSION1 +
+          COMPANY +
+          SALES_ORDERS +
+          RECENT_SALES_ORDERS +
+          CUSTOMERS +
+          `/${id}`
+      ),
+    refetchOnWindowFocus: false,
+    enabled: false,
   });
 };
 
@@ -529,6 +595,8 @@ export const useCustomers = (search: string) => {
       getData(VERSION1 + COMPANY + CUSTOMERS + `?search=${search}`),
     refetchOnWindowFocus: false,
     enabled: false,
+    staleTime: 0,
+    gcTime: 0,
   });
 };
 // refresh customers
@@ -739,6 +807,51 @@ export const useDeleteOrderDeskEmail = () => {
     },
     onError: (error) => {
       console.error("Failed to delete order desk email", error);
+    },
+  });
+};
+// get restricted order desk email
+export const useGetRestrictedOrderDeskEmails = () => {
+  return useQuery<IResponse<{ blocked_emails: string[] }>>({
+    queryKey: ["restrictedOrderDeskEmails"],
+    queryFn: () => getData(VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS),
+  });
+};
+// restricted order desk email
+export const useRestrictedEmail = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ data }: { data: { email: string } }) =>
+      postData(
+        VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS + `?email=${data.email}`,
+        "POST"
+      ),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: ["restrictedOrderDeskEmails"],
+      });
+    },
+    onError: (error) => {
+      console.error("Failed to add restricted order desk email", error);
+    },
+  });
+};
+// delete blocked order desk email
+export const useDeleteRestrictedOrderDeskEmail = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ email }: { email: string }) =>
+      postData(
+        VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS + `?email=${email}`,
+        "DELETE"
+      ),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: ["restrictedOrderDeskEmails"],
+      });
+    },
+    onError: (error) => {
+      console.error("Failed to delete restricted order desk email", error);
     },
   });
 };

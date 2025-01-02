@@ -128,10 +128,22 @@ const OrderPage = () => {
         label="Sales order details"
         status={data?.data?.status as keyof typeof Status}
         back
-        hasDelete
+        hasDelete={data?.data?.status === "LOGGED"}
         handleDelete={() => onOpen()}
+        customerId={data?.data?.customer_id}
       />
       <Stack>
+        {!!data?.data?.cancelled_reason && (
+          <Typography
+            px={4}
+            color="error"
+            variant="body2"
+            fontWeight={300}
+            mb={2}
+          >
+            Reason for cancellation: {data?.data?.cancelled_reason}
+          </Typography>
+        )}
         <OrderDetails loading={isLoading} data={data?.data} />
         {/* {!!orders?.purchaseOrderUrl && (
       <Stack direction={"row"} justifyContent={"flex-end"}>

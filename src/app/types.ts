@@ -99,10 +99,34 @@ export interface DeliveryDetails {
   order_cutoff_time: string;
   delivery_days: string[];
 }
+export interface Activity {
+  activity: string;
+  activity_date_time: string;
+  type: string;
+  user: string;
+  line_items: {
+    code: string;
+    itemId: string;
+    label: string;
+    name: string;
+    newQuantity: number;
+    quantity: number;
+    type: string;
+  }[];
+}
 export interface InputDetails {
-  text: string;
-  file: string;
-  type: "TEXT" | "AUDIO" | "PDF" | "IMAGE";
+  attachment: {
+    text: string;
+    url: string;
+    type: "TEXT" | "AUDIO" | "PDF" | "IMAGE";
+    english_translation?: string;
+  };
+  main_content: {
+    text: string;
+    url: string;
+    type: "TEXT" | "AUDIO" | "PDF" | "IMAGE";
+    english_translation?: string;
+  };
   phone: string;
   email: string;
   channel: string;
@@ -158,6 +182,7 @@ export interface SalesOrder {
   shipping_address: string;
   input_details: InputDetails;
   failure_reason?: string;
+  cancelled_reason?: string;
   missingItems: {
     id: string;
     name: string;

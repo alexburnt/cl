@@ -1,10 +1,17 @@
+import { COLORS } from "@/app/Theme";
 import { InputDetails } from "@/app/types";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import React from "react";
 
-const TextViewer = ({ inputDetails }: { inputDetails: InputDetails }) => {
+const TextViewer = ({
+  inputDetails,
+  valueKey,
+}: {
+  inputDetails: InputDetails;
+  valueKey: keyof Pick<InputDetails, "attachment" | "main_content">;
+}) => {
   return (
     <>
       <Stack direction={"row"} gap={1} alignItems={"center"} mb={2}>
@@ -46,8 +53,24 @@ const TextViewer = ({ inputDetails }: { inputDetails: InputDetails }) => {
           variant="body1"
           sx={{ whiteSpace: "pre-wrap", wordWrap: "break-word" }}
         >
-          {inputDetails?.text}
+          {inputDetails?.[valueKey]?.text}
         </Typography>
+        {inputDetails?.[valueKey].english_translation && (
+          <>
+            <Typography
+              variant="body1"
+              sx={{ mt: 4, mb: 1, color: COLORS.BLUE_COLOR, fontSize: 16 }}
+            >
+              English Translation
+            </Typography>
+            <Typography
+              variant="body1"
+              sx={{ whiteSpace: "pre-wrap", wordWrap: "break-word" }}
+            >
+              {inputDetails?.[valueKey]?.english_translation}
+            </Typography>
+          </>
+        )}
       </Stack>
     </>
   );

@@ -14,6 +14,7 @@ const index = ({ status }: { status: keyof typeof Status }) => {
       LOGGED: COLORS.GREEN_COLOR,
       CUSTOMER_VALIDATION_NEEDED: COLORS.ORANGE_COLOR,
       FAILED: COLORS.RED_COLOR,
+      CANCELLED: COLORS.RED_COLOR,
     };
     return colors[status] || COLORS.DARK_GREY;
   };

@@ -310,6 +310,7 @@ const VerificationPage = () => {
           setModalMode("deleteorder");
           onOpen();
         }}
+        customerId={order?.data?.customer_id}
       />
       <Stack>
         <OrderDetails loading={orderLoading} data={order?.data} />

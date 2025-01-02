@@ -3,8 +3,11 @@ import { Stack, Typography, Box, Divider, TextField } from "@mui/material";
 import {
   useAddOrderDeskEmail,
   useDeleteOrderDeskEmail,
+  useDeleteRestrictedOrderDeskEmail,
   useGetOrderDeskEmails,
+  useGetRestrictedOrderDeskEmails,
   useRequestChange,
+  useRestrictedEmail,
 } from "@/app/api";
 import { Button } from "@nextui-org/button";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
@@ -17,15 +20,16 @@ import {
 } from "@nextui-org/modal";
 import { Spinner } from "@nextui-org/spinner";
 import { toast } from "sonner";
-import { Call } from "@mui/icons-material";
+import { Block, Call, WhatsApp } from "@mui/icons-material";
 
 const OrderEmails = () => {
   const [newEmail, setNewEmail] = useState("");
+  const [restrictedEmail, setRestrictedEmail] = useState("");
   const { isOpen, onOpen, onClose } = useDisclosure();
   const { mutate: requestChange, isPending: requestingChange } =
     useRequestChange();
   const [emailToDelete, setEmailToDelete] = useState<{
-    id: string;
+    id?: string;
     email: string;
   } | null>(null);
   const {
@@ -37,6 +41,16 @@ const OrderEmails = () => {
     useAddOrderDeskEmail();
   const { mutate: deleteOrderDeskEmail, isPending: deletingEmail } =
     useDeleteOrderDeskEmail();
+  const {
+    data: restrictedOrderDeskEmails,
+    isLoading: restrictedOrderDeskEmailsLoading,
+  } = useGetRestrictedOrderDeskEmails();
+  const { mutate: restrictOrderDeskEmail, isPending: restrictingEmail } =
+    useRestrictedEmail();
+  const {
+    mutate: deleteRestrictedOrderDeskEmail,
+    isPending: deletingRestrictedEmail,
+  } = useDeleteRestrictedOrderDeskEmail();
 
   const handleAddEmail = () => {
     if (newEmail) {
@@ -67,8 +81,26 @@ const OrderEmails = () => {
     }
   };
 
+  const handleRestrictEmail = () => {
+    if (restrictedEmail) {
+      restrictOrderDeskEmail(
+        { data: { email: restrictedEmail } },
+        {
+          onSuccess: ({ display_message }) => {
+            toast.success(display_message);
+            setRestrictedEmail("");
+          },
+          onError: (error) => {
+            toast.error((error as any)?.display_message);
+            console.error("Failed to add order desk email", error);
+          },
+        }
+      );
+    }
+  };
+
   const handleDelete = () => {
-    if (emailToDelete) {
+    if (emailToDelete && emailToDelete?.id) {
       deleteOrderDeskEmail(
         { id: emailToDelete.id },
         {
@@ -87,9 +119,37 @@ const OrderEmails = () => {
       );
     }
   };
+  const handleRestrictedDelete = () => {
+    if (emailToDelete) {
+      deleteRestrictedOrderDeskEmail(
+        { email: emailToDelete.email },
+        {
+          onSuccess: ({ display_message }) => {
+            toast.success(display_message);
+            setEmailToDelete(null);
+          },
+          onError: (error) => {
+            toast.error((error as any)?.display_message);
+            console.error(
+              "Failed to delete restricted order desk email",
+              error
+            );
+          },
+          onSettled: () => {
+            onClose();
+          },
+        }
+      );
+    }
+  };
 
   const handleDeleteClick = (id: string, email: string) => {
     setEmailToDelete({ id, email });
+    onOpen();
+  };
+
+  const handleRestrictEmailDeleteClick = (email: string) => {
+    setEmailToDelete({ email });
     onOpen();
   };
 
@@ -155,7 +215,11 @@ const OrderEmails = () => {
           <Divider />
         </React.Fragment>
       ))}
-      <Typography variant="h6">Provisioned WhatsApp number</Typography>
+      {/* Whatsapp provisioned */}
+      <Stack direction="row" alignItems="center" gap={1} py={1}>
+        <WhatsApp color="success" />
+        <Typography variant="h6">Provisioned WhatsApp number</Typography>
+      </Stack>
       <Stack gap={2}>
         {orderDeskEmails?.data?.order_desk_phone?.map(({ id, type, phone }) => (
           <Stack
@@ -205,6 +269,73 @@ const OrderEmails = () => {
           </Button>
         </Stack>
       </Stack>
+      <Divider />
+      {/* Restricted Emails */}
+      <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <Stack direction="row" alignItems="center" gap={1} py={1}>
+          <Block color="warning" />
+          <Typography variant="h6">Restricted emails</Typography>
+        </Stack>
+        {restrictedOrderDeskEmailsLoading && (
+          <Spinner
+            classNames={{
+              circle2: "border-b-secondary-light",
+              circle1: "border-b-secondary-light",
+            }}
+            size="md"
+          />
+        )}
+      </Stack>
+      <Stack gap={2}>
+        <Stack direction="row" gap={2} mb={2}>
+          <TextField
+            placeholder="Emails that should not be processed as orders"
+            size="small"
+            value={restrictedEmail}
+            onChange={(e) => setRestrictedEmail(e.target.value)}
+            sx={{ flexGrow: 1 }}
+          />
+          <Button
+            style={{ minWidth: 120 }}
+            className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+            isDisabled={!restrictedEmail}
+            isLoading={restrictingEmail}
+            onPress={handleRestrictEmail}
+          >
+            {restrictingEmail ? "Restricting..." : "Restrict"}
+          </Button>
+        </Stack>
+        {restrictedOrderDeskEmails?.data?.blocked_emails?.map((email) => (
+          <React.Fragment key={email}>
+            <Box
+              display="flex"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <Typography>{email}</Typography>
+              <Box display="flex" alignItems="center">
+                <Typography color="warning.main" mr={1}>
+                  Restricted
+                </Typography>
+                <Button
+                  size="sm"
+                  radius="full"
+                  className="border p-1 bg-transparent"
+                  onClick={() => handleRestrictEmailDeleteClick(email)}
+                  isIconOnly
+                >
+                  <Box
+                    component="img"
+                    src="/icons/trash.png"
+                    sx={{ width: 18, height: 18, objectFit: "contain" }}
+                  />
+                </Button>
+              </Box>
+            </Box>
+            <Divider />
+          </React.Fragment>
+        ))}
+      </Stack>
       {/* Delete email modal */}
       <ModalDialog open={isOpen} onClose={onClose} isDismissable={true}>
         <ModalContent>
@@ -229,10 +360,14 @@ const OrderEmails = () => {
                 </Button>
                 <Button
                   className="bg-red-400 text-white"
-                  onPress={handleDelete}
+                  onPress={
+                    !!emailToDelete?.id ? handleDelete : handleRestrictedDelete
+                  }
                   isLoading={deletingEmail}
                 >
-                  {deletingEmail ? "Deleting..." : "Yes, Delete"}
+                  {deletingEmail || deletingRestrictedEmail
+                    ? "Deleting..."
+                    : "Yes, Delete"}
                 </Button>
               </ModalFooter>
             </>

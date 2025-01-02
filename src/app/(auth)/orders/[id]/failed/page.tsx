@@ -308,34 +308,42 @@ const VerificationPage = () => {
           setModalMode("deleteorder");
           onOpen();
         }}
+        customerId={order?.data?.customer_id}
       />
       <Stack>
+        {!!order?.data?.failure_reason && (
+          <Typography
+            px={4}
+            color="error"
+            variant="body2"
+            mb={2}
+            fontWeight={300}
+          >
+            Reason for failure: {order?.data?.failure_reason}
+          </Typography>
+        )}
         <OrderDetails loading={orderLoading} data={order?.data} />
-        <Stack direction="row" justifyContent="space-between" sx={{ my: 2 }}>
-          <Stack justifyContent="end">
-            {!!order?.data?.failure_reason && (
-              <Typography px={5} color="error" variant="body2">
-                Failure Reason: {order?.data?.failure_reason}
-              </Typography>
-            )}
-          </Stack>
-          <Stack direction={"row"} justifyContent={"flex-end"} gap={3}>
-            <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
-            <Stack direction={"row"} gap={1} alignItems={"center"}>
-              <Typography variant="body2">Add Item</Typography>
-              <IconButton
-                size="small"
-                sx={{ backgroundColor: (theme) => theme.palette.primary.light }}
-                onClick={handleAddNewItem}
-              >
-                <Add
-                  fontSize="small"
-                  sx={{ color: (theme) => theme.palette.primary.dark }}
-                />
-              </IconButton>
-            </Stack>
+        <Stack direction={"row"} justifyContent={"flex-end"} gap={3}>
+          <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
+          <Stack direction={"row"} gap={1} alignItems={"center"}>
+            <Typography variant="body2">Add Item</Typography>
+            <IconButton
+              size="small"
+              sx={{ backgroundColor: (theme) => theme.palette.primary.light }}
+              onClick={handleAddNewItem}
+            >
+              <Add
+                fontSize="small"
+                sx={{ color: (theme) => theme.palette.primary.dark }}
+              />
+            </IconButton>
           </Stack>
         </Stack>
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          sx={{ my: 2 }}
+        ></Stack>
         <Stack direction={"row"}>
           <Box
             sx={{

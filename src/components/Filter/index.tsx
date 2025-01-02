@@ -112,7 +112,7 @@ const Filter = ({
         </PopoverTrigger>
       </Badge>
       <PopoverContent className="min-w-60">
-        <Stack gap={2} p={2}>
+        <Stack gap={2} p={1}>
           <Typography fontWeight={600}>Filters</Typography>
           {/* customers */}
           <CustomersAutocomplete

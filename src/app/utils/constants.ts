@@ -1,9 +1,10 @@
 enum Status {
-  VALIDATION_NEEDED = "validation needed",
+  VALIDATION_NEEDED = "Order validation",
   PROCESSING = "processing",
   LOGGED = "logged",
   CUSTOMER_VALIDATION_NEEDED = "customer validation",
   FAILED = "failed",
+  CANCELLED = "cancelled",
 }
 export enum ActionNeeded {
   PASSWORD_CHANGE_NEEDED = "PASSWORD_CHANGE_NEEDED",
