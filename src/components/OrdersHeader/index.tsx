@@ -12,6 +12,7 @@ import OrderDetailsPanel from "../OrderDetailsPanel";
 import Close from "@mui/icons-material/Close";
 import { COLORS } from "@/app/Theme";
 import { motion } from "framer-motion";
+import { alpha } from "@mui/material";
 
 interface OrdersHeader {
   back?: boolean;
@@ -41,7 +42,10 @@ const OrdersHeader = ({
           size="small"
           onClick={() => router.push(`/orders?${params}`)}
           sx={{
-            backgroundColor: (theme) => theme.palette.secondary.light,
+            backgroundColor: (theme) => alpha(theme.palette.common.black, 0.04),
+            "&:hover": {
+              backgroundColor: (theme) => theme.palette.secondary.light,
+            },
           }}
         >
           <ArrowBackIosNew

@@ -323,7 +323,12 @@ const VerificationPage = () => {
           </Typography>
         )}
         <OrderDetails loading={orderLoading} data={order?.data} />
-        <Stack direction={"row"} justifyContent={"flex-end"} gap={3}>
+        <Stack
+          direction={"row"}
+          justifyContent={"flex-end"}
+          gap={3}
+          sx={{ my: 2 }}
+        >
           <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
           <Stack direction={"row"} gap={1} alignItems={"center"}>
             <Typography variant="body2">Add Item</Typography>
@@ -339,11 +344,6 @@ const VerificationPage = () => {
             </IconButton>
           </Stack>
         </Stack>
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          sx={{ my: 2 }}
-        ></Stack>
         <Stack direction={"row"}>
           <Box
             sx={{
