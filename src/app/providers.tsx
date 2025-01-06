@@ -11,7 +11,7 @@ const queryClient = new QueryClient();
 const Providers = ({ children }: { children: React.ReactNode }) => {
   let locale = "en-US";
   if (typeof window !== "undefined") {
-    const locale =
+    locale =
       JSON.parse(
         localStorage.getItem("activeCompany") || "null"
       )?.locale?.replace("_", "-") || "en-US";
