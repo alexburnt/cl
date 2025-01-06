@@ -525,7 +525,7 @@ export const useActivities = (id: string) => {
 // customer history
 export const useCustomerHistory = (id: string) => {
   return useQuery<IResponse<SalesOrder[]>>({
-    queryKey: ["customerhistory"],
+    queryKey: ["customerhistory", id],
     queryFn: () =>
       getData(
         VERSION1 +

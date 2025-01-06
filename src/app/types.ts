@@ -27,6 +27,7 @@ export interface User {
     time_zone_offset: string;
     currency: string;
     country: string;
+    locale: string;
     user_role: ROLES;
   }[];
 }
@@ -44,6 +45,7 @@ export interface IHighlights {
 export interface Customer {
   id: string;
   name: string;
+  name_with_account_number: string;
   shipping_address: string;
   customer_emails: {
     id: string;

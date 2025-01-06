@@ -17,6 +17,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 type Filters = {
   status?: keyof typeof Status;
   customer_id?: string;
+  customer_name?: string;
   start_date?: string;
   end_date?: string;
 };
@@ -119,9 +120,12 @@ const Filter = ({
             props={{
               size: "sm",
               placeholder: "Customer",
-              selectedKey: filters.customer_id,
+              selectedKey: filters.customer_id || "",
+              customerName: filters.customer_name || "",
               onSelectionChange: (value: string) =>
                 setFilters((prev) => ({ ...prev, customer_id: value })),
+              onOptionsChange: (value: string) =>
+                setFilters((prev) => ({ ...prev, customer_name: value })),
             }}
           />
           <Divider />
