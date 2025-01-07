@@ -2,7 +2,7 @@
 import Table from "@/components/Table";
 import { Add, CheckOutlined, Edit } from "@mui/icons-material";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import PriceDetails from "@/components/PriceDetails";
 import {
@@ -32,6 +32,8 @@ const VerificationPage = () => {
   const router = useRouter();
   const { formatDecimal } = useHelpers();
   const params = useParams();
+  const searchParams = useSearchParams();
+  const queryParams = new URLSearchParams(searchParams.toString());
   const [
     {
       activeCompany: { currency },
@@ -59,7 +61,7 @@ const VerificationPage = () => {
     confirmSalesOrder(params.id as string, {
       onSuccess: ({ display_message }) => {
         toast.success(display_message);
-        router.push("/");
+        router.push(`/orders?${queryParams}`);
       },
       onError: (error) => {
         toast.error(

@@ -9,7 +9,7 @@ import { Refresh } from "@mui/icons-material";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Button } from "@nextui-org/button";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import CustomersAutocomplete from "../CustomersAutocomplete";
@@ -23,6 +23,8 @@ const CustomerUnavailable = ({
   style: any;
 }) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const queryParams = new URLSearchParams(searchParams.toString());
   const { mutate: refresh, isPending: refreshingCustomers } =
     useRefreshCustomers();
   const [customer, setCustomer] = useState<string>();
@@ -75,7 +77,7 @@ const CustomerUnavailable = ({
   };
   useEffect(() => {
     if (confirmed) {
-      router.push("/");
+      router.push(`/orders?${queryParams}`);
     }
   }, [confirmed]);
 
