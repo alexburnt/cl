@@ -28,6 +28,7 @@ const initialState: State = {
         currency: "",
         country: "",
         company_name: "",
+        locale: "",
       },
     ],
     verified: false,
@@ -41,6 +42,7 @@ const initialState: State = {
     currency: "",
     country: "",
     company_name: "",
+    locale: "",
   },
 };
 

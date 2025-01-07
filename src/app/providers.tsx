@@ -8,13 +8,20 @@ import { NextUIProvider } from "@nextui-org/system";
 import { AppProvider } from "./hooks/useAppContext";
 
 const queryClient = new QueryClient();
-
 const Providers = ({ children }: { children: React.ReactNode }) => {
+  let locale = "en-US";
+  if (typeof window !== "undefined") {
+    locale =
+      JSON.parse(
+        localStorage.getItem("activeCompany") || "null"
+      )?.locale?.replace("_", "-") || "en-US";
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider theme={theme}>
         <AppProvider>
-          <NextUIProvider className="h-full">
+          <NextUIProvider className="h-full" locale={locale}>
             <main className="light" style={{ display: "flex", height: "100%" }}>
               {children}
             </main>

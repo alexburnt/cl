@@ -85,23 +85,6 @@ export default function Orders() {
       ),
     },
     {
-      field: "sales_order_number",
-      headerName: "Sales order no.",
-      width: 180,
-      renderCell: ({ row }: { row: any }) => (
-        <Typography
-          gap={0.5}
-          variant="body2"
-          fontWeight={500}
-          display={"flex"}
-          alignItems={"center"}
-          height={"100%"}
-        >
-          {row?.sales_order_number}
-        </Typography>
-      ),
-    },
-    {
       width: 180,
       field: "sales_order_date",
       headerName: "Sales order date",

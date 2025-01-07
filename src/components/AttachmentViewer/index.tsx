@@ -42,10 +42,11 @@ const AttachmentViewer = ({
             borderRadius: 2,
             px: 1,
             gap: 1,
+            mr: 2,
           }}
         >
           {!!inputDetails?.channel && (
-            <Stack direction="row" alignItems="center">
+            <Stack direction="row" alignItems="flex-start">
               <Typography variant="body1" className="text-slate-500 min-w-16">
                 From:
               </Typography>
@@ -57,7 +58,7 @@ const AttachmentViewer = ({
             </Stack>
           )}
           {!!inputDetails?.subject && (
-            <Stack direction="row" alignItems="center">
+            <Stack direction="row" alignItems="flex-start">
               <Typography variant="body1" className="text-slate-500 min-w-16">
                 Subject:
               </Typography>
@@ -72,9 +73,9 @@ const AttachmentViewer = ({
           onSelectionChange={(value) =>
             setActiveTab(value as unknown as "attachment" | "main_content")
           }
-          size="sm"
+          size="md"
           classNames={{
-            cursor: "bg-green-active",
+            cursor: "bg-green-active shadow-none",
             base: `py-2 px-1 justify-end mr-4${
               !Object.keys(inputDetails?.attachment || {})?.length ||
               !Object.keys(inputDetails?.main_content || {})?.length
@@ -91,9 +92,13 @@ const AttachmentViewer = ({
           <Tab
             value="attachment"
             title={
-              <div className="flex items-center">
-                <AttachEmail fontSize="small" className="mr-1 text-gray-500" />
-                <span className="text-gray-500" style={{ fontSize: 12 }}>
+              <div className="flex items-center gap-1" style={{ minWidth: 84 }}>
+                <Box
+                  component="img"
+                  src="/images/attachment.png"
+                  sx={{ width: 18, height: 18, objectFit: "contain" }}
+                />
+                <span className="text-gray-700" style={{ fontSize: 12 }}>
                   Attachment
                 </span>
               </div>
@@ -142,9 +147,13 @@ const AttachmentViewer = ({
           <Tab
             value="main_content"
             title={
-              <div className="flex items-center">
-                <Article fontSize="small" className="mr-1 text-gray-500" />
-                <span className="text-gray-500" style={{ fontSize: 12 }}>
+              <div className="flex items-center gap-1">
+                <Box
+                  component="img"
+                  src="/images/body.png"
+                  sx={{ width: 18, height: 18, objectFit: "contain" }}
+                />
+                <span className="text-gray-700" style={{ fontSize: 12 }}>
                   Body
                 </span>
               </div>

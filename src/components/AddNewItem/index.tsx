@@ -177,7 +177,7 @@ const AddNewItem = ({
           disablePortal
           options={items?.data || []}
           filterOptions={(x) => x}
-          getOptionLabel={(row: any) => row?.name}
+          getOptionLabel={(row: any) => row?.name_with_code}
           sx={{
             flex: 1,
             fontSize: 12,

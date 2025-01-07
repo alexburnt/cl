@@ -26,8 +26,17 @@ const CustomersAutocomplete = ({ props }: ICustomerAutocomplete) => {
   }, [search]);
 
   useEffect(() => {
-    if (debouncedValue) refetch();
+    if (debouncedValue) {
+      props?.onOptionsChange?.(debouncedValue);
+      refetch();
+    }
   }, [debouncedValue]);
+
+  useEffect(() => {
+    if (!!props?.selectedKey && !debouncedValue && !!props?.customerName) {
+      setDebouncedValue(props?.customerName);
+    }
+  }, [props?.selectedKey]);
   return (
     <Autocomplete
       inputProps={{

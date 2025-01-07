@@ -41,7 +41,7 @@ const PriceDetails = ({
             direction="row"
             alignItems="center"
             flex={1}
-            sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
+            color={"text.secondary"}
           >
             {currency}
             <Typography
@@ -72,7 +72,7 @@ const PriceDetails = ({
             direction="row"
             alignItems="center"
             flex={1}
-            sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
+            color={"text.secondary"}
           >
             {currency}
             <Typography
