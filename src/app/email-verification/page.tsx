@@ -1,6 +1,6 @@
 "use client";
 import { Stack, TextField, Typography } from "@mui/material";
-import React, { useState } from "react";
+import React, { KeyboardEvent, useCallback, useEffect, useState } from "react";
 import { Button } from "@nextui-org/button";
 import { toast } from "sonner";
 import { useAppContext } from "../hooks/useAppContext";
@@ -8,6 +8,7 @@ import { COLORS } from "@/app/Theme";
 import { useVerifyEmail } from "@/app/api";
 import { useRouter } from "next/navigation";
 
+const OTPLength = 6;
 const EmailVerification = () => {
   const router = useRouter();
   const [
@@ -16,7 +17,10 @@ const EmailVerification = () => {
       activeCompany: { tenant_id },
     },
   ] = useAppContext();
-  const [verificationCode, setVerificationCode] = useState(Array(6).fill(""));
+  const [verificationCode, setVerificationCode] = useState(
+    Array(OTPLength).fill("")
+  );
+  const [activeBox, setActiveBox] = useState(0);
   const { mutate: verifyEmail, isPending: verifyingEmail } = useVerifyEmail();
 
   const handleChange = (index: number, value: string) => {
@@ -47,6 +51,51 @@ const EmailVerification = () => {
       toast.error("Please enter a valid 6-digit code.");
     }
   };
+  const handleOnKeyUp = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && activeBox > 0) {
+      setActiveBox(activeBox - 1);
+    } else if (
+      e.key !== "Backspace" &&
+      !isNaN(Number(e.key)) &&
+      activeBox < verificationCode.length - 1
+    ) {
+      setActiveBox(activeBox + 1);
+    }
+  };
+  const handleOnPaste = useCallback(
+    (e: React.ClipboardEvent<HTMLInputElement>) => {
+      e.preventDefault();
+      const pastedData = e.clipboardData
+        .getData("text/plain")
+        .trim()
+        .slice(0, OTPLength - activeBox)
+        .split("");
+      if (pastedData) {
+        const updatedOTPValues = [...verificationCode];
+        let lastIndex = activeBox;
+        updatedOTPValues.forEach((val, index) => {
+          if (index >= activeBox) {
+            let changedValue = pastedData.shift() || val;
+            if (/^[0-9]$/.test(changedValue)) {
+              updatedOTPValues[index] = changedValue;
+              lastIndex = index;
+            }
+          }
+        });
+        setVerificationCode(updatedOTPValues);
+        setActiveBox(lastIndex);
+      }
+    },
+    [OTPLength, activeBox, verificationCode]
+  );
+  useEffect(() => {
+    if (activeBox > -1 && activeBox < OTPLength) {
+      const nextInput = document.getElementById(`code-input-${activeBox}`);
+      if (nextInput) {
+        nextInput.focus();
+      }
+    }
+  }, [activeBox]);
 
   return (
     <Stack gap={2} sx={{ maxWidth: 424 }}>
@@ -59,9 +108,9 @@ const EmailVerification = () => {
       </Typography>
       <Stack className="my-2">
         <Stack direction="row" justifyContent="center" gap={2}>
-          {Array.from({ length: 6 }).map((_, index) => (
+          {[1, 2, 3, 4, 5, 6].map((_, index) => (
             <TextField
-              key={index}
+              key={_}
               type="text"
               className="w-14 h-14 shadow-md rounded-xl"
               sx={{ fieldset: { borderColor: COLORS.GREEN_COLOR } }}
@@ -79,26 +128,12 @@ const EmailVerification = () => {
                   height: 56,
                   boxSizing: "border-box",
                 },
-                onKeyUp: (e) => {
-                  if (e.key === "Backspace" && index > 0) {
-                    const prevInput = document.getElementById(
-                      `code-input-${index - 1}`
-                    );
-                    if (prevInput) prevInput.focus();
-                  } else if (
-                    e.key !== "Backspace" &&
-                    !isNaN(Number(e.key)) &&
-                    index < verificationCode.length - 1
-                  ) {
-                    const nextInput = document.getElementById(
-                      `code-input-${index + 1}`
-                    );
-                    if (nextInput) nextInput.focus();
-                  }
-                },
+                onKeyUp: handleOnKeyUp,
               }}
               id={`code-input-${index}`}
               onChange={(e) => handleChange(index, e.target.value)}
+              onFocus={(e) => e.target.select()}
+              onPaste={handleOnPaste}
               value={verificationCode[index]}
               disabled={verifyingEmail}
             />
