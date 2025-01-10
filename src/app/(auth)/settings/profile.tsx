@@ -86,6 +86,10 @@ const Profile = () => {
       {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
+          setShowPasswordChange(false);
+          setCurrentPassword("");
+          setNewPassword("");
+          setConfirmPassword("");
         },
         onError: (error) => {
           toast.error((error as any)?.display_message);

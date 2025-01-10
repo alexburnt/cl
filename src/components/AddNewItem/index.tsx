@@ -3,23 +3,19 @@ import Stack from "@mui/material/Stack";
 import Search from "@mui/icons-material/Search";
 import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
-import Select, { SelectChangeEvent } from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
+import { SelectChangeEvent } from "@mui/material/Select";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import {
   useCustomerItems,
   useDeleteSalesOrderMissingItem,
-  useUnits,
   useUpdateSalesOrderItem,
 } from "@/app/api";
 import { Button } from "@nextui-org/button";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
 import { COLORS } from "@/app/Theme";
-import { CircularProgress, Typography } from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 
 interface AddNewItemProps {
   customerId: string;
@@ -42,10 +38,6 @@ const AddNewItem = ({
 }: AddNewItemProps) => {
   const params = useParams();
   const ref = useRef<HTMLDivElement>(null);
-  const { data: units, isLoading: unitsLoading } = useUnits({
-    id: customerId,
-    enabled: !!customerId,
-  });
   const [search, setSearch] = useState("");
   const [debouncedValue, setDebouncedValue] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -177,11 +169,21 @@ const AddNewItem = ({
           disablePortal
           options={items?.data || []}
           filterOptions={(x) => x}
-          getOptionLabel={(row: any) => row?.name_with_code}
+          getOptionLabel={(row: any) => row?.name}
           sx={{
             flex: 1,
             fontSize: 12,
           }}
+          renderOption={(props, option) => (
+            <Box component="li" {...props} key={option.id}>
+              <Stack flex={1} alignItems="flex-start">
+                <Typography variant="body2">{option.name}</Typography>
+                <Typography variant="caption" sx={{ color: COLORS.GREY_TEXT }}>
+                  {option.code}
+                </Typography>
+              </Stack>
+            </Box>
+          )}
           renderInput={(params) => (
             <TextField
               placeholder={"Search product name"}
@@ -226,32 +228,17 @@ const AddNewItem = ({
             else setProduct({ item_id: "", uom: "", quantity: "" });
           }}
         />
-        <FormControl
+        <TextField
           variant="outlined"
           size="small"
-          sx={{ minWidth: 80 }}
-          error={submitted && !product.uom}
-        >
-          <InputLabel sx={{ fontSize: 12 }}>Unit</InputLabel>
-          <Select
-            variant="outlined"
-            sx={{
-              fontSize: 12,
-              maxHeight: 34,
-            }}
-            label="Unit"
-            name="uom"
-            onChange={handleValueChange}
-            value={product?.uom}
-            disabled={unitsLoading}
-          >
-            {units?.data?.map((unit) => (
-              <MenuItem key={unit} value={unit} sx={{ fontSize: 12 }}>
-                {unit}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+          sx={{ width: 100 }}
+          InputLabelProps={{ style: { fontSize: 12 } }}
+          inputProps={{ style: { fontSize: 12 } }}
+          label="Unit"
+          name="uom"
+          value={product?.uom || ""}
+          disabled
+        />
 
         <TextField
           type="number"
