@@ -44,9 +44,11 @@ const Filter = ({
   const updateQueryString = () => {
     const params = new URLSearchParams(searchParams.toString());
     const customer_name = !filters?.customer_id ? "" : filters?.customer_name;
-    Object.entries({ ...filters, customer_name }).map(([name, value]) => {
-      params.set(name, value || "");
-    });
+    Object.entries({ ...filters, customer_name, page: "0" }).map(
+      ([name, value]) => {
+        params.set(name, value || "");
+      }
+    );
     router.push(pathname + "?" + params.toString());
   };
   const clearAllFilters = () => {

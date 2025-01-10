@@ -7,17 +7,16 @@ import {
   ModalContent,
 } from "@nextui-org/modal";
 import { Button } from "@nextui-org/button";
-import { SalesOrder, SalesOrderItem } from "@/app/types";
+import { SalesOrder } from "@/app/types";
 import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
-import FormControl from "@mui/material/FormControl";
-import Select, { SelectChangeEvent } from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import { useCustomerItems, useUnits, useUpdateSalesOrderItem } from "@/app/api";
+import { SelectChangeEvent } from "@mui/material/Select";
+import { useCustomerItems, useUpdateSalesOrderItem } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
-import { InputLabel, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { Spinner } from "@nextui-org/spinner";
 import { toast } from "sonner";
+import { COLORS } from "@/app/Theme";
 
 interface EditItemProps {
   customerId: string;
@@ -39,10 +38,6 @@ const EditLineItem = ({
       activeCompany: { currency },
     },
   ] = useAppContext();
-  const { data: units, isSuccess: unitsSuccess } = useUnits({
-    id: customerId,
-    enabled: !!customerId,
-  });
   const [salesOrder, setSalesOrder] = useState<{
     line_item_id: string;
     id: string;
@@ -130,10 +125,11 @@ const EditLineItem = ({
     }));
   };
   useEffect(() => {
-    if (data && unitsSuccess) {
+    if (data) {
       setSalesOrder({ ...data, id: data.item_id, name: data.description });
+      setDebouncedValue(data.description);
     }
-  }, [data, unitsSuccess]);
+  }, [data]);
   return (
     <ModalContent>
       {(onClose) => (
@@ -146,6 +142,7 @@ const EditLineItem = ({
               <Autocomplete
                 size="small"
                 options={items?.data || []}
+                filterOptions={(x) => x}
                 getOptionLabel={(option) => option?.name}
                 isOptionEqualToValue={(option, value) =>
                   option?.id === value?.id
@@ -161,12 +158,27 @@ const EditLineItem = ({
                       ...params.InputProps,
                       endAdornment: (
                         <>
-                          {itemsLoading ? <Spinner size="sm" /> : null}
+                          {itemsLoading ? (
+                            <Spinner size="sm" color="current" />
+                          ) : null}
                           {params.InputProps.endAdornment}
                         </>
                       ),
                     }}
                   />
+                )}
+                renderOption={(props, option) => (
+                  <Box component="li" {...props} key={option.id}>
+                    <Stack flex={1} alignItems="flex-start">
+                      <Typography variant="body2">{option.name}</Typography>
+                      <Typography
+                        variant="caption"
+                        sx={{ color: COLORS.GREY_TEXT }}
+                      >
+                        {option.code}
+                      </Typography>
+                    </Stack>
+                  </Box>
                 )}
                 onChange={(_e, newValue) => {
                   if (newValue) {
@@ -183,29 +195,19 @@ const EditLineItem = ({
                 disableClearable
                 loading={itemsLoading}
               />
-              <FormControl variant="outlined" size="small">
-                <InputLabel size="small" sx={{ fontSize: 14 }}>
-                  UOM
-                </InputLabel>
-                <Select
-                  variant="outlined"
-                  size="small"
-                  label="UOM"
-                  sx={{
-                    minHeight: 40,
-                    fontSize: 14,
-                  }}
-                  name="uom"
-                  value={salesOrder?.uom || ""}
-                  onChange={handleValueChange}
-                >
-                  {units?.data?.map((unit: string) => (
-                    <MenuItem key={unit} value={unit}>
-                      {unit}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              <TextField
+                variant="outlined"
+                size="small"
+                sx={{ minHeight: 40, fontSize: 14 }}
+                InputLabelProps={{ style: { fontSize: 14 } }}
+                inputProps={{
+                  style: { fontSize: 14 },
+                }}
+                label="Unit"
+                name="uom"
+                value={salesOrder?.uom || ""}
+                disabled
+              />
               <TextField
                 type="number"
                 size="small"
