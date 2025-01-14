@@ -49,7 +49,7 @@ const CustomerValidationPage = () => {
             flex: 1,
           }}
         >
-          <Stack>
+          <Stack sx={{ width: "40%", overflow: "hidden" }}>
             <AttachmentViewer inputDetails={inputDetails} docCompare={true} />
           </Stack>
           <CustomerUnavailable

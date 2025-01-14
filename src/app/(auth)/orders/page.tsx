@@ -254,24 +254,51 @@ export default function Orders() {
                 alignItems="center"
                 justifyContent="center"
                 gap={1}
-                sx={{ color: COLORS.ORANGE_COLOR }}
+                sx={{
+                  color: (theme) =>
+                    !highlights?.data?.pending_validation_orders_this_week
+                      ? theme.palette.secondary.main
+                      : COLORS.ORANGE_COLOR,
+                }}
               >
                 {highlightsLoading ? (
                   <Skeleton variant="circular" width={20} height={20} />
                 ) : (
                   <>
-                    <Circle sx={{ color: COLORS.ORANGE_COLOR, fontSize: 16 }} />
+                    <Circle
+                      sx={{
+                        color: !highlights?.data
+                          ?.pending_validation_orders_this_week
+                          ? COLORS.BLUE_COLOR
+                          : COLORS.ORANGE_COLOR,
+                        fontSize: 16,
+                      }}
+                    />
                     {highlights?.data?.pending_validation_orders_this_week}
                   </>
                 )}
               </Typography>
-              <Typography variant="caption" sx={{ color: COLORS.ORANGE_COLOR }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: (theme) =>
+                    !highlights?.data?.pending_validation_orders_this_week
+                      ? theme.palette.secondary.main
+                      : COLORS.ORANGE_COLOR,
+                }}
+              >
                 PENDING VALIDATION
               </Typography>
               <Typography
                 variant="caption"
                 textAlign="center"
-                sx={{ color: COLORS.ORANGE_COLOR, lineHeight: 1 }}
+                sx={{
+                  color: (theme) =>
+                    !highlights?.data?.pending_validation_orders_this_week
+                      ? theme.palette.secondary.main
+                      : COLORS.ORANGE_COLOR,
+                  lineHeight: 1,
+                }}
               >
                 (Last 7 days)
               </Typography>

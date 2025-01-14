@@ -82,7 +82,18 @@ const VerificationPage = () => {
   };
   useEffect(() => {
     if (orderSuccess) {
-      setInputDetails(order?.data?.input_details);
+      const status = order?.data?.status;
+      switch (Status[status]) {
+        case Status.LOGGED:
+        case Status.CANCELLED:
+          router.replace(`/orders/${order?.data?.id}?${queryParams}`);
+          break;
+        case Status.FAILED:
+          router.replace(`/orders/${order?.data?.id}/failed?${queryParams}`);
+          break;
+        default:
+          setInputDetails(order?.data?.input_details);
+      }
     }
   }, [orderSuccess]);
   const headers = [
@@ -304,7 +315,12 @@ const VerificationPage = () => {
   return (
     <>
       <OrdersHeader
-        label="Order validation"
+        label={
+          !!order?.data?.status &&
+          Status[order?.data?.status] === Status.VALIDATION_NEEDED
+            ? "Order validation"
+            : "Sales order details"
+        }
         status={order?.data?.status as keyof typeof Status}
         back
         hasDelete
@@ -314,141 +330,146 @@ const VerificationPage = () => {
         }}
         customerId={order?.data?.customer_id}
       />
-      <Stack>
-        <OrderDetails loading={orderLoading} data={order?.data} />
-        <Stack
-          direction={"row"}
-          justifyContent={"flex-end"}
-          gap={3}
-          sx={{ my: 2 }}
-        >
-          <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
-          <Stack direction={"row"} gap={1} alignItems={"center"}>
-            <Typography variant="body2">Add Item</Typography>
-            <IconButton
-              size="small"
-              sx={{ backgroundColor: (theme) => theme.palette.primary.light }}
-              onClick={handleAddNewItem}
-            >
-              <Add
-                fontSize="small"
-                sx={{ color: (theme) => theme.palette.primary.dark }}
-              />
-            </IconButton>
-          </Stack>
-        </Stack>
-        <Stack direction="row">
-          <Box
-            sx={{
-              width: docCompare ? "40%" : 0,
-              overflow: "hidden",
-            }}
-          >
-            <Collapse in={docCompare} orientation="horizontal">
-              <AttachmentViewer
-                inputDetails={inputDetails}
-                docCompare={docCompare}
-              />
-            </Collapse>
-          </Box>
-          <Stack sx={{ flex: 2 }}>
-            <Table
-              headers={docCompare ? minHeaders : headers}
-              isLoading={orderLoading}
-              data={order?.data?.line_items}
-              isPagination={false}
-              showAddNewItem={showAddNewItem}
-              handleCloseAddNewItem={handleCloseAddNewItem}
-              customerId={order?.data?.customer_id}
-            />
-            {/* Items not found */}
-            {!!order?.data?.missingItems?.length && (
-              <Stack
-                gap={2}
-                p={2}
-                className="border rounded-large mt-5 shadow-lg"
-              >
-                <Typography variant="body1">Items not found</Typography>
-                {order?.data?.missingItems?.map(({ id, name }) => (
-                  <AddNewItem
-                    key={id}
-                    handleClose={() => {}}
-                    customerId={order?.data?.customer_id}
-                    missingItemId={id}
-                    inputItem={name}
-                    validateReason="Item not found"
-                  />
-                ))}
-              </Stack>
-            )}
-            {!!order?.data?.delivery_notes && (
-              <Typography
-                variant="body2"
-                fontStyle="italic"
-                sx={{ mt: 2, color: (theme) => theme.palette.success.main }}
-              >
-                Delivery Notes: {order?.data?.delivery_notes}
-              </Typography>
-            )}
-            <PriceDetails
-              isLoading={orderLoading}
-              sub_total={order?.data?.price_details.sub_total || "0"}
-              tax={order?.data?.price_details.tax || "0"}
-              total={order?.data?.price_details.total || "0"}
-            />
+      {!!order?.data?.status &&
+        Status[order?.data?.status] === Status.VALIDATION_NEEDED && (
+          <Stack>
+            <OrderDetails loading={orderLoading} data={order?.data} />
             <Stack
               direction={"row"}
               justifyContent={"flex-end"}
-              gap={1}
-              alignItems={"center"}
+              gap={3}
+              sx={{ my: 2 }}
             >
-              <Button
-                variant="solid"
-                size="md"
-                className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-                onClick={handleConfirm}
-                isLoading={confirmingOrder}
-                isDisabled={orderLoading || !order?.data?.validated}
-              >
-                Confirm order
-              </Button>
+              <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
+              <Stack direction={"row"} gap={1} alignItems={"center"}>
+                <Typography variant="body2">Add Item</Typography>
+                <IconButton
+                  size="small"
+                  sx={{
+                    backgroundColor: (theme) => theme.palette.primary.light,
+                  }}
+                  onClick={handleAddNewItem}
+                >
+                  <Add
+                    fontSize="small"
+                    sx={{ color: (theme) => theme.palette.primary.dark }}
+                  />
+                </IconButton>
+              </Stack>
             </Stack>
+            <Stack direction="row">
+              <Box
+                sx={{
+                  width: docCompare ? "40%" : 0,
+                  overflow: "hidden",
+                }}
+              >
+                <Collapse in={docCompare} orientation="horizontal">
+                  <AttachmentViewer
+                    inputDetails={inputDetails}
+                    docCompare={docCompare}
+                  />
+                </Collapse>
+              </Box>
+              <Stack sx={{ flex: 2 }}>
+                <Table
+                  headers={docCompare ? minHeaders : headers}
+                  isLoading={orderLoading}
+                  data={order?.data?.line_items}
+                  isPagination={false}
+                  showAddNewItem={showAddNewItem}
+                  handleCloseAddNewItem={handleCloseAddNewItem}
+                  customerId={order?.data?.customer_id}
+                />
+                {/* Items not found */}
+                {!!order?.data?.missingItems?.length && (
+                  <Stack
+                    gap={2}
+                    p={2}
+                    className="border rounded-large mt-5 shadow-lg"
+                  >
+                    <Typography variant="body1">Items not found</Typography>
+                    {order?.data?.missingItems?.map(({ id, name }) => (
+                      <AddNewItem
+                        key={id}
+                        handleClose={() => {}}
+                        customerId={order?.data?.customer_id}
+                        missingItemId={id}
+                        inputItem={name}
+                        validateReason="Item not found"
+                      />
+                    ))}
+                  </Stack>
+                )}
+                {!!order?.data?.delivery_notes && (
+                  <Typography
+                    variant="body2"
+                    fontStyle="italic"
+                    sx={{ mt: 2, color: (theme) => theme.palette.success.main }}
+                  >
+                    Delivery Notes: {order?.data?.delivery_notes}
+                  </Typography>
+                )}
+                <PriceDetails
+                  isLoading={orderLoading}
+                  sub_total={order?.data?.price_details.sub_total || "0"}
+                  tax={order?.data?.price_details.tax || "0"}
+                  total={order?.data?.price_details.total || "0"}
+                />
+                <Stack
+                  direction={"row"}
+                  justifyContent={"flex-end"}
+                  gap={1}
+                  alignItems={"center"}
+                >
+                  <Button
+                    variant="solid"
+                    size="md"
+                    className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+                    onClick={handleConfirm}
+                    isLoading={confirmingOrder}
+                    isDisabled={orderLoading || !order?.data?.validated}
+                  >
+                    Confirm order
+                  </Button>
+                </Stack>
+              </Stack>
+            </Stack>
+            <ModalDialog
+              open={isOpen}
+              onClose={onClose}
+              handleOpenChange={(open) => {
+                if (!open) setModalMode(undefined);
+              }}
+            >
+              {modalMode === "edit" ? (
+                <EditLineItem
+                  {...{
+                    onClose,
+                    data: editItem,
+                    customerId: order?.data?.customer_id || "",
+                    salesOrderId: order?.data?.id || "",
+                  }}
+                />
+              ) : modalMode === "delete" ? (
+                <DeleteLineItem
+                  {...{
+                    onClose,
+                    salesOrderId: order?.data?.id || "",
+                    line_item_id: editItem?.line_item_id || "",
+                  }}
+                />
+              ) : (
+                <DeleteSalesOrder
+                  {...{
+                    onClose,
+                    salesOrderId: order?.data?.id || "",
+                  }}
+                />
+              )}
+            </ModalDialog>
           </Stack>
-        </Stack>
-        <ModalDialog
-          open={isOpen}
-          onClose={onClose}
-          handleOpenChange={(open) => {
-            if (!open) setModalMode(undefined);
-          }}
-        >
-          {modalMode === "edit" ? (
-            <EditLineItem
-              {...{
-                onClose,
-                data: editItem,
-                customerId: order?.data?.customer_id || "",
-                salesOrderId: order?.data?.id || "",
-              }}
-            />
-          ) : modalMode === "delete" ? (
-            <DeleteLineItem
-              {...{
-                onClose,
-                salesOrderId: order?.data?.id || "",
-                line_item_id: editItem?.line_item_id || "",
-              }}
-            />
-          ) : (
-            <DeleteSalesOrder
-              {...{
-                onClose,
-                salesOrderId: order?.data?.id || "",
-              }}
-            />
-          )}
-        </ModalDialog>
-      </Stack>
+        )}
     </>
   );
 };
