@@ -179,6 +179,7 @@ const OrderPage = () => {
               <AttachmentViewer
                 inputDetails={inputDetails}
                 docCompare={docCompare}
+                createdBy={data?.data?.created_by}
               />
             </Collapse>
           </Box>

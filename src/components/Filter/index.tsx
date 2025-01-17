@@ -94,7 +94,7 @@ const Filter = ({
   return (
     <Popover placement="bottom-end" isOpen={open} onOpenChange={setOpen}>
       <Badge
-        badgeContent={Object.values(appliedFilters)?.length > 1 ? 1 : 0}
+        badgeContent={Object.values(appliedFilters)?.length > 2 ? 1 : 0} // 2 to skip page number and size
         overlap="circular"
         variant="dot"
         color="error"

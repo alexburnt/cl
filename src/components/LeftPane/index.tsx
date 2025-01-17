@@ -99,7 +99,7 @@ const topMenuItems: MenuItem[] = [
   {
     id: "t1",
     label: "Sales orders",
-    path: "/orders",
+    path: "/orders?page=0",
     icon: (
       <RequestPage className="group-hover:rotate-45 !transition-transform" />
     ),
@@ -158,6 +158,7 @@ const Sidebar: React.FC = () => {
         type: "ACTIVE_COMPANY",
         payload: tenant,
       });
+      router.push("/");
       onClose();
     }
   };

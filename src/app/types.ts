@@ -159,6 +159,7 @@ export interface SalesOrderItem {
 }
 export interface SalesOrder {
   id: string;
+  created_by: string;
   customer_id: string;
   customer_account_number: string;
   customer_email: string[];

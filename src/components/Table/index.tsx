@@ -11,9 +11,11 @@ import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
 import PaginationItem from "@mui/material/PaginationItem";
 import AddNewItem from "../AddNewItem";
-import { useTheme } from "@mui/material";
 import Row from "./row";
 import SalesOrderRow from "./salesOrderRow";
+import FormControl from "@mui/material/FormControl";
+import Select, { SelectChangeEvent } from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
 
 interface ITable {
   isLoading?: boolean;
@@ -41,10 +43,12 @@ interface ITable {
   onRowClick?: (row: any, i: number) => void;
   page?: number;
   totalPages?: number;
+  pageSize?: number;
   handleChangePage?: (
     event: React.ChangeEvent<unknown> | any,
     page: number
   ) => void;
+  handlePageSizeChange?: (event: SelectChangeEvent) => void;
   showAddNewItem?: boolean;
   handleCloseAddNewItem?: () => void;
   customerId?: string;
@@ -60,7 +64,9 @@ const Table = ({
   isPagination = true,
   page = 1,
   totalPages = 1,
+  pageSize = 20,
   handleChangePage,
+  handlePageSizeChange,
   showAddNewItem = false,
   handleCloseAddNewItem,
   getRowClasses,
@@ -76,7 +82,11 @@ const Table = ({
   return (
     <Stack gap={2}>
       <TableContainer
-        sx={{ borderRadius: 2, ...styles }}
+        sx={{
+          borderRadius: 2,
+          overflow: "hidden",
+          ...styles,
+        }}
         ref={ref}
         className="shadow-lg"
       >
@@ -145,7 +155,7 @@ const Table = ({
                     headers={headers}
                     lastItem={i === arr.length - 1}
                     fontVariant={fontVariant}
-                    key={row.id + i.toString()}
+                    key={row.item_id}
                     classes={(newRow) => getRowClasses?.(newRow) || ""}
                     onClick={(newRow) => onRowClick?.(newRow, i)}
                   />
@@ -156,7 +166,7 @@ const Table = ({
                     headers={headers}
                     lastItem={i === arr.length - 1}
                     fontVariant={fontVariant}
-                    key={row.id + i.toString()}
+                    key={row.item_id}
                     classes={getRowClasses?.(row) || ""}
                     onClick={() => onRowClick?.(row, i)}
                   />
@@ -177,12 +187,44 @@ const Table = ({
         </MuiTable>
       </TableContainer>
 
-      {isPagination && !!data?.length && (
+      {isPagination && pageSize && handlePageSizeChange && !!data?.length && (
         <Stack
           direction={"row"}
           justifyContent={"flex-end"}
           alignItems={"center"}
         >
+          <Stack
+            direction={"row"}
+            justifyContent={"flex-end"}
+            alignItems={"center"}
+          >
+            <Typography
+              sx={{
+                color: COLORS.DARK_GREY,
+              }}
+              variant="body2"
+            >
+              Rows per page:
+            </Typography>
+            <FormControl sx={{ minWidth: 40 }} size="small">
+              <Select
+                size="small"
+                value={pageSize as unknown as string}
+                sx={{
+                  color: COLORS.DARK_GREY,
+                  fontSize: 14,
+                  "& .MuiOutlinedInput-notchedOutline": {
+                    border: "none",
+                  },
+                }}
+                onChange={handlePageSizeChange}
+              >
+                {[25, 50, 75].map((v) => (
+                  <MenuItem value={v}>{v}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Stack>
           <Pagination
             size="small"
             sx={{

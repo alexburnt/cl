@@ -8,16 +8,18 @@ import { Loader } from "../Loader";
 
 const History = ({
   customerId,
+  salesOrderId,
   open,
 }: {
   customerId: string;
+  salesOrderId: string;
   open: boolean;
 }) => {
   const {
     data: history,
     isLoading: historyLoading,
     refetch: historyRefetch,
-  } = useCustomerHistory(customerId);
+  } = useCustomerHistory({ salesOrderId, customerId });
   useEffect(() => {
     if (customerId && open) historyRefetch();
   }, [customerId, open]);
@@ -40,7 +42,7 @@ const History = ({
       {/* history */}
       <Stack gap={2} px={1} sx={{ overflowY: "scroll" }}>
         {history?.data.map((order, index) => (
-          <Fragment key={order.customer_id}>
+          <Fragment key={order.id}>
             <Stack gap={1}>
               <Typography
                 variant="body2"
@@ -49,7 +51,7 @@ const History = ({
                 {order.sales_order_date}
               </Typography>
               {order?.line_items?.map((item) => (
-                <Stack gap={0.5} key={item.item_id}>
+                <Stack gap={0.5} key={order.id + item.item_id}>
                   <Typography whiteSpace="normal" variant="body2">
                     {item.description}
                   </Typography>

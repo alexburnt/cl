@@ -355,6 +355,7 @@ const VerificationPage = () => {
               <AttachmentViewer
                 inputDetails={inputDetails}
                 docCompare={docCompare}
+                createdBy={order?.data?.created_by}
               />
             </Collapse>
           </Box>

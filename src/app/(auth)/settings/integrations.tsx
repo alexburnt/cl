@@ -69,17 +69,19 @@ const Integrations = () => {
       {
         onSuccess: ({ data }) => {
           setActiveIntegration(integration);
-          const loginWindow = window.open(
-            data.connectionUrl,
-            "integration",
-            "location=0, height=900, width=400"
-          );
-          var timer = setInterval(function () {
-            if (loginWindow?.closed) {
-              clearInterval(timer);
-              erpRefetch();
-            }
-          }, 100);
+          if (!!data.connectionUrl) {
+            const loginWindow = window.open(
+              data.connectionUrl,
+              "integration",
+              "location=0, height=900, width=400"
+            );
+            var timer = setInterval(function () {
+              if (loginWindow?.closed) {
+                clearInterval(timer);
+                erpRefetch();
+              }
+            }, 100);
+          }
         },
         onError: (error) => {
           toast.error((error as any)?.display_message);

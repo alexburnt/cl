@@ -1,6 +1,12 @@
 "use client";
 import Table from "@/components/Table";
-import { Divider, Skeleton, Stack, Typography } from "@mui/material";
+import {
+  Divider,
+  SelectChangeEvent,
+  Skeleton,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Add, Circle } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
@@ -18,6 +24,7 @@ import { useHelpers } from "@/app/hooks/useHelpers";
 
 type Filters = {
   page?: string;
+  size?: string;
   status?: keyof typeof Status;
   customer_id?: string;
   start_date?: string;
@@ -37,6 +44,7 @@ export default function Orders() {
   ] = useAppContext();
   const [filters, setFilters] = useState<Filters>({
     page: "0",
+    size: "25",
     ...Array.from(searchParams.keys()).reduce(
       (a, v) => ({ ...a, [v]: searchParams.get(v) }),
       {}
@@ -128,6 +136,9 @@ export default function Orders() {
   ) => {
     setFilters((prev) => ({ ...prev, page: (newPage - 1).toString() }));
   };
+  const handlePageSizeChange = (event: SelectChangeEvent) => {
+    setFilters((prev) => ({ ...prev, size: event.target.value }));
+  };
 
   const getFormattedAmount = useCallback(
     (value?: number, classNames?: string) => {
@@ -165,7 +176,7 @@ export default function Orders() {
     router.push(pathname + "?" + params.toString());
   };
   const handleFilterChange = (newFilters: Filters) => {
-    setFilters((prev) => ({ page: prev.page, ...newFilters }));
+    setFilters((prev) => ({ page: prev.page, size: prev.size, ...newFilters }));
   };
   useEffect(() => {
     refetch();
@@ -179,7 +190,11 @@ export default function Orders() {
       (a, v) => ({ ...a, [v]: searchParams.get(v) }),
       {}
     );
-    setFilters((prev) => ({ page: prev.page, ...queryFilters }));
+    setFilters((prev) => ({
+      page: prev.page,
+      size: prev.size,
+      ...queryFilters,
+    }));
   }, [searchParams]);
 
   return (
@@ -380,7 +395,9 @@ export default function Orders() {
           }
           totalPages={data?.data?.totalPages}
           page={+(filters?.page || 0) + 1}
+          pageSize={+(filters?.size || 25)}
           handleChangePage={handleChangePage}
+          handlePageSizeChange={handlePageSizeChange}
           salesOrders
         />
         <Typography variant="caption">

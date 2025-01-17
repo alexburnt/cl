@@ -8,9 +8,11 @@ import React from "react";
 const TextViewer = ({
   inputDetails,
   valueKey,
+  createdBy,
 }: {
   inputDetails: InputDetails;
   valueKey: keyof Pick<InputDetails, "attachment" | "main_content">;
+  createdBy: string;
 }) => {
   return (
     <>
@@ -36,8 +38,9 @@ const TextViewer = ({
         }}
       >
         <Typography variant="body1">
-          {inputDetails?.channel}:{" "}
-          {inputDetails?.channel === "Email"
+          {inputDetails?.channel === "Manual order entry"
+            ? `${inputDetails?.channel} by ${createdBy}`
+            : inputDetails?.channel + " " + inputDetails?.channel === "Email"
             ? inputDetails?.email
             : inputDetails?.phone}
         </Typography>
