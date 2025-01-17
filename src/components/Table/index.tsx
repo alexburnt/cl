@@ -220,7 +220,9 @@ const Table = ({
                 onChange={handlePageSizeChange}
               >
                 {[25, 50, 75].map((v) => (
-                  <MenuItem value={v}>{v}</MenuItem>
+                  <MenuItem value={v} key={v}>
+                    {v}
+                  </MenuItem>
                 ))}
               </Select>
             </FormControl>
