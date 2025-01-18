@@ -23,6 +23,7 @@ interface AddNewItemProps {
   missingItemId?: string;
   inputItem?: string;
   validateReason?: string;
+  handleNewItem?: (item: any) => void;
 }
 type Item = {
   item_id: string;
@@ -35,6 +36,7 @@ const AddNewItem = ({
   missingItemId,
   inputItem,
   validateReason,
+  handleNewItem,
 }: AddNewItemProps) => {
   const params = useParams();
   const ref = useRef<HTMLDivElement>(null);
@@ -95,8 +97,9 @@ const AddNewItem = ({
         },
       },
       {
-        onSuccess: ({ display_message }) => {
+        onSuccess: ({ display_message, data }) => {
           toast.success(display_message);
+          handleNewItem?.({ ...data, new: true });
         },
         onError: (error) => {
           toast.error(

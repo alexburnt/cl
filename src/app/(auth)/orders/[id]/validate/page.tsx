@@ -50,7 +50,7 @@ const VerificationPage = () => {
   const [docCompare, setDocCompare] = useState<boolean>(false);
   const {
     data: order,
-    isLoading: orderLoading,
+    isFetching: orderLoading,
     isSuccess: orderSuccess,
   } = useSalesOrder(params.id as string);
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =

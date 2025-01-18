@@ -367,7 +367,7 @@ export const useUpdateSalesOrderItem = () => {
         data
       ),
     onSuccess: (_, { salesOrderId }) => {
-      queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      // queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
       queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {

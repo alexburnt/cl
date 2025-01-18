@@ -11,7 +11,11 @@ import { SalesOrder } from "@/app/types";
 import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
 import { SelectChangeEvent } from "@mui/material/Select";
-import { useCustomerItems, useUpdateSalesOrderItem } from "@/app/api";
+import {
+  useCustomerItems,
+  useSalesOrder,
+  useUpdateSalesOrderItem,
+} from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { Box, Typography } from "@mui/material";
 import { Spinner } from "@nextui-org/spinner";
@@ -55,6 +59,7 @@ const EditLineItem = ({
     price: "",
     uom: "",
   });
+  const { refetch } = useSalesOrder(salesOrderId, false);
   const {
     mutate: updateSalesOrderItem,
     isPending: updatingSalesOrderItem,
@@ -97,6 +102,7 @@ const EditLineItem = ({
         {
           onSuccess: ({ display_message }) => {
             toast.success(display_message);
+            refetch();
           },
           onError: (error) => {
             toast.error(

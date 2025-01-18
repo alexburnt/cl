@@ -5,7 +5,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { COLORS } from "@/app/Theme";
 import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
@@ -13,6 +13,8 @@ import PaginationItem from "@mui/material/PaginationItem";
 import AddNewItem from "../AddNewItem";
 import Row from "./row";
 import SalesOrderRow from "./salesOrderRow";
+import { SalesOrder } from "@/app/types";
+import { AnimatePresence, motion } from "framer-motion";
 import FormControl from "@mui/material/FormControl";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
@@ -75,16 +77,24 @@ const Table = ({
   salesOrders,
 }: ITable) => {
   const ref = useRef<HTMLTableElement>(null);
+  const [items, setItems] = useState<SalesOrder["line_items"]>([]);
 
+  const handleNewItem = (item: any) => {
+    setItems((prev) => [...prev, item]);
+  };
   useEffect(() => {
     if (!!ref.current) ref.current.scrollTop = 0;
   }, [data?.length]);
+  useEffect(() => {
+    if (data) {
+      setItems(data);
+    }
+  }, [data, isLoading]);
   return (
     <Stack gap={2}>
       <TableContainer
         sx={{
           borderRadius: 2,
-          overflow: "hidden",
           ...styles,
         }}
         ref={ref}
@@ -128,7 +138,7 @@ const Table = ({
             </TableRow>
           </TableHead>
           <TableBody>
-            {!data?.length ? (
+            {!items?.length ? (
               <TableRow>
                 <TableCell
                   colSpan={headers?.length}
@@ -147,7 +157,7 @@ const Table = ({
                 </TableCell>
               </TableRow>
             ) : (
-              data?.map((row, i, arr) =>
+              items?.map((row, i, arr) =>
                 salesOrders ? (
                   <SalesOrderRow
                     row={row}
@@ -173,16 +183,25 @@ const Table = ({
                 )
               )
             )}
-            {showAddNewItem && !!handleCloseAddNewItem && (
-              <TableRow>
-                <TableCell colSpan={headers.length}>
-                  <AddNewItem
-                    handleClose={handleCloseAddNewItem}
-                    customerId={customerId || ""}
-                  />
-                </TableCell>
-              </TableRow>
-            )}
+            <AnimatePresence>
+              {showAddNewItem && !!handleCloseAddNewItem && (
+                <motion.tr
+                  key="conditionalRow"
+                  initial={{ opacity: 0, y: -20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <TableCell colSpan={headers.length}>
+                    <AddNewItem
+                      handleClose={handleCloseAddNewItem}
+                      customerId={customerId || ""}
+                      handleNewItem={handleNewItem}
+                    />
+                  </TableCell>
+                </motion.tr>
+              )}
+            </AnimatePresence>
           </TableBody>
         </MuiTable>
       </TableContainer>
