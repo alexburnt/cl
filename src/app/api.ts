@@ -111,6 +111,7 @@ import {
   TABLE_VIEW,
   UOM,
   USERS,
+  VERIFY,
   VERIFY_EMAIL,
   VERSION1,
 } from "./utils/apiUrls";
@@ -506,6 +507,24 @@ export const useMarkAsValidated = () => {
     },
     onError: (error) => {
       console.error("Failed to mark as validate sales order item", error);
+    },
+  });
+};
+// verify order
+export const useOrderVerify = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ salesOrderId }: { salesOrderId: string }) =>
+      postData(
+        `${VERSION1 + COMPANY + SALES_ORDERS}/${salesOrderId}${VERIFY}`,
+        "PUT"
+      ),
+    onSuccess: (_, { salesOrderId }) => {
+      queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
+    },
+    onError: (error) => {
+      console.error("Failed to verify sales order", error);
     },
   });
 };

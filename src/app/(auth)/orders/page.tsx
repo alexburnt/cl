@@ -1,10 +1,12 @@
 "use client";
 import Table from "@/components/Table";
 import {
+  Box,
   Divider,
   SelectChangeEvent,
   Skeleton,
   Stack,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -21,6 +23,7 @@ import { motion } from "framer-motion";
 import Filter from "@/components/Filter";
 import { COLORS } from "@/app/Theme";
 import { useHelpers } from "@/app/hooks/useHelpers";
+import { SalesOrder } from "@/app/types";
 
 type Filters = {
   page?: string;
@@ -128,6 +131,27 @@ export default function Orders() {
       renderCell: ({ row }: { row: any }) => (
         <StatusChip status={row.status as keyof typeof Status} />
       ),
+    },
+    {
+      field: "reviewed",
+      width: 50,
+      styles: { paddingLeft: 0 },
+      renderCell: ({ row }: { row: SalesOrder }) => {
+        return (
+          row?.reviewed && (
+            <Tooltip
+              title={row?.reviewed_by ? `Reviewed by ${row?.reviewed_by}` : ""}
+            >
+              <Box
+                component="img"
+                className="bg-white min-w-5 w-5 min-h-5 h-5 rounded-full"
+                src={`/icons/success.png`}
+                sx={{ objectFit: "contain" }}
+              />
+            </Tooltip>
+          )
+        );
+      },
     },
   ];
   const handleChangePage = (

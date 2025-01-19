@@ -165,7 +165,7 @@ const Table = ({
                     headers={headers}
                     lastItem={i === arr.length - 1}
                     fontVariant={fontVariant}
-                    key={row.item_id}
+                    key={(row as unknown as SalesOrder)?.id}
                     classes={(newRow) => getRowClasses?.(newRow) || ""}
                     onClick={(newRow) => onRowClick?.(newRow, i)}
                   />
@@ -176,7 +176,7 @@ const Table = ({
                     headers={headers}
                     lastItem={i === arr.length - 1}
                     fontVariant={fontVariant}
-                    key={row.item_id}
+                    key={row?.item_id}
                     classes={getRowClasses?.(row) || ""}
                     onClick={() => onRowClick?.(row, i)}
                   />

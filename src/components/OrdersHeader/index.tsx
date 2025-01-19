@@ -12,7 +12,9 @@ import OrderDetailsPanel from "../OrderDetailsPanel";
 import Close from "@mui/icons-material/Close";
 import { COLORS } from "@/app/Theme";
 import { motion } from "framer-motion";
-import { alpha } from "@mui/material";
+import { alpha, Tooltip } from "@mui/material";
+import { useOrderVerify } from "@/app/api";
+import { toast } from "sonner";
 
 interface OrdersHeader {
   back?: boolean;
@@ -21,6 +23,10 @@ interface OrdersHeader {
   hasDelete?: boolean;
   handleDelete?: () => void;
   customerId?: string;
+  salesOrderId?: string;
+  reviewed?: boolean;
+  reviewed_by?: string;
+  show_review_icon?: boolean;
 }
 
 const OrdersHeader = ({
@@ -30,11 +36,33 @@ const OrdersHeader = ({
   hasDelete,
   handleDelete,
   customerId,
+  salesOrderId,
+  reviewed,
+  reviewed_by,
+  show_review_icon,
 }: OrdersHeader) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [panelOpen, setPanelOpen] = useState(false);
   const params = new URLSearchParams(searchParams.toString());
+  const { mutate: verify, isPending: verifying } = useOrderVerify();
+  const handleVerify = () => {
+    if (!!salesOrderId && !reviewed)
+      verify(
+        { salesOrderId },
+        {
+          onSuccess: ({ display_message }) => {
+            toast.success(display_message);
+          },
+          onError: (error) => {
+            toast.error(
+              (error as any).display_message || (error as any).internal_message
+            );
+            console.error("Failed to verify sales order item", error);
+          },
+        }
+      );
+  };
   return (
     <Stack direction={"row"} alignItems={"center"} gap={1}>
       {back && (
@@ -59,6 +87,25 @@ const OrdersHeader = ({
       <Stack direction={"row"} alignItems={"center"} gap={1}>
         <Typography variant="h6">{label}</Typography>
         {!!status && <StatusChip status={status} />}
+        {show_review_icon && !!salesOrderId && (
+          <Tooltip title={reviewed_by ? `Reviewed by ${reviewed_by}` : ""}>
+            <Button
+              className="bg-white min-w-7 w-7 min-h-7 h-7"
+              style={{ opacity: reviewed ? 0.8 : 1 }}
+              size="sm"
+              radius="full"
+              isIconOnly
+              onPress={handleVerify}
+              isLoading={verifying}
+            >
+              <Box
+                component="img"
+                src={`/icons/${reviewed ? "success" : "verify"}.png`}
+                sx={{ objectFit: "contain" }}
+              />
+            </Button>
+          </Tooltip>
+        )}
       </Stack>
       <Stack
         flex={1}

@@ -50,8 +50,10 @@ const VerificationPage = () => {
   const [docCompare, setDocCompare] = useState<boolean>(false);
   const {
     data: order,
-    isFetching: orderLoading,
+    isLoading: orderLoading,
+    isFetching: orderFetching,
     isSuccess: orderSuccess,
+    refetch: orderRefetch,
   } = useSalesOrder(params.id as string);
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
     useConfirmSalesOrder();
@@ -375,7 +377,7 @@ const VerificationPage = () => {
               <Stack sx={{ flex: 2 }}>
                 <Table
                   headers={docCompare ? minHeaders : headers}
-                  isLoading={orderLoading}
+                  isLoading={orderLoading || orderFetching}
                   data={order?.data?.line_items}
                   isPagination={false}
                   showAddNewItem={showAddNewItem}
@@ -398,6 +400,7 @@ const VerificationPage = () => {
                         missingItemId={id}
                         inputItem={name}
                         validateReason="Item not found"
+                        orderRefetch={orderRefetch}
                       />
                     ))}
                   </Stack>

@@ -133,6 +133,10 @@ const OrderPage = () => {
         hasDelete={data?.data?.status === "LOGGED"}
         handleDelete={() => onOpen()}
         customerId={data?.data?.customer_id}
+        salesOrderId={data?.data?.id}
+        show_review_icon={data?.data?.show_review_icon || false}
+        reviewed={data?.data?.reviewed || false}
+        reviewed_by={data?.data?.reviewed_by || ""}
       />
       <Stack>
         {!!data?.data?.cancelled_reason && (
