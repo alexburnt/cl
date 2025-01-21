@@ -31,6 +31,7 @@ const iconsMeta = {
     icon: "/images/activity/customer_validation.png",
   },
   ORDER_VALIDATION_REQUIRED: { icon: "/images/activity/validation_needed.png" },
+  ORDER_VERIFIED: { icon: "/images/activity/reviewed.png" },
 };
 const Activity = ({ activities }: { activities: IActivity[] }) => {
   return (

@@ -119,7 +119,15 @@ const VerificationPage = () => {
       headerStyles: {
         fontSize: 14,
       },
-      renderCell: ({ row }: { row: SalesOrder["line_items"][number] }) => (
+      renderCell: ({
+        row,
+        i: _,
+        mounted,
+      }: {
+        row: SalesOrder["line_items"][number] & { new: boolean };
+        i: number;
+        mounted: boolean;
+      }) => (
         <Stack>
           <Stack direction="row" gap={1} alignItems="center">
             {row.validation_needed ? (
@@ -140,14 +148,14 @@ const VerificationPage = () => {
               {row.description}
             </Typography>
           </Stack>
-          <Typography
-            variant="caption"
+          <p
             className="italic"
-            fontWeight={400}
-            color="GrayText"
+            style={{ fontWeight: 400, fontSize: 12, color: "#808080" }}
           >
-            Ordered: {row.input_text}
-          </Typography>
+            {row?.new && !mounted
+              ? "Recently added item"
+              : `Ordered: ${row.input_text || ""}`}
+          </p>
 
           {!!row.special_notes && (
             <Typography
