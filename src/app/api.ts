@@ -41,6 +41,8 @@ const apiFetch = async (endpoint: string, options?: any) => {
     if (!response.ok) {
       const error = await response.json();
       if (error.http_status === "UNAUTHORIZED") {
+        const currentPath = location.pathname + location.search;
+        sessionStorage.setItem("redirectPath", currentPath);
         window.location.href = "/login";
       }
       throw error;
@@ -109,6 +111,7 @@ import {
   TABLE_VIEW,
   UOM,
   USERS,
+  VERIFY,
   VERIFY_EMAIL,
   VERSION1,
 } from "./utils/apiUrls";
@@ -365,7 +368,7 @@ export const useUpdateSalesOrderItem = () => {
         data
       ),
     onSuccess: (_, { salesOrderId }) => {
-      queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      // queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
       queryClient.invalidateQueries({ queryKey: ["activities"] });
     },
     onError: (error) => {
@@ -507,6 +510,24 @@ export const useMarkAsValidated = () => {
     },
   });
 };
+// verify order
+export const useOrderVerify = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ salesOrderId }: { salesOrderId: string }) =>
+      postData(
+        `${VERSION1 + COMPANY + SALES_ORDERS}/${salesOrderId}${VERIFY}`,
+        "PUT"
+      ),
+    onSuccess: (_, { salesOrderId }) => {
+      queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+      queryClient.invalidateQueries({ queryKey: ["activities"] });
+    },
+    onError: (error) => {
+      console.error("Failed to verify sales order", error);
+    },
+  });
+};
 // activities
 export const useActivities = (id: string) => {
   return useQuery<
@@ -523,17 +544,24 @@ export const useActivities = (id: string) => {
   });
 };
 // customer history
-export const useCustomerHistory = (id: string) => {
+export const useCustomerHistory = ({
+  salesOrderId,
+  customerId,
+}: {
+  salesOrderId: string;
+  customerId: string;
+}) => {
   return useQuery<IResponse<SalesOrder[]>>({
-    queryKey: ["customerhistory", id],
+    queryKey: ["customerhistory", salesOrderId, customerId],
     queryFn: () =>
       getData(
         VERSION1 +
           COMPANY +
           SALES_ORDERS +
+          `/${salesOrderId}` +
           RECENT_SALES_ORDERS +
           CUSTOMERS +
-          `/${id}`
+          `/${customerId}`
       ),
     refetchOnWindowFocus: false,
     enabled: false,

@@ -15,12 +15,14 @@ interface IAttachmentViewer {
   docCompare: boolean;
   inputDetails?: SalesOrder["input_details"];
   style?: any;
+  createdBy?: string;
 }
 
 const AttachmentViewer = ({
   docCompare,
   inputDetails,
   style,
+  createdBy,
 }: IAttachmentViewer) => {
   const [activeTab, setActiveTab] = useState<"attachment" | "main_content">(
     "attachment"
@@ -119,7 +121,11 @@ const AttachmentViewer = ({
               {inputDetails?.attachment?.type === "PDF" ? (
                 <PDFViewer url={inputDetails?.attachment?.url} />
               ) : inputDetails?.attachment?.type === "TEXT" ? (
-                <TextViewer inputDetails={inputDetails} valueKey="attachment" />
+                <TextViewer
+                  inputDetails={inputDetails}
+                  valueKey="attachment"
+                  createdBy={createdBy || ""}
+                />
               ) : inputDetails?.attachment?.type === "AUDIO" ? (
                 <AudioViewer
                   url={inputDetails?.attachment?.url}
@@ -176,6 +182,7 @@ const AttachmentViewer = ({
               ) : inputDetails?.main_content?.type === "TEXT" ? (
                 <TextViewer
                   inputDetails={inputDetails}
+                  createdBy={createdBy || ""}
                   valueKey="main_content"
                 />
               ) : inputDetails?.main_content?.type === "AUDIO" ? (

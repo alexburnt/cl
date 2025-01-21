@@ -2,6 +2,9 @@ import React, { useEffect, useState } from "react";
 import { Autocomplete, AutocompleteItem } from "@nextui-org/autocomplete";
 import { useCustomers } from "@/app/api";
 import { Customer } from "@/app/types";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import { COLORS } from "@/app/Theme";
 
 interface ICustomerAutocomplete {
   props?: any;
@@ -52,7 +55,14 @@ const CustomersAutocomplete = ({ props }: ICustomerAutocomplete) => {
       {...props}
     >
       {(customer: Customer) => (
-        <AutocompleteItem key={customer.id}>{customer.name}</AutocompleteItem>
+        <AutocompleteItem key={customer.id} textValue={customer.name}>
+          <Stack flex={1} alignItems="flex-start">
+            <Typography variant="body2">{customer.name}</Typography>
+            <Typography variant="caption" sx={{ color: COLORS.GREY_TEXT }}>
+              {customer.name_with_account_number}
+            </Typography>
+          </Stack>
+        </AutocompleteItem>
       )}
     </Autocomplete>
   );

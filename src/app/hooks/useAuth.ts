@@ -9,6 +9,10 @@ export const useAuth = () => {
   const isAuthenticated = !!access_token;
   const { getValue: getMetaData } = useLocalStorage("metaData");
   const { getValue: getActiveCompany } = useLocalStorage("activeCompany");
+  const storeRedirectPath = () => {
+    const currentPath = location.pathname + location.search;
+    sessionStorage.setItem("redirectPath", currentPath);
+  };
 
   useEffect(() => {
     const metaData = getMetaData();
@@ -21,5 +25,6 @@ export const useAuth = () => {
   return {
     isAuthenticated,
     isLoading,
+    storeRedirectPath,
   };
 };

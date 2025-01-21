@@ -29,7 +29,9 @@ const OrderPage = () => {
   const [docCompare, setDocCompare] = useState<boolean>(false);
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
-  const { data, isLoading, isSuccess } = useSalesOrder(params.id as string);
+  const { data, isLoading, isFetching, isSuccess } = useSalesOrder(
+    params.id as string
+  );
   const headers = [
     {
       field: "",
@@ -131,6 +133,10 @@ const OrderPage = () => {
         hasDelete={data?.data?.status === "LOGGED"}
         handleDelete={() => onOpen()}
         customerId={data?.data?.customer_id}
+        salesOrderId={data?.data?.id}
+        show_review_icon={data?.data?.show_review_icon || false}
+        reviewed={data?.data?.reviewed || false}
+        reviewed_by={data?.data?.reviewed_by || ""}
       />
       <Stack>
         {!!data?.data?.cancelled_reason && (
@@ -179,13 +185,14 @@ const OrderPage = () => {
               <AttachmentViewer
                 inputDetails={inputDetails}
                 docCompare={docCompare}
+                createdBy={data?.data?.created_by}
               />
             </Collapse>
           </Box>
           <Stack sx={{ flex: 2 }}>
             <Table
               headers={docCompare ? minHeaders : headers}
-              isLoading={isLoading}
+              isLoading={isLoading || isFetching}
               data={data?.data?.line_items}
               isPagination={false}
             />

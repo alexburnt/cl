@@ -6,7 +6,7 @@ import {
   ModalHeader,
 } from "@nextui-org/modal";
 import { useEffect } from "react";
-import { useDeleteSalesOrderItem } from "@/app/api";
+import { useDeleteSalesOrderItem, useSalesOrder } from "@/app/api";
 import { toast } from "sonner";
 
 interface DeleteItemProps {
@@ -20,6 +20,7 @@ const DeleteLineItem = ({
   salesOrderId,
   onClose,
 }: DeleteItemProps) => {
+  const { refetch } = useSalesOrder(salesOrderId, false);
   const {
     mutate: deleteLineItem,
     isPending: deletingLineItem,
@@ -31,6 +32,7 @@ const DeleteLineItem = ({
       {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
+          refetch();
         },
         onError: (error) => {
           toast.error(

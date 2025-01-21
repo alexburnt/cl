@@ -1,6 +1,14 @@
 "use client";
 import Table from "@/components/Table";
-import { Divider, Skeleton, Stack, Typography } from "@mui/material";
+import {
+  Box,
+  Divider,
+  SelectChangeEvent,
+  Skeleton,
+  Stack,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Add, Circle } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
@@ -15,9 +23,11 @@ import { motion } from "framer-motion";
 import Filter from "@/components/Filter";
 import { COLORS } from "@/app/Theme";
 import { useHelpers } from "@/app/hooks/useHelpers";
+import { SalesOrder } from "@/app/types";
 
 type Filters = {
   page?: string;
+  size?: string;
   status?: keyof typeof Status;
   customer_id?: string;
   start_date?: string;
@@ -37,6 +47,7 @@ export default function Orders() {
   ] = useAppContext();
   const [filters, setFilters] = useState<Filters>({
     page: "0",
+    size: "25",
     ...Array.from(searchParams.keys()).reduce(
       (a, v) => ({ ...a, [v]: searchParams.get(v) }),
       {}
@@ -121,12 +132,36 @@ export default function Orders() {
         <StatusChip status={row.status as keyof typeof Status} />
       ),
     },
+    {
+      field: "reviewed",
+      width: 50,
+      styles: { paddingLeft: 0 },
+      renderCell: ({ row }: { row: SalesOrder }) => {
+        return (
+          row?.reviewed && (
+            <Tooltip
+              title={row?.reviewed_by ? `Reviewed by ${row?.reviewed_by}` : ""}
+            >
+              <Box
+                component="img"
+                className="bg-white min-w-5 w-5 min-h-5 h-5 rounded-full"
+                src={`/icons/success.png`}
+                sx={{ objectFit: "contain" }}
+              />
+            </Tooltip>
+          )
+        );
+      },
+    },
   ];
   const handleChangePage = (
     _event: React.ChangeEvent<unknown>,
     newPage: number
   ) => {
     setFilters((prev) => ({ ...prev, page: (newPage - 1).toString() }));
+  };
+  const handlePageSizeChange = (event: SelectChangeEvent) => {
+    setFilters((prev) => ({ ...prev, size: event.target.value }));
   };
 
   const getFormattedAmount = useCallback(
@@ -165,7 +200,7 @@ export default function Orders() {
     router.push(pathname + "?" + params.toString());
   };
   const handleFilterChange = (newFilters: Filters) => {
-    setFilters((prev) => ({ page: prev.page, ...newFilters }));
+    setFilters((prev) => ({ page: prev.page, size: prev.size, ...newFilters }));
   };
   useEffect(() => {
     refetch();
@@ -179,7 +214,11 @@ export default function Orders() {
       (a, v) => ({ ...a, [v]: searchParams.get(v) }),
       {}
     );
-    setFilters((prev) => ({ page: prev.page, ...queryFilters }));
+    setFilters((prev) => ({
+      page: prev.page,
+      size: prev.size,
+      ...queryFilters,
+    }));
   }, [searchParams]);
 
   return (
@@ -254,24 +293,51 @@ export default function Orders() {
                 alignItems="center"
                 justifyContent="center"
                 gap={1}
-                sx={{ color: COLORS.ORANGE_COLOR }}
+                sx={{
+                  color: (theme) =>
+                    !highlights?.data?.pending_validation_orders_this_week
+                      ? theme.palette.secondary.main
+                      : COLORS.ORANGE_COLOR,
+                }}
               >
                 {highlightsLoading ? (
                   <Skeleton variant="circular" width={20} height={20} />
                 ) : (
                   <>
-                    <Circle sx={{ color: COLORS.ORANGE_COLOR, fontSize: 16 }} />
+                    <Circle
+                      sx={{
+                        color: !highlights?.data
+                          ?.pending_validation_orders_this_week
+                          ? COLORS.BLUE_COLOR
+                          : COLORS.ORANGE_COLOR,
+                        fontSize: 16,
+                      }}
+                    />
                     {highlights?.data?.pending_validation_orders_this_week}
                   </>
                 )}
               </Typography>
-              <Typography variant="caption" sx={{ color: COLORS.ORANGE_COLOR }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: (theme) =>
+                    !highlights?.data?.pending_validation_orders_this_week
+                      ? theme.palette.secondary.main
+                      : COLORS.ORANGE_COLOR,
+                }}
+              >
                 PENDING VALIDATION
               </Typography>
               <Typography
                 variant="caption"
                 textAlign="center"
-                sx={{ color: COLORS.ORANGE_COLOR, lineHeight: 1 }}
+                sx={{
+                  color: (theme) =>
+                    !highlights?.data?.pending_validation_orders_this_week
+                      ? theme.palette.secondary.main
+                      : COLORS.ORANGE_COLOR,
+                  lineHeight: 1,
+                }}
               >
                 (Last 7 days)
               </Typography>
@@ -353,7 +419,9 @@ export default function Orders() {
           }
           totalPages={data?.data?.totalPages}
           page={+(filters?.page || 0) + 1}
+          pageSize={+(filters?.size || 25)}
           handleChangePage={handleChangePage}
+          handlePageSizeChange={handlePageSizeChange}
           salesOrders
         />
         <Typography variant="caption">

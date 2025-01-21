@@ -23,6 +23,8 @@ interface AddNewItemProps {
   missingItemId?: string;
   inputItem?: string;
   validateReason?: string;
+  handleNewItem?: (item: any) => void;
+  orderRefetch?: () => void;
 }
 type Item = {
   item_id: string;
@@ -35,6 +37,8 @@ const AddNewItem = ({
   missingItemId,
   inputItem,
   validateReason,
+  handleNewItem,
+  orderRefetch,
 }: AddNewItemProps) => {
   const params = useParams();
   const ref = useRef<HTMLDivElement>(null);
@@ -95,8 +99,11 @@ const AddNewItem = ({
         },
       },
       {
-        onSuccess: ({ display_message }) => {
+        onSuccess: ({ display_message, data }) => {
           toast.success(display_message);
+          if (!!missingItemId) {
+            orderRefetch?.();
+          } else handleNewItem?.({ ...data, new: true });
         },
         onError: (error) => {
           toast.error(

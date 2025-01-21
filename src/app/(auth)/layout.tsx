@@ -12,10 +12,11 @@ export default function Layout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, storeRedirectPath } = useAuth();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
+      storeRedirectPath();
       redirect("/login");
     }
   }, [isLoading, isAuthenticated]);

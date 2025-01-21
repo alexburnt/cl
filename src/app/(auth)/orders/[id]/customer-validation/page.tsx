@@ -49,8 +49,12 @@ const CustomerValidationPage = () => {
             flex: 1,
           }}
         >
-          <Stack>
-            <AttachmentViewer inputDetails={inputDetails} docCompare={true} />
+          <Stack sx={{ width: "40%", overflow: "hidden" }}>
+            <AttachmentViewer
+              inputDetails={inputDetails}
+              docCompare={true}
+              createdBy={order?.data?.created_by}
+            />
           </Stack>
           <CustomerUnavailable
             salesOrder_id={order?.data?.id || ""}

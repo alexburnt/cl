@@ -49,7 +49,9 @@ const VerificationPage = () => {
   const {
     data: order,
     isLoading: orderLoading,
+    isFetching: orderFetching,
     isSuccess: orderSuccess,
+    refetch: orderRefetch,
   } = useSalesOrder(params.id as string);
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
     useConfirmSalesOrder();
@@ -309,6 +311,10 @@ const VerificationPage = () => {
           onOpen();
         }}
         customerId={order?.data?.customer_id}
+        salesOrderId={order?.data?.id}
+        show_review_icon={order?.data?.show_review_icon || false}
+        reviewed={order?.data?.reviewed || false}
+        reviewed_by={order?.data?.reviewed_by || ""}
       />
       <Stack>
         {!!order?.data?.failure_reason && (
@@ -355,13 +361,14 @@ const VerificationPage = () => {
               <AttachmentViewer
                 inputDetails={inputDetails}
                 docCompare={docCompare}
+                createdBy={order?.data?.created_by}
               />
             </Collapse>
           </Box>
           <Stack sx={{ flex: 2 }}>
             <Table
               headers={docCompare ? minHeaders : headers}
-              isLoading={orderLoading}
+              isLoading={orderLoading || orderFetching}
               data={order?.data?.line_items}
               isPagination={false}
               showAddNewItem={showAddNewItem}
@@ -384,6 +391,7 @@ const VerificationPage = () => {
                     missingItemId={id}
                     inputItem={name}
                     validateReason="Item not found"
+                    orderRefetch={orderRefetch}
                   />
                 ))}
               </Stack>

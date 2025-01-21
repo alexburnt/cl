@@ -1,7 +1,8 @@
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import React from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import React, { useEffect, useState } from "react";
 type IRow = {
   headers: any[];
   row: any;
@@ -36,8 +37,20 @@ const Row = ({
   rowIndex,
   fontVariant,
 }: IRow) => {
-  return (
-    <TableRow className={classes} onClick={onClick}>
+  const [mounted, setMounted] = useState(false);
+  const animate = {
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.5, delay: 0.4 },
+  };
+  useEffect(() => {
+    setTimeout(() => {
+      setMounted(true);
+    }, 1000);
+  }, []);
+
+  const Cell = () => (
+    <>
       {headers?.map(({ field, renderCell, styles }, index) => (
         <TableCell
           key={field + index}
@@ -70,6 +83,23 @@ const Row = ({
           )}
         </TableCell>
       ))}
+    </>
+  );
+  return row?.new && !mounted ? (
+    <AnimatePresence>
+      <motion.tr
+        layout
+        key={row.item_id}
+        className={classes}
+        onClick={onClick}
+        {...animate}
+      >
+        <Cell />
+      </motion.tr>
+    </AnimatePresence>
+  ) : (
+    <TableRow className={classes} onClick={onClick}>
+      <Cell />
     </TableRow>
   );
 };

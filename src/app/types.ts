@@ -159,11 +159,11 @@ export interface SalesOrderItem {
 }
 export interface SalesOrder {
   id: string;
+  created_by: string;
   customer_id: string;
   customer_account_number: string;
   customer_email: string[];
   customer_phone: string[];
-  sales_order_id: string;
   sales_order_number: string;
   purchase_order_number: string;
   sales_order_date: string;
@@ -174,6 +174,9 @@ export interface SalesOrder {
   status: keyof typeof Status;
   price_details: PriceDetails;
   validated: boolean;
+  reviewed: boolean;
+  reviewed_by: string;
+  show_review_icon: boolean;
   line_items: (SalesOrderItem & {
     line_item_suggestions: SalesOrderItem[];
     validation_needed: boolean;

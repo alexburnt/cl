@@ -37,6 +37,10 @@ const OrderDetailsPanel = ({
   const [activeTab, setActiveTab] = useState(1);
   const changeActiveTab = (value: number) => setActiveTab(value);
   const { data, isFetching } = useActivities(params.id as string);
+  const handleClose = () => {
+    setActiveTab(1);
+    onClose();
+  };
   return (
     <DrawerContainer anchor="right" open={open}>
       {isFetching && <Loader />}
@@ -54,9 +58,9 @@ const OrderDetailsPanel = ({
             radius="full"
             className="bg-slate-100 -mt-1.5"
             isIconOnly
-            onPress={onClose}
+            onPress={handleClose}
           >
-            <Close fontSize="small" onClick={onClose} />
+            <Close fontSize="small" onClick={handleClose} />
           </Button>
         </Stack>
         {/* Buttons */}
@@ -103,7 +107,11 @@ const OrderDetailsPanel = ({
         {activeTab === 1 ? (
           <Activity activities={data?.data?.activities || []} />
         ) : (
-          <History open={open} customerId={customerId} />
+          <History
+            open={open}
+            customerId={customerId}
+            salesOrderId={params.id as string}
+          />
         )}
       </Stack>
     </DrawerContainer>

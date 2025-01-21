@@ -40,7 +40,9 @@ const Login = () => {
                 router.push("/email-verification");
                 break;
               default:
-                router.push("/");
+                const route = sessionStorage.getItem("redirectPath");
+                sessionStorage.removeItem("redirectPath");
+                router.push(route || "/");
                 break;
             }
           },
