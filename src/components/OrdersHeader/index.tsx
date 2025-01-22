@@ -90,7 +90,9 @@ const OrdersHeader = ({
         {show_review_icon && !!salesOrderId && (
           <Tooltip title={reviewed_by ? `Reviewed by ${reviewed_by}` : ""}>
             <Button
-              className="bg-white min-w-7 w-7 min-h-7 h-7 hover:scale-110"
+              className={`bg-white min-w-7 w-7 min-h-7 h-7 ${
+                reviewed_by ? "" : "hover:scale-110"
+              }`}
               style={{ opacity: reviewed ? 0.8 : 1 }}
               size="sm"
               radius="full"

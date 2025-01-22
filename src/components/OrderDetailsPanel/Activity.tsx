@@ -69,6 +69,7 @@ const Activity = ({ activities }: { activities: IActivity[] }) => {
                     src={
                       iconsMeta[activity?.type as keyof typeof iconsMeta]?.icon
                     }
+                    sx={{ objectFit: "contain" }}
                   />
                 </TimelineDot>
                 {index < activities.length - 1 && (

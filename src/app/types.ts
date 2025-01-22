@@ -183,6 +183,7 @@ export interface SalesOrder {
     validation_reason: string;
     input_text: string;
     special_notes: string;
+    newly_added: boolean;
   })[];
   shipping_address: string;
   input_details: InputDetails;
