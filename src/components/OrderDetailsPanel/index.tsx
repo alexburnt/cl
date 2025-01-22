@@ -29,7 +29,7 @@ const OrderDetailsPanel = ({
   open,
   onClose,
 }: {
-  customerId: string;
+  customerId?: string;
   open: boolean;
   onClose: () => void;
 }) => {
@@ -89,29 +89,33 @@ const OrderDetailsPanel = ({
               priority={true}
             />
           </Button>
-          <Button
-            size="md"
-            radius="full"
-            className="bg-primary-light"
-            isIconOnly
-            onPress={() => changeActiveTab(2)}
-          >
-            <HistoryIcon
-              fontSize="medium"
-              sx={{
-                color: activeTab === 2 ? COLORS.GREEN_COLOR : "gray",
-              }}
-            />
-          </Button>
+          {!!customerId && (
+            <Button
+              size="md"
+              radius="full"
+              className="bg-primary-light"
+              isIconOnly
+              onPress={() => changeActiveTab(2)}
+            >
+              <HistoryIcon
+                fontSize="medium"
+                sx={{
+                  color: activeTab === 2 ? COLORS.GREEN_COLOR : "gray",
+                }}
+              />
+            </Button>
+          )}
         </Stack>
         {activeTab === 1 ? (
           <Activity activities={data?.data?.activities || []} />
         ) : (
-          <History
-            open={open}
-            customerId={customerId}
-            salesOrderId={params.id as string}
-          />
+          !!customerId && (
+            <History
+              open={open}
+              customerId={customerId}
+              salesOrderId={params.id as string}
+            />
+          )
         )}
       </Stack>
     </DrawerContainer>

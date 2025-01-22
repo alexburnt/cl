@@ -24,6 +24,7 @@ export interface User {
     tenant_id: string;
     tenant_identifier: string;
     company_name: string;
+    company_logo: string;
     time_zone_offset: string;
     currency: string;
     country: string;

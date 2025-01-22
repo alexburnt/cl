@@ -176,25 +176,21 @@ const OrdersHeader = ({
             </Button> */}
           </>
         )}
-        {!!customerId && (
-          <Button
-            className="bg-white border-none opacity-50 hover:opacity:100"
-            isIconOnly
-            size="sm"
-            radius="full"
-            onClick={() => setPanelOpen(true)}
-          >
-            <MoreVert />
-          </Button>
-        )}
+        <Button
+          className="bg-white border-none opacity-50 hover:opacity:100"
+          isIconOnly
+          size="sm"
+          radius="full"
+          onClick={() => setPanelOpen(true)}
+        >
+          <MoreVert />
+        </Button>
       </Stack>
-      {customerId && (
-        <OrderDetailsPanel
-          open={panelOpen}
-          customerId={customerId}
-          onClose={() => setPanelOpen(false)}
-        />
-      )}
+      <OrderDetailsPanel
+        open={panelOpen}
+        customerId={customerId}
+        onClose={() => setPanelOpen(false)}
+      />
     </Stack>
   );
 };
