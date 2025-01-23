@@ -27,6 +27,7 @@ import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import { useHelpers } from "@/app/hooks/useHelpers";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
+import { Spinner } from "@nextui-org/spinner";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -48,6 +49,7 @@ const VerificationPage = () => {
   const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
   const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
   const [docCompare, setDocCompare] = useState<boolean>(false);
+  const [validatingId, setValidatingId] = useState("");
   const {
     data: order,
     isLoading: orderLoading,
@@ -57,7 +59,8 @@ const VerificationPage = () => {
   } = useSalesOrder(params.id as string);
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
     useConfirmSalesOrder();
-  const { mutate: markValidate } = useMarkAsValidated();
+  const { mutate: markValidate, isPending: markingValidate } =
+    useMarkAsValidated();
 
   const handleConfirm = () => {
     confirmSalesOrder(params.id as string, {
@@ -80,7 +83,14 @@ const VerificationPage = () => {
     setShowAddNewItem(false);
   };
   const markAsValidated = (line_item_id: string) => {
-    markValidate({ salesOrderId: params.id as string, line_item_id });
+    markValidate(
+      { salesOrderId: params.id as string, line_item_id },
+      {
+        onSuccess: () => {
+          setValidatingId("");
+        },
+      }
+    );
   };
   useEffect(() => {
     if (orderSuccess) {
@@ -279,14 +289,19 @@ const VerificationPage = () => {
               onClick={(e) => {
                 (e.target as HTMLElement).classList.add("opacity-50");
                 markAsValidated(row.line_item_id);
+                setValidatingId(row.line_item_id);
               }}
             >
-              <CheckOutlined
-                fontSize="small"
-                sx={{
-                  color: (theme) => theme.palette.common.white,
-                }}
-              />
+              {markingValidate && validatingId === row.line_item_id ? (
+                <Spinner size="sm" />
+              ) : (
+                <CheckOutlined
+                  fontSize="small"
+                  sx={{
+                    color: (theme) => theme.palette.common.white,
+                  }}
+                />
+              )}
             </IconButton>
           )}
           <Button

@@ -91,7 +91,7 @@ const OrdersHeader = ({
           <Tooltip title={reviewed_by ? `Reviewed by ${reviewed_by}` : ""}>
             <Button
               className={`bg-white min-w-7 w-7 min-h-7 h-7 ${
-                reviewed_by ? "" : "hover:scale-110"
+                reviewed_by ? "" : "hover:scale-110 hover:shadow-md"
               }`}
               style={{ opacity: reviewed ? 0.8 : 1 }}
               size="sm"
@@ -161,36 +161,27 @@ const OrdersHeader = ({
                 </Button>
               </motion.div>
             </motion.div>
-            {/* <Button
-              className="bg-white border opacity-50 hover:opacity:100 h-7"
-              style={{
-                color: COLORS.ORANGE_COLOR,
-                borderColor: COLORS.ORANGE_COLOR,
-              }}
-              size="sm"
-              radius="full"
-              onClick={handleDelete}
-            >
-              Cancel order
-              <Close fontSize="small" sx={{ width: "16px", height: "16px" }} />
-            </Button> */}
           </>
         )}
-        <Button
-          className="bg-white border-none opacity-50 hover:opacity:100"
-          isIconOnly
-          size="sm"
-          radius="full"
-          onClick={() => setPanelOpen(true)}
-        >
-          <MoreVert />
-        </Button>
+        {!!status && (
+          <Button
+            className="bg-white border-none opacity-50 hover:opacity:100"
+            isIconOnly
+            size="sm"
+            radius="full"
+            onClick={() => setPanelOpen(true)}
+          >
+            <MoreVert />
+          </Button>
+        )}
       </Stack>
-      <OrderDetailsPanel
-        open={panelOpen}
-        customerId={customerId}
-        onClose={() => setPanelOpen(false)}
-      />
+      {!!status && (
+        <OrderDetailsPanel
+          open={panelOpen}
+          customerId={customerId}
+          onClose={() => setPanelOpen(false)}
+        />
+      )}
     </Stack>
   );
 };
