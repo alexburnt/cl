@@ -103,7 +103,7 @@ const AddNewItem = ({
           toast.success(display_message);
           if (!!missingItemId) {
             orderRefetch?.();
-          } else handleNewItem?.({ ...data, new: true });
+          } else handleNewItem?.({ ...data, new: true, newly_added: true });
         },
         onError: (error) => {
           toast.error(

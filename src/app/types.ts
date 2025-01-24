@@ -24,6 +24,7 @@ export interface User {
     tenant_id: string;
     tenant_identifier: string;
     company_name: string;
+    company_logo: string;
     time_zone_offset: string;
     currency: string;
     country: string;
@@ -183,6 +184,7 @@ export interface SalesOrder {
     validation_reason: string;
     input_text: string;
     special_notes: string;
+    newly_added: boolean;
   })[];
   shipping_address: string;
   input_details: InputDetails;

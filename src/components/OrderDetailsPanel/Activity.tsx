@@ -31,6 +31,7 @@ const iconsMeta = {
     icon: "/images/activity/customer_validation.png",
   },
   ORDER_VALIDATION_REQUIRED: { icon: "/images/activity/validation_needed.png" },
+  ORDER_VERIFIED: { icon: "/icons/success.png" },
 };
 const Activity = ({ activities }: { activities: IActivity[] }) => {
   return (
@@ -52,7 +53,7 @@ const Activity = ({ activities }: { activities: IActivity[] }) => {
           }}
         >
           {activities?.map((activity, index: number) => (
-            <TimelineItem key={activity.activity_date_time}>
+            <TimelineItem key={activity.activity_date_time + activity.activity}>
               <TimelineSeparator>
                 <TimelineDot
                   sx={{
@@ -68,6 +69,7 @@ const Activity = ({ activities }: { activities: IActivity[] }) => {
                     src={
                       iconsMeta[activity?.type as keyof typeof iconsMeta]?.icon
                     }
+                    sx={{ objectFit: "contain" }}
                   />
                 </TimelineDot>
                 {index < activities.length - 1 && (
@@ -139,7 +141,7 @@ const Activity = ({ activities }: { activities: IActivity[] }) => {
                     <Typography
                       variant="caption"
                       lineHeight={1.15}
-                      className="text-slate-300"
+                      className="text-slate-400"
                     >
                       {item.code}
                     </Typography>
@@ -147,7 +149,7 @@ const Activity = ({ activities }: { activities: IActivity[] }) => {
                       <Typography
                         variant="caption"
                         lineHeight={1.15}
-                        className="text-slate-300"
+                        className="text-slate-400"
                       >
                         Qt: {item.quantity}
                       </Typography>

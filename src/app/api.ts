@@ -434,8 +434,9 @@ export const useConfirmSalesOrder = () => {
   return useMutation({
     mutationFn: (id: string) =>
       postData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}${CONFIRM}`, "PUT"),
-    onSuccess: () => {
+    onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: ["saleorders"] });
+      queryClient.invalidateQueries({ queryKey: ["saleorder", id] });
     },
     onError: (error) => {
       console.error("Failed to create sales order", error);

@@ -1,3 +1,5 @@
+import { COLORS } from "@/app/Theme";
+import { alpha } from "@mui/material";
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
@@ -39,14 +41,23 @@ const Row = ({
 }: IRow) => {
   const [mounted, setMounted] = useState(false);
   const animate = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.5, delay: 0.4 },
+    initial: {
+      opacity: 0,
+      y: 20,
+      backgroundColor: alpha(COLORS.GREEN_COLOR, 0.1),
+    },
+    animate: { opacity: 1, y: 0, backgroundColor: "white" },
+    transition: {
+      y: { delay: 0.4, duration: 0.5 },
+      opacity: { delay: 0.4, duration: 0.5 },
+      backgroundColor: { delay: 5, duration: 5, ease: ["easeIn", "easeOut"] },
+    },
   };
   useEffect(() => {
-    setTimeout(() => {
-      setMounted(true);
-    }, 1000);
+    if (row?.new)
+      setTimeout(() => {
+        setMounted(true);
+      }, 5000);
   }, []);
 
   const Cell = () => (
@@ -77,6 +88,7 @@ const Row = ({
             renderCell?.({
               row,
               i: rowIndex,
+              mounted,
             })
           ) : (
             <Typography variant={fontVariant}>{row[field]}</Typography>
