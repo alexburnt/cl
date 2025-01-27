@@ -128,15 +128,10 @@ const OrderPage = () => {
     <>
       <OrdersHeader
         label="Sales order details"
-        status={data?.data?.status as keyof typeof Status}
         back
         hasDelete={data?.data?.status === "LOGGED"}
         handleDelete={() => onOpen()}
-        customerId={data?.data?.customer_id}
-        salesOrderId={data?.data?.id}
-        show_review_icon={data?.data?.show_review_icon || false}
-        reviewed={data?.data?.reviewed || false}
-        reviewed_by={data?.data?.reviewed_by || ""}
+        order={data?.data}
       />
       <Stack>
         {!!data?.data?.cancelled_reason && (

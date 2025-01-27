@@ -303,18 +303,13 @@ const VerificationPage = () => {
     <>
       <OrdersHeader
         label="Order validation"
-        status={order?.data?.status as keyof typeof Status}
         back
         hasDelete
         handleDelete={() => {
           setModalMode("deleteorder");
           onOpen();
         }}
-        customerId={order?.data?.customer_id}
-        salesOrderId={order?.data?.id}
-        show_review_icon={order?.data?.show_review_icon || false}
-        reviewed={order?.data?.reviewed || false}
-        reviewed_by={order?.data?.reviewed_by || ""}
+        order={order?.data}
       />
       <Stack>
         {!!order?.data?.failure_reason && (

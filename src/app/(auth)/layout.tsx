@@ -6,6 +6,7 @@ import { useAuth } from "../hooks/useAuth";
 import { redirect } from "next/navigation";
 import { useEffect } from "react";
 import { Toaster } from "sonner";
+import FullScreenOverlay from "@/components/FullScreenOverlay";
 
 export default function Layout({
   children,
@@ -25,6 +26,7 @@ export default function Layout({
     <>
       <LeftPane />
       <Stack position={"relative"} flex={1} sx={{ overflowX: "hidden", p: 3 }}>
+        <FullScreenOverlay />
         {children}
       </Stack>
       <Toaster position="top-right" />

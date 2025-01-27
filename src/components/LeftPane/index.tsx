@@ -152,6 +152,7 @@ const Sidebar: React.FC = () => {
       });
       router.push("/");
       onClose();
+      dispatch({ type: "SWITCHING_COMPANY" });
     }
   };
 
@@ -193,7 +194,9 @@ const Sidebar: React.FC = () => {
         <PopoverTrigger>
           <Button
             size="lg"
-            className={`rounded-lg group w-full justify-start p-1 text-sm bg-primary-light hover:bg-secondary-light`}
+            className={`rounded-lg group w-full justify-start p-1 text-sm bg-primary-light hover:bg-secondary-light ${
+              hover ? "" : "bg-transparent"
+            }`}
             isIconOnly={!hover}
           >
             <Stack
