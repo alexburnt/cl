@@ -161,7 +161,7 @@ export default function Orders() {
     setFilters((prev) => ({ ...prev, page: (newPage - 1).toString() }));
   };
   const handlePageSizeChange = (event: SelectChangeEvent) => {
-    setFilters((prev) => ({ ...prev, size: event.target.value }));
+    setFilters((prev) => ({ ...prev, size: event.target.value, page: "0" }));
   };
 
   const getFormattedAmount = useCallback(

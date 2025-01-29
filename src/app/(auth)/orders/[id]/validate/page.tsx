@@ -409,6 +409,10 @@ const VerificationPage = () => {
                   showAddNewItem={showAddNewItem}
                   handleCloseAddNewItem={handleCloseAddNewItem}
                   customerId={order?.data?.customer_id}
+                  styles={{
+                    maxHeight:
+                      inputDetails?.attachment?.type === "PDF" ? 556 : 720,
+                  }}
                 />
                 {/* Items not found */}
                 {!!order?.data?.missingItems?.length && (

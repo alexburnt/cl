@@ -190,6 +190,9 @@ const OrderPage = () => {
               isLoading={isLoading || isFetching}
               data={data?.data?.line_items}
               isPagination={false}
+              styles={{
+                maxHeight: inputDetails?.attachment?.type === "PDF" ? 556 : 720,
+              }}
             />
             {!!data?.data?.delivery_notes && (
               <Typography
