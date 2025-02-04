@@ -30,12 +30,12 @@ const CustomerValidationPage = () => {
     <>
       <OrdersHeader
         label="Sales order details"
-        status={order?.data?.status as keyof typeof Status}
         back
         hasDelete
         handleDelete={() => {
           onOpen();
         }}
+        order={order?.data}
       />
       <Stack flex={1}>
         <Box

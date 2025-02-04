@@ -2,13 +2,14 @@ import React, { createContext, useContext, useReducer } from "react";
 import { User } from "../types";
 
 type Action = {
-  type: "METADATA" | "ACTIVE_COMPANY";
-  payload: { access_token: string; user: User } | User["tenants"][number];
+  type: "METADATA" | "ACTIVE_COMPANY" | "SWITCHING_COMPANY";
+  payload?: { access_token: string; user: User } | User["tenants"][number];
 };
 type State = {
   access_token: string;
   user: User;
   activeCompany: User["tenants"][number];
+  isSwitchingCompany: boolean;
 };
 // initial state
 const initialState: State = {
@@ -46,6 +47,7 @@ const initialState: State = {
     company_logo: "",
     locale: "",
   },
+  isSwitchingCompany: false,
 };
 
 // Define a reducer function
@@ -73,6 +75,11 @@ const reducer = (state: State, action: Action): State => {
       return {
         ...state,
         activeCompany: action.payload as unknown as User["tenants"][number],
+      };
+    case "SWITCHING_COMPANY":
+      return {
+        ...state,
+        isSwitchingCompany: !state.isSwitchingCompany,
       };
     default:
       return state;

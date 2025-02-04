@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Box, TextField, Typography, Stack, Divider } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { COLORS } from "@/app/Theme";
@@ -16,6 +16,7 @@ import { getLocalTimeZone, parseDate } from "@internationalized/date";
 import { addDays, format } from "date-fns";
 import CustomersAutocomplete from "@/components/CustomersAutocomplete";
 import { Select, SelectItem } from "@nextui-org/select";
+import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
 const OrderEntry: React.FC = () => {
   const router = useRouter();
@@ -23,6 +24,7 @@ const OrderEntry: React.FC = () => {
   const [textValue, setTextValue] = useState<string>("");
   const [fileValue, setFileValue] = useState<File | null>(null);
   const [customer, setCustomer] = useState<Customer["id"]>();
+  const [uploading, setUploading] = useState<any>(null);
   const [address, setAddress] = useState<string>();
   const [deliveryDate, setDeliveryDate] = useState(
     parseDate(format(addDays(new Date(), 1), "yyyy-MM-dd"))
@@ -58,6 +60,7 @@ const OrderEntry: React.FC = () => {
     if (event.target.files && event.target.files[0]) {
       const file = event.target.files[0];
       if (file) {
+        uploading?.play();
         setFileValue(file);
       }
     }
@@ -191,10 +194,12 @@ const OrderEntry: React.FC = () => {
                   }}
                 >
                   <Box>
-                    <Box
-                      component="img"
-                      src="/images/file.png"
-                      sx={{ width: 60, height: 70, objectFit: "contain" }}
+                    <DotLottieReact
+                      src="/lottie/upload"
+                      dotLottieRefCallback={(dotLottie) =>
+                        setUploading(dotLottie)
+                      }
+                      style={{ height: 180 }}
                     />
                   </Box>
                   <Typography

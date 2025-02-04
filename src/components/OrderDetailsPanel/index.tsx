@@ -5,11 +5,11 @@ import { Button } from "@nextui-org/button";
 import React, { useState } from "react";
 import Image from "next/image";
 import { COLORS } from "@/app/Theme";
-import { useActivities } from "@/app/api";
 import { useParams } from "next/navigation";
-import { Loader } from "../Loader";
 import Activity from "./Activity";
 import History from "./History";
+import Details from "./Details";
+import { SalesOrder } from "@/app/types";
 
 const DrawerContainer = styled(Drawer)(({ theme }) => ({
   flexShrink: 0,
@@ -28,22 +28,22 @@ const OrderDetailsPanel = ({
   customerId,
   open,
   onClose,
+  order,
 }: {
   customerId?: string;
+  order?: SalesOrder;
   open: boolean;
   onClose: () => void;
 }) => {
   const params = useParams();
-  const [activeTab, setActiveTab] = useState(1);
+  const [activeTab, setActiveTab] = useState(!!customerId ? 1 : 2);
   const changeActiveTab = (value: number) => setActiveTab(value);
-  const { data, isFetching } = useActivities(params.id as string);
   const handleClose = () => {
     setActiveTab(1);
     onClose();
   };
   return (
     <DrawerContainer anchor="right" open={open}>
-      {isFetching && <Loader />}
       <Stack py={2} px={1} gap={2} overflow="hidden">
         <Stack
           direction="row"
@@ -51,7 +51,7 @@ const OrderDetailsPanel = ({
           justifyContent="space-between"
         >
           <Typography sx={{ whiteSpace: "normal" }}>
-            {data?.data?.customer_name}
+            {order?.customer_name}
           </Typography>
           <Button
             size="sm"
@@ -71,16 +71,36 @@ const OrderDetailsPanel = ({
           gap={2}
           mb={1}
         >
+          {!!customerId && (
+            <Button
+              size="md"
+              radius="full"
+              className="bg-primary-light"
+              isIconOnly
+              onPress={() => changeActiveTab(1)}
+            >
+              <Image
+                src={`/images/activity/order_details${
+                  activeTab === 1 ? "_green" : ""
+                }.png`}
+                alt="Details Logo"
+                width={24}
+                height={24}
+                style={{ objectFit: "contain" }}
+                priority={true}
+              />
+            </Button>
+          )}
           <Button
             size="md"
             radius="full"
             className="bg-primary-light"
             isIconOnly
-            onPress={() => changeActiveTab(1)}
+            onPress={() => changeActiveTab(2)}
           >
             <Image
               src={`/images/activity/activity${
-                activeTab === 1 ? "_green" : ""
+                activeTab === 2 ? "_green" : ""
               }.png`}
               alt="Activity Logo"
               width={24}
@@ -95,19 +115,21 @@ const OrderDetailsPanel = ({
               radius="full"
               className="bg-primary-light"
               isIconOnly
-              onPress={() => changeActiveTab(2)}
+              onPress={() => changeActiveTab(3)}
             >
               <HistoryIcon
                 fontSize="medium"
                 sx={{
-                  color: activeTab === 2 ? COLORS.GREEN_COLOR : "gray",
+                  color: activeTab === 3 ? COLORS.GREEN_COLOR : "gray",
                 }}
               />
             </Button>
           )}
         </Stack>
-        {activeTab === 1 ? (
-          <Activity activities={data?.data?.activities || []} />
+        {activeTab === 1 && !!customerId ? (
+          <Details order={order} />
+        ) : activeTab === 2 ? (
+          <Activity salesOrderId={params.id as string} />
         ) : (
           !!customerId && (
             <History

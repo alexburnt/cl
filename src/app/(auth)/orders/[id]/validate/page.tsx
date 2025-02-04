@@ -350,14 +350,13 @@ const VerificationPage = () => {
             ? "Order validation"
             : "Sales order details"
         }
-        status={order?.data?.status as keyof typeof Status}
         back
         hasDelete
         handleDelete={() => {
           setModalMode("deleteorder");
           onOpen();
         }}
-        customerId={order?.data?.customer_id}
+        order={order?.data}
       />
       {!!order?.data?.status &&
         Status[order?.data?.status] === Status.VALIDATION_NEEDED && (
@@ -410,6 +409,10 @@ const VerificationPage = () => {
                   showAddNewItem={showAddNewItem}
                   handleCloseAddNewItem={handleCloseAddNewItem}
                   customerId={order?.data?.customer_id}
+                  styles={{
+                    maxHeight:
+                      inputDetails?.attachment?.type === "PDF" ? 556 : 720,
+                  }}
                 />
                 {/* Items not found */}
                 {!!order?.data?.missingItems?.length && (

@@ -9,8 +9,9 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { COLORS } from "@/app/Theme";
 import Box from "@mui/material/Box";
-import { Activity as IActivity } from "@/app/types";
 import { Straight } from "@mui/icons-material";
+import { useActivities } from "@/app/api";
+import { Loader } from "../Loader";
 
 const iconsMeta = {
   ORDER_LOGGED: {
@@ -33,9 +34,11 @@ const iconsMeta = {
   ORDER_VALIDATION_REQUIRED: { icon: "/images/activity/validation_needed.png" },
   ORDER_VERIFIED: { icon: "/icons/success.png" },
 };
-const Activity = ({ activities }: { activities: IActivity[] }) => {
+const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
+  const { data, isFetching } = useActivities(salesOrderId);
   return (
     <Stack overflow="hidden">
+      {isFetching && <Loader />}
       <Typography
         variant="body1"
         sx={{ color: COLORS.LIGHT_BLUE_COLOR, fontSize: 18 }}
@@ -52,7 +55,7 @@ const Activity = ({ activities }: { activities: IActivity[] }) => {
             },
           }}
         >
-          {activities?.map((activity, index: number) => (
+          {data?.data?.activities?.map((activity, index: number) => (
             <TimelineItem key={activity.activity_date_time + activity.activity}>
               <TimelineSeparator>
                 <TimelineDot
@@ -72,7 +75,7 @@ const Activity = ({ activities }: { activities: IActivity[] }) => {
                     sx={{ objectFit: "contain" }}
                   />
                 </TimelineDot>
-                {index < activities.length - 1 && (
+                {index < data?.data?.activities?.length - 1 && (
                   <TimelineConnector
                     sx={{
                       backgroundColor: (theme) => theme.palette.primary.light,
