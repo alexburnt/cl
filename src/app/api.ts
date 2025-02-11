@@ -293,6 +293,7 @@ export const useSalesOrders = (filters?: { page?: string }) => {
     },
     refetchOnWindowFocus: false,
     enabled: false,
+    gcTime: 0,
   });
 };
 // get sales order
