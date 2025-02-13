@@ -49,7 +49,7 @@ const AddNewItem = ({
     data: items,
     isFetching: itemsLoading,
     refetch: itemsRefetch,
-  } = useCustomerItems(customerId, debouncedValue);
+  } = useCustomerItems(customerId, encodeURIComponent(debouncedValue));
   let timer: NodeJS.Timeout | undefined;
 
   useEffect(() => {
