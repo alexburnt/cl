@@ -173,12 +173,12 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
                               sx={{
                                 color: COLORS.LIGHT_BLUE_COLOR,
                                 transform:
-                                  item.quantity > item.newQuantity
-                                    ? "rotate(180deg)"
-                                    : "rotate(0deg)",
+                                  item.quantity <= item.newQuantity
+                                    ? "rotate(0deg)"
+                                    : "rotate(180deg)",
                               }}
                             />
-                            {item.quantity < item.newQuantity ? "In" : "De"}
+                            {item.quantity <= item.newQuantity ? "In" : "De"}
                             creased to
                           </Typography>
 

@@ -9,7 +9,6 @@ import { useAppContext } from "@/app/hooks/useAppContext";
 import { SalesOrder } from "@/app/types";
 import DocCompareToggle from "@/components/DocCompareToggle";
 import OrdersHeader from "@/components/OrdersHeader";
-import { Status } from "@/app/utils/constants";
 import { useHelpers } from "@/app/hooks/useHelpers";
 import { useDisclosure } from "@nextui-org/modal";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
