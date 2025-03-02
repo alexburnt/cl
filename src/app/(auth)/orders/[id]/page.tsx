@@ -15,6 +15,10 @@ import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
+import { Button } from "@nextui-org/button";
+import { Edit } from "@mui/icons-material";
+import { EditLineItem } from "@/components/Modals/EditLineItem";
+import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
 
 const OrderPage = () => {
   const params = useParams();
@@ -26,6 +30,10 @@ const OrderPage = () => {
     },
   ] = useAppContext();
   const [docCompare, setDocCompare] = useState<boolean>(false);
+  const [modalMode, setModalMode] = useState<
+    "edit" | "delete" | "deleteorder"
+  >();
+  const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
   const { data, isLoading, isFetching, isSuccess } = useSalesOrder(
@@ -112,6 +120,57 @@ const OrderPage = () => {
           {currency}
           {formatDecimal(row.total)}
         </Typography>
+      ),
+    },
+    {
+      field: "action",
+      headerName: "",
+      headerStyles: {
+        textAlign: "center",
+        fontSize: 14,
+      },
+      styles: {
+        textAlign: "center",
+      },
+      width: 100,
+      renderCell: ({ row }: { row: SalesOrder["line_items"][number] }) => (
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="flex-end"
+          gap={1}
+        >
+          <Button
+            className="bg-white border"
+            isIconOnly
+            size="sm"
+            radius="full"
+            onClick={() => {
+              setEditItem(row);
+              setModalMode("edit");
+              onOpen();
+            }}
+          >
+            <Edit className="text-primary-main" fontSize="small" />
+          </Button>
+          <Button
+            size="sm"
+            radius="full"
+            className="border p-1 bg-transparent hover:bg-primary-light"
+            onClick={() => {
+              setEditItem(row);
+              setModalMode("delete");
+              onOpen();
+            }}
+            isIconOnly
+          >
+            <Box
+              component="img"
+              src="/icons/trash.png"
+              sx={{ width: 18, height: 18, objectFit: "contain" }}
+            />
+          </Button>
+        </Stack>
       ),
     },
   ];
@@ -211,13 +270,38 @@ const OrderPage = () => {
             />
           </Stack>
         </Stack>
-        <ModalDialog open={isOpen} onClose={onClose}>
-          <DeleteSalesOrder
-            {...{
-              onClose,
-              salesOrderId: data?.data?.id || "",
-            }}
-          />
+        <ModalDialog
+          open={isOpen}
+          onClose={onClose}
+          handleOpenChange={(open) => {
+            if (!open) setModalMode(undefined);
+          }}
+        >
+          {modalMode === "edit" ? (
+            <EditLineItem
+              {...{
+                onClose,
+                data: editItem,
+                customerId: data?.data?.customer_id || "",
+                salesOrderId: data?.data?.id || "",
+              }}
+            />
+          ) : modalMode === "delete" ? (
+            <DeleteLineItem
+              {...{
+                onClose,
+                salesOrderId: data?.data?.id || "",
+                line_item_id: editItem?.line_item_id || "",
+              }}
+            />
+          ) : (
+            <DeleteSalesOrder
+              {...{
+                onClose,
+                salesOrderId: data?.data?.id || "",
+              }}
+            />
+          )}
         </ModalDialog>
       </Stack>
     </>

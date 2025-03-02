@@ -15,6 +15,7 @@ import { DatePicker } from "@nextui-org/date-picker";
 import { getLocalTimeZone, parseDate } from "@internationalized/date";
 import { format, parse } from "date-fns";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 interface ChangeCustomerDetailsProps {
   onClose: () => void;
@@ -27,6 +28,7 @@ const ChangeCustomerDetails = ({
   onClose,
   type,
 }: ChangeCustomerDetailsProps) => {
+  const router = useRouter();
   const [customer, setCustomer] = useState<Customer["id"]>(
     order?.customer_id || ""
   );
@@ -53,6 +55,7 @@ const ChangeCustomerDetails = ({
   } = useChangeSalesOrderCustomer();
 
   const handleSubmit = () => {
+    const params = new URLSearchParams();
     const date = format(deliveryDate.toDate(getLocalTimeZone()), "dd-MM-yyyy");
     const salesOrderId = order?.id || "";
     const data =
@@ -78,6 +81,9 @@ const ChangeCustomerDetails = ({
       {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
+          if (type === "name") {
+            router.push("/orders?" + params.toString());
+          }
           onClose();
         },
       }
@@ -179,7 +185,9 @@ const ChangeCustomerDetails = ({
               className="bg-primary-main text-white"
               onPress={handleSubmit}
               isLoading={changingCustomer}
-              isDisabled={!customer || !address}
+              isDisabled={
+                type === "deliverydate" ? false : !customer || !address
+              }
             >
               Update{type === "name" ? " and reprocess" : ""}
             </Button>
