@@ -39,7 +39,7 @@ const VerificationPage = () => {
   const [
     {
       activeCompany: { currency },
-      user: { full_name },
+      user: { full_name, id },
     },
   ] = useAppContext();
   const [inputDetails, setInputDetails] =
@@ -64,7 +64,7 @@ const VerificationPage = () => {
   const { mutate: markValidate, isPending: markingValidate } =
     useMarkAsValidated();
 
-  const { boot } = useIntercom();
+  const { boot, shutdown } = useIntercom();
 
   const handleConfirm = () => {
     confirmSalesOrder(params.id as string, {
@@ -346,7 +346,8 @@ const VerificationPage = () => {
     (v) => v.field !== "total" && v.field !== "price"
   );
   useEffect(() => {
-    boot({ name: full_name });
+    boot({ name: full_name, userId: id });
+    return () => shutdown();
   }, []);
 
   return (
