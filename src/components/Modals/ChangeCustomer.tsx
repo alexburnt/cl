@@ -99,8 +99,15 @@ const ChangeCustomerDetails = ({
   useEffect(() => {
     if (addressSuccess) {
       const value = customerAddress?.data;
-      if (value?.length === 1 && !!customer)
-        setAddress(value[0]?.customer_shipping_address_id);
+      if (!!customer)
+        setAddress(
+          order?.shipping_address
+            ? value.find(
+                (val) =>
+                  val.customer_shipping_address === order.shipping_address
+              )?.customer_shipping_address_id
+            : value[0]?.customer_shipping_address_id
+        );
     }
   }, [addressFetching, addressSuccess]);
 
@@ -124,10 +131,6 @@ const ChangeCustomerDetails = ({
                       isDisabled: type !== "name",
                       selectedKey: customer || "",
                       customerName: order?.customer_name || "",
-                      //   onSelectionChange: (value: string) =>
-                      //     setFilters((prev) => ({ ...prev, customer_id: value })),
-                      //   onOptionsChange: (value: string) =>
-                      //     setFilters((prev) => ({ ...prev, customer_name: value })),
                     }}
                   />
                   {/* address */}

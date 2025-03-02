@@ -197,6 +197,19 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
                     </Stack>
                   </Stack>
                 ))}
+                {activity?.general_message && (
+                  <Typography
+                    variant="caption"
+                    fontWeight={300}
+                    flex={1}
+                    sx={{
+                      color: COLORS.LIGHT_BLUE_COLOR,
+                      whiteSpace: "normal",
+                    }}
+                  >
+                    {activity?.general_message}
+                  </Typography>
+                )}
               </TimelineContent>
             </TimelineItem>
           ))}
