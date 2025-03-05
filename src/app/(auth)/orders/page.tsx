@@ -63,7 +63,7 @@ export default function Orders() {
   const headers = [
     {
       field: "customer_account_number",
-      headerName: "Customer account number",
+      headerName: "Customer account no.",
       renderCell: ({ row }: { row: any }) => (
         <Typography
           gap={0.5}

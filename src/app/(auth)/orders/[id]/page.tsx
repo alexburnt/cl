@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Box, Collapse, Stack, Typography } from "@mui/material";
+import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import PriceDetails from "@/components/PriceDetails";
@@ -16,7 +16,7 @@ import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import { Button } from "@nextui-org/button";
-import { Edit } from "@mui/icons-material";
+import { Add, Edit } from "@mui/icons-material";
 import { EditLineItem } from "@/components/Modals/EditLineItem";
 import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
 
@@ -30,6 +30,7 @@ const OrderPage = () => {
     },
   ] = useAppContext();
   const [docCompare, setDocCompare] = useState<boolean>(false);
+  const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
   const [modalMode, setModalMode] = useState<
     "edit" | "delete" | "deleteorder"
   >();
@@ -66,14 +67,26 @@ const OrderPage = () => {
           >
             {row.description}
           </Typography>
-          <Typography
-            variant="caption"
-            className="italic"
-            fontWeight={400}
-            color="GrayText"
-          >
-            Ordered: {row.input_text}
-          </Typography>
+          {row?.input_text && (
+            <Typography
+              variant="caption"
+              className="italic"
+              fontWeight={400}
+              color="GrayText"
+            >
+              Ordered: {row.input_text}
+            </Typography>
+          )}
+          {row?.newly_added && (
+            <Typography
+              variant="caption"
+              className="italic"
+              fontWeight={400}
+              color="GrayText"
+            >
+              Item added
+            </Typography>
+          )}
           {!!row.special_notes && (
             <Typography
               variant="caption"
@@ -174,6 +187,12 @@ const OrderPage = () => {
       ),
     },
   ];
+  const handleAddNewItem = () => {
+    setShowAddNewItem(true);
+  };
+  const handleCloseAddNewItem = () => {
+    setShowAddNewItem(false);
+  };
   useEffect(() => {
     if (isSuccess) {
       setInputDetails(data?.data?.input_details);
@@ -226,6 +245,21 @@ const OrderPage = () => {
           sx={{ my: 2 }}
         >
           <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
+          <Stack direction={"row"} gap={1} alignItems={"center"}>
+            <Typography variant="body2">Add Item</Typography>
+            <IconButton
+              size="small"
+              sx={{
+                backgroundColor: (theme) => theme.palette.primary.light,
+              }}
+              onClick={handleAddNewItem}
+            >
+              <Add
+                fontSize="small"
+                sx={{ color: (theme) => theme.palette.primary.dark }}
+              />
+            </IconButton>
+          </Stack>
         </Stack>
         <Stack direction={"row"}>
           <Box
@@ -251,6 +285,9 @@ const OrderPage = () => {
               styles={{
                 maxHeight: inputDetails?.attachment?.type === "PDF" ? 556 : 720,
               }}
+              showAddNewItem={showAddNewItem}
+              handleCloseAddNewItem={handleCloseAddNewItem}
+              customerId={data?.data?.customer_id}
             />
             {!!data?.data?.delivery_notes && (
               <Typography

@@ -101,7 +101,7 @@ const ChangeCustomerDetails = ({
       const value = customerAddress?.data;
       if (!!customer)
         setAddress(
-          order?.shipping_address
+          order?.customer_id === customer && !!order?.shipping_address
             ? value.find(
                 (val) =>
                   val.customer_shipping_address === order.shipping_address

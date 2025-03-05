@@ -77,7 +77,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
               Shipping address
             </Typography>
             <Button
-              className="bg-white border"
+              className="bg-white"
               isIconOnly
               size="sm"
               radius="full"
@@ -122,7 +122,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
                 Delivery date
               </Typography>
               <Button
-                className="bg-white border"
+                className="bg-white"
                 isIconOnly
                 size="sm"
                 radius="full"
