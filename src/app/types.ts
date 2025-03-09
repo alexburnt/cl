@@ -107,6 +107,7 @@ export interface Activity {
   activity_date_time: string;
   type: string;
   user: string;
+  general_message: string;
   line_items: {
     code: string;
     itemId: string;

@@ -62,6 +62,23 @@ export default function Orders() {
 
   const headers = [
     {
+      field: "customer_account_number",
+      headerName: "Customer account no.",
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          gap={0.5}
+          variant="body2"
+          fontWeight={500}
+          display={"flex"}
+          alignItems={"center"}
+          height={"100%"}
+          py={0.5}
+        >
+          {row?.customer_account_number}
+        </Typography>
+      ),
+    },
+    {
       field: "customer_name",
       headerName: "Customer",
       renderCell: ({ row }: { row: any }) => (

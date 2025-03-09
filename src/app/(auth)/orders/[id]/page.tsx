@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Box, Collapse, Stack, Typography } from "@mui/material";
+import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import PriceDetails from "@/components/PriceDetails";
@@ -9,13 +9,16 @@ import { useAppContext } from "@/app/hooks/useAppContext";
 import { SalesOrder } from "@/app/types";
 import DocCompareToggle from "@/components/DocCompareToggle";
 import OrdersHeader from "@/components/OrdersHeader";
-import { Status } from "@/app/utils/constants";
 import { useHelpers } from "@/app/hooks/useHelpers";
 import { useDisclosure } from "@nextui-org/modal";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
+import { Button } from "@nextui-org/button";
+import { Add, Edit } from "@mui/icons-material";
+import { EditLineItem } from "@/components/Modals/EditLineItem";
+import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
 
 const OrderPage = () => {
   const params = useParams();
@@ -27,6 +30,11 @@ const OrderPage = () => {
     },
   ] = useAppContext();
   const [docCompare, setDocCompare] = useState<boolean>(false);
+  const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
+  const [modalMode, setModalMode] = useState<
+    "edit" | "delete" | "deleteorder"
+  >();
+  const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
   const { data, isLoading, isFetching, isSuccess } = useSalesOrder(
@@ -59,14 +67,26 @@ const OrderPage = () => {
           >
             {row.description}
           </Typography>
-          <Typography
-            variant="caption"
-            className="italic"
-            fontWeight={400}
-            color="GrayText"
-          >
-            Ordered: {row.input_text}
-          </Typography>
+          {row?.input_text && (
+            <Typography
+              variant="caption"
+              className="italic"
+              fontWeight={400}
+              color="GrayText"
+            >
+              Ordered: {row.input_text}
+            </Typography>
+          )}
+          {row?.newly_added && (
+            <Typography
+              variant="caption"
+              className="italic"
+              fontWeight={400}
+              color="GrayText"
+            >
+              Item added
+            </Typography>
+          )}
           {!!row.special_notes && (
             <Typography
               variant="caption"
@@ -115,7 +135,64 @@ const OrderPage = () => {
         </Typography>
       ),
     },
+    {
+      field: "action",
+      headerName: "",
+      headerStyles: {
+        textAlign: "center",
+        fontSize: 14,
+      },
+      styles: {
+        textAlign: "center",
+      },
+      width: 100,
+      renderCell: ({ row }: { row: SalesOrder["line_items"][number] }) => (
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="flex-end"
+          gap={1}
+        >
+          <Button
+            className="bg-white border"
+            isIconOnly
+            size="sm"
+            radius="full"
+            onClick={() => {
+              setEditItem(row);
+              setModalMode("edit");
+              onOpen();
+            }}
+          >
+            <Edit className="text-primary-main" fontSize="small" />
+          </Button>
+          <Button
+            size="sm"
+            radius="full"
+            className="border p-1 bg-transparent hover:bg-primary-light"
+            onClick={() => {
+              setEditItem(row);
+              setModalMode("delete");
+              onOpen();
+            }}
+            isIconOnly
+          >
+            <Box
+              component="img"
+              src="/icons/trash.png"
+              sx={{ width: 18, height: 18, objectFit: "contain" }}
+            />
+          </Button>
+        </Stack>
+      ),
+    },
   ];
+  const handleAddNewItem = () => {
+    setShowAddNewItem(true);
+  };
+  const handleCloseAddNewItem = () => {
+    setShowAddNewItem(false);
+  };
   useEffect(() => {
     if (isSuccess) {
       setInputDetails(data?.data?.input_details);
@@ -168,6 +245,21 @@ const OrderPage = () => {
           sx={{ my: 2 }}
         >
           <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
+          <Stack direction={"row"} gap={1} alignItems={"center"}>
+            <Typography variant="body2">Add Item</Typography>
+            <IconButton
+              size="small"
+              sx={{
+                backgroundColor: (theme) => theme.palette.primary.light,
+              }}
+              onClick={handleAddNewItem}
+            >
+              <Add
+                fontSize="small"
+                sx={{ color: (theme) => theme.palette.primary.dark }}
+              />
+            </IconButton>
+          </Stack>
         </Stack>
         <Stack direction={"row"}>
           <Box
@@ -193,6 +285,9 @@ const OrderPage = () => {
               styles={{
                 maxHeight: inputDetails?.attachment?.type === "PDF" ? 556 : 720,
               }}
+              showAddNewItem={showAddNewItem}
+              handleCloseAddNewItem={handleCloseAddNewItem}
+              customerId={data?.data?.customer_id}
             />
             {!!data?.data?.delivery_notes && (
               <Typography
@@ -212,13 +307,38 @@ const OrderPage = () => {
             />
           </Stack>
         </Stack>
-        <ModalDialog open={isOpen} onClose={onClose}>
-          <DeleteSalesOrder
-            {...{
-              onClose,
-              salesOrderId: data?.data?.id || "",
-            }}
-          />
+        <ModalDialog
+          open={isOpen}
+          onClose={onClose}
+          handleOpenChange={(open) => {
+            if (!open) setModalMode(undefined);
+          }}
+        >
+          {modalMode === "edit" ? (
+            <EditLineItem
+              {...{
+                onClose,
+                data: editItem,
+                customerId: data?.data?.customer_id || "",
+                salesOrderId: data?.data?.id || "",
+              }}
+            />
+          ) : modalMode === "delete" ? (
+            <DeleteLineItem
+              {...{
+                onClose,
+                salesOrderId: data?.data?.id || "",
+                line_item_id: editItem?.line_item_id || "",
+              }}
+            />
+          ) : (
+            <DeleteSalesOrder
+              {...{
+                onClose,
+                salesOrderId: data?.data?.id || "",
+              }}
+            />
+          )}
         </ModalDialog>
       </Stack>
     </>

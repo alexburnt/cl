@@ -19,6 +19,9 @@ const iconsMeta = {
   },
   ORDER_MANUALLY_CREATED: { icon: "/images/activity/manually_created.png" },
   ORDER_CANCELLED: { icon: "/images/activity/cancelled.png" },
+  ORDER_REPROCESSED: { icon: "/images/activity/reprocessed.png" },
+  CUSTOMER_UPDATED: { icon: "/images/activity/customer_changed.png" },
+  SHIPPING_ADDRESS_UPDATED: { icon: "/images/activity/address_changed.png" },
   CUSTOMER_VALIDATED: { icon: "/images/activity/validation.png" },
   ITEM_VALIDATED: { icon: "/images/activity/validation.png" },
   ITEM_ADDED: { icon: "/images/activity/add.png" },
@@ -173,12 +176,12 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
                               sx={{
                                 color: COLORS.LIGHT_BLUE_COLOR,
                                 transform:
-                                  item.quantity > item.newQuantity
-                                    ? "rotate(180deg)"
-                                    : "rotate(0deg)",
+                                  item.quantity <= item.newQuantity
+                                    ? "rotate(0deg)"
+                                    : "rotate(180deg)",
                               }}
                             />
-                            {item.quantity < item.newQuantity ? "In" : "De"}
+                            {item.quantity <= item.newQuantity ? "In" : "De"}
                             creased to
                           </Typography>
 
@@ -194,6 +197,19 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
                     </Stack>
                   </Stack>
                 ))}
+                {activity?.general_message && (
+                  <Typography
+                    variant="caption"
+                    fontWeight={300}
+                    flex={1}
+                    sx={{
+                      color: COLORS.LIGHT_BLUE_COLOR,
+                      whiteSpace: "normal",
+                    }}
+                  >
+                    {activity?.general_message}
+                  </Typography>
+                )}
               </TimelineContent>
             </TimelineItem>
           ))}

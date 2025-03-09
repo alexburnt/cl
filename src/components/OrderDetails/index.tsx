@@ -32,11 +32,19 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
             >
               Customer
             </Typography>
-            <Typography variant="body2">
-              {loading ? <Skeleton variant="text" /> : data?.customer_name}
+            <Typography variant="body2" minHeight={20}>
+              {loading ? (
+                <Skeleton variant="text" />
+              ) : (
+                data?.customer_name || "-"
+              )}
             </Typography>
-            <Typography variant="body2">{data?.customer_email?.[0]}</Typography>
-            <Typography variant="body2">{data?.customer_phone?.[0]}</Typography>
+            <Typography variant="body2" minHeight={20}>
+              {data?.customer_email?.[0]}
+            </Typography>
+            <Typography variant="body2" minHeight={20}>
+              {data?.customer_phone?.[0]}
+            </Typography>
           </Stack>
           <Stack>
             <Typography
@@ -49,13 +57,13 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" />
               ) : (
-                data?.customer_account_number
+                data?.customer_account_number || "-"
               )}
             </Typography>
           </Stack>
         </Stack>
         {/* Order and delivery dates */}
-        <Stack gap={2} height="100%" justifyContent="space-between">
+        <Stack gap={1} height="100%" justifyContent="space-between">
           <Stack>
             <Typography
               variant="body2"
@@ -67,7 +75,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" />
               ) : (
-                formatDate(data?.sales_order_date, "flex-start")
+                formatDate(data?.sales_order_date, "flex-start") || "-"
               )}
             </Box>
           </Stack>
@@ -79,12 +87,16 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               Delivery date
             </Typography>
             <Typography variant="body2">
-              {loading ? <Skeleton variant="text" /> : data?.delivery_date}
+              {loading ? (
+                <Skeleton variant="text" />
+              ) : (
+                data?.delivery_date || "-"
+              )}
             </Typography>
           </Stack>
         </Stack>
         {/* Sales order number and account number */}
-        <Stack gap={2} height="100%" justifyContent="space-between">
+        <Stack gap={1} height="100%" justifyContent="space-between">
           <Stack>
             <Typography
               variant="body2"
@@ -130,7 +142,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" width={200} />
               ) : (
-                data?.shipping_address
+                data?.shipping_address || "-"
               )}
             </Typography>
           </Stack>

@@ -1,4 +1,4 @@
-import { Modal } from "@nextui-org/modal";
+import { Modal, ModalProps } from "@nextui-org/modal";
 import { ReactNode } from "react";
 
 const ModalDialog = ({
@@ -8,7 +8,8 @@ const ModalDialog = ({
   handleOpenChange,
   children,
   size,
-}: {
+  ...props
+}: Partial<ModalProps> & {
   open: boolean;
   onClose: () => void;
   isDismissable?: boolean;
@@ -35,6 +36,7 @@ const ModalDialog = ({
       onClose={onClose}
       isKeyboardDismissDisabled={!isDismissable}
       isDismissable={isDismissable}
+      {...props}
     >
       {children}
     </Modal>

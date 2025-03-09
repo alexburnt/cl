@@ -110,6 +110,7 @@ import {
   STATUS,
   TABLE_VIEW,
   UOM,
+  UPDATE,
   USERS,
   VERIFY,
   VERIFY_EMAIL,
@@ -293,6 +294,7 @@ export const useSalesOrders = (filters?: { page?: string }) => {
     },
     refetchOnWindowFocus: false,
     enabled: false,
+    gcTime: 0,
   });
 };
 // get sales order
@@ -566,6 +568,24 @@ export const useCustomerHistory = ({
       ),
     refetchOnWindowFocus: false,
     enabled: false,
+  });
+};
+// change customer of sales order
+export const useChangeSalesOrderCustomer = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ salesOrderId, data }: { salesOrderId: string; data: any }) =>
+      postData(
+        `${VERSION1 + COMPANY + SALES_ORDERS}/${salesOrderId}${UPDATE}`,
+        "PUT",
+        data
+      ),
+    onSuccess: (_, { salesOrderId }) => {
+      queryClient.invalidateQueries({ queryKey: ["saleorder", salesOrderId] });
+    },
+    onError: (error) => {
+      console.error("Failed to change sales order customer", error);
+    },
   });
 };
 

@@ -28,6 +28,7 @@ import { useHelpers } from "@/app/hooks/useHelpers";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import { Spinner } from "@nextui-org/spinner";
+import { useIntercom } from "react-use-intercom";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -38,6 +39,7 @@ const VerificationPage = () => {
   const [
     {
       activeCompany: { currency },
+      user: { full_name, id },
     },
   ] = useAppContext();
   const [inputDetails, setInputDetails] =
@@ -61,6 +63,8 @@ const VerificationPage = () => {
     useConfirmSalesOrder();
   const { mutate: markValidate, isPending: markingValidate } =
     useMarkAsValidated();
+
+  const { boot, shutdown } = useIntercom();
 
   const handleConfirm = () => {
     confirmSalesOrder(params.id as string, {
@@ -341,6 +345,11 @@ const VerificationPage = () => {
   const minHeaders = headers.filter(
     (v) => v.field !== "total" && v.field !== "price"
   );
+  useEffect(() => {
+    boot({ name: full_name, userId: id });
+    return () => shutdown();
+  }, []);
+
   return (
     <>
       <OrdersHeader

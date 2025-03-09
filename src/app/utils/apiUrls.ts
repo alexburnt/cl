@@ -8,6 +8,7 @@ export const LOGIN = "/login";
 export const ITEMS = "/items";
 export const VERSION1 = "/v1";
 export const NYLAS = "/nylas";
+export const UPDATE = "/update";
 export const VERIFY = "/verify";
 export const STATUS = "/status";
 export const CANCEL = "/cancel";

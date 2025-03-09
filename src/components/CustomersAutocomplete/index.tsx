@@ -13,7 +13,11 @@ interface ICustomerAutocomplete {
 const CustomersAutocomplete = ({ props }: ICustomerAutocomplete) => {
   const [search, setSearch] = useState("");
   const [debouncedValue, setDebouncedValue] = useState("");
-  const { data: customers, isFetching, refetch } = useCustomers(debouncedValue);
+  const {
+    data: customers,
+    isFetching,
+    refetch,
+  } = useCustomers(encodeURIComponent(debouncedValue));
   let timer: NodeJS.Timeout | undefined;
 
   useEffect(() => {
