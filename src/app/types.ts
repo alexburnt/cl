@@ -94,6 +94,7 @@ export interface Company {
   employee_range: string;
   annual_revenue: string;
   id: string;
+  logo_url: string;
   delivery_details?: DeliveryDetails;
   require_validation_always: boolean;
 }
