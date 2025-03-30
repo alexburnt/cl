@@ -195,6 +195,7 @@ export interface SalesOrder {
     id: string;
     name: string;
   }[];
+  erp_reason?: string;
 }
 
 export interface Integration {

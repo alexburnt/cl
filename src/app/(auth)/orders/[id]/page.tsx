@@ -222,6 +222,17 @@ const OrderPage = () => {
             Reason for cancellation: {data?.data?.cancelled_reason}
           </Typography>
         )}
+        {!!data?.data?.erp_reason && (
+          <Typography
+            px={4}
+            color="error"
+            variant="body2"
+            mb={2}
+            fontWeight={300}
+          >
+            Message from erp: {data?.data?.erp_reason}
+          </Typography>
+        )}
         <OrderDetails loading={isLoading} data={data?.data} />
         {/* {!!orders?.purchaseOrderUrl && (
       <Stack direction={"row"} justifyContent={"flex-end"}>

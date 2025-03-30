@@ -323,6 +323,17 @@ const VerificationPage = () => {
             Reason for failure: {order?.data?.failure_reason}
           </Typography>
         )}
+        {!!order?.data?.erp_reason && (
+          <Typography
+            px={4}
+            color="error"
+            variant="body2"
+            mb={2}
+            fontWeight={300}
+          >
+            Message from erp: {order?.data?.erp_reason}
+          </Typography>
+        )}
         <OrderDetails loading={orderLoading} data={order?.data} />
         <Stack
           direction={"row"}
