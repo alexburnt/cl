@@ -15,7 +15,12 @@ import { Button } from "@nextui-org/button";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
 import { COLORS } from "@/app/Theme";
-import { Box, CircularProgress, Typography } from "@mui/material";
+import {
+  Box,
+  CircularProgress,
+  InputAdornment,
+  Typography,
+} from "@mui/material";
 
 interface AddNewItemProps {
   customerId: string;
@@ -29,6 +34,7 @@ interface AddNewItemProps {
 type Item = {
   item_id: string;
   quantity: string;
+  weight: string;
   uom: string;
 };
 const AddNewItem = ({
@@ -73,7 +79,8 @@ const AddNewItem = ({
   const [product, setProduct] = useState<Item>({
     item_id: "",
     uom: "",
-    quantity: "",
+    quantity: "0",
+    weight: "0",
   });
   const {
     mutate: addSalesOrderItem,
@@ -89,7 +96,12 @@ const AddNewItem = ({
   };
   const handleSubmit = () => {
     setSubmitted(true);
-    if (!product.item_id || !product.quantity || !product.uom) return;
+    if (
+      !product.item_id ||
+      !(product.quantity || product.weight) ||
+      !product.uom
+    )
+      return;
     addSalesOrderItem(
       {
         salesOrderId: params.id as string,
@@ -232,7 +244,7 @@ const AddNewItem = ({
                 item_id: product.id,
                 uom: product.uom,
               }));
-            else setProduct({ item_id: "", uom: "", quantity: "" });
+            else setProduct({ item_id: "", uom: "", quantity: "", weight: "" });
           }}
         />
         <TextField
@@ -247,22 +259,72 @@ const AddNewItem = ({
           disabled
         />
 
-        <TextField
-          type="number"
-          size="small"
-          label="Quantity"
-          name="quantity"
-          variant="outlined"
-          sx={{ width: 100 }}
-          InputLabelProps={{ style: { fontSize: 12 } }}
-          inputProps={{ style: { fontSize: 12 }, min: 1 }}
-          value={product?.quantity}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (/^\d*\.?\d{0,3}$/.test(val) && !!+val) handleValueChange(e);
-          }}
-          error={submitted && !product.quantity}
-        />
+        <Stack direction="row" alignItems="center" gap={1}>
+          <TextField
+            type="number"
+            size="small"
+            label="Quantity"
+            name="quantity"
+            variant="outlined"
+            sx={{ width: 100 }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Box
+                    component="img"
+                    src={"/images/activity/updated.png"}
+                    sx={{ width: 10, marginRight: 2 }}
+                  />
+                </InputAdornment>
+              ),
+            }}
+            InputLabelProps={{ style: { fontSize: 12 } }}
+            inputProps={{ style: { fontSize: 12 }, min: 0 }}
+            value={product?.quantity}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^\d*\.?\d{0,3}$/.test(val)) handleValueChange(e);
+            }}
+            error={submitted && !product.quantity && !product.weight}
+          />
+          <Typography
+            sx={{
+              color: COLORS.LIGHT_BLUE_COLOR,
+              fontWeight: 200,
+              fontSize: 12,
+            }}
+          >
+            OR
+          </Typography>
+          <TextField
+            type="number"
+            size="small"
+            label="Weight"
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Box
+                    component="img"
+                    src={"/images/activity/weight.png"}
+                    sx={{ width: 10, marginRight: 2 }}
+                  />
+                </InputAdornment>
+              ),
+            }}
+            name="weight"
+            variant="outlined"
+            sx={{ width: 100 }}
+            InputLabelProps={{ style: { fontSize: 12 } }}
+            inputProps={{ style: { fontSize: 12 }, min: 0 }}
+            value={product?.weight}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^\d*\.?\d{0,3}$/.test(val)) handleValueChange(e);
+            }}
+            error={submitted && !product.weight && !product.quantity}
+          />
+        </Stack>
+
         <Stack direction={"row"} gap={0.5}>
           <Button
             className="bg-primary-main border"
@@ -271,6 +333,9 @@ const AddNewItem = ({
             isIconOnly
             onPress={handleSubmit}
             isLoading={addItemLoading}
+            isDisabled={
+              Number(product?.quantity) > 0 && Number(product?.weight) > 0
+            }
           >
             <CheckIcon className="text-white" fontSize="small" />
           </Button>
@@ -308,6 +373,23 @@ const AddNewItem = ({
           <span style={{ minWidth: 32 }}></span>
           <span style={{ minWidth: 32 }}></span>
         </Stack>
+      )}
+      {Number(product?.quantity) > 0 && Number(product?.weight) > 0 ? (
+        <Stack direction="row" gap={2}>
+          <span className="w-2"></span>
+          <Typography
+            sx={{
+              color: COLORS.ORANGE_COLOR,
+              fontSize: 12,
+              fontWeight: 300,
+              fontStyle: "italic",
+            }}
+          >
+            Select either Weight <strong>OR</strong> Quantity to continue.
+          </Typography>
+        </Stack>
+      ) : (
+        ""
       )}
     </Stack>
   );

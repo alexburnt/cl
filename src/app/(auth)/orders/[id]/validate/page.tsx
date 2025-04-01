@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Add, CheckOutlined, Edit } from "@mui/icons-material";
+import { Add, CheckOutlined, Circle, Edit } from "@mui/icons-material";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -38,7 +38,7 @@ const VerificationPage = () => {
   const queryParams = new URLSearchParams(searchParams.toString());
   const [
     {
-      activeCompany: { currency },
+      activeCompany: { currency, tenant_id, company_name },
       user: { full_name, id },
     },
   ] = useAppContext();
@@ -64,7 +64,7 @@ const VerificationPage = () => {
   const { mutate: markValidate, isPending: markingValidate } =
     useMarkAsValidated();
 
-  const { boot, shutdown } = useIntercom();
+  const { boot, shutdown, update } = useIntercom();
 
   const handleConfirm = () => {
     confirmSalesOrder(params.id as string, {
@@ -236,6 +236,46 @@ const VerificationPage = () => {
         textAlign: "center",
       },
       width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.quantity || (
+            <Circle fontSize="small" className="text-gray-100" />
+          )}
+        </Typography>
+      ),
+    },
+    {
+      field: "weight",
+      headerName: "Weight",
+      headerStyles: {
+        fontSize: 14,
+        textAlign: "center",
+      },
+      styles: {
+        textAlign: "center",
+      },
+      width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.weight || <Circle fontSize="small" className="text-gray-100" />}
+        </Typography>
+      ),
     },
     {
       field: "total",
@@ -346,7 +386,12 @@ const VerificationPage = () => {
     (v) => v.field !== "total" && v.field !== "price"
   );
   useEffect(() => {
-    boot({ name: full_name, userId: id });
+    boot();
+    update({
+      name: full_name,
+      userId: id,
+      company: { companyId: tenant_id, name: company_name },
+    });
     return () => shutdown();
   }, []);
 

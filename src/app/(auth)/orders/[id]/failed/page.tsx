@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Add, CheckOutlined, Edit } from "@mui/icons-material";
+import { Add, CheckOutlined, Circle, Edit } from "@mui/icons-material";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -195,6 +195,46 @@ const VerificationPage = () => {
         textAlign: "center",
       },
       width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.quantity || (
+            <Circle fontSize="small" className="text-gray-100" />
+          )}
+        </Typography>
+      ),
+    },
+    {
+      field: "weight",
+      headerName: "Weight",
+      headerStyles: {
+        fontSize: 14,
+        textAlign: "center",
+      },
+      styles: {
+        textAlign: "center",
+      },
+      width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.weight || <Circle fontSize="small" className="text-gray-100" />}
+        </Typography>
+      ),
     },
     {
       field: "total",
@@ -321,6 +361,17 @@ const VerificationPage = () => {
             fontWeight={300}
           >
             Reason for failure: {order?.data?.failure_reason}
+          </Typography>
+        )}
+        {!!order?.data?.erp_reason && (
+          <Typography
+            px={4}
+            color="error"
+            variant="body2"
+            mb={2}
+            fontWeight={300}
+          >
+            Message from erp: {order?.data?.erp_reason}
           </Typography>
         )}
         <OrderDetails loading={orderLoading} data={order?.data} />

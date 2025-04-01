@@ -24,8 +24,6 @@ import {
 import { Company } from "@/app/types";
 import { Button } from "@nextui-org/button";
 import { toast } from "sonner";
-import { EditOutlined } from "@mui/icons-material";
-import { Spinner } from "@nextui-org/spinner";
 import { Loader } from "@/components/Loader";
 
 const CompanyInfo = () => {
@@ -436,7 +434,11 @@ const CompanyInfo = () => {
                 className="border p-1 bg-white mr-2"
                 onPress={handleUploadPicture}
               >
-                <EditOutlined />
+                <Box
+                  component="img"
+                  src="/icons/edit.png"
+                  sx={{ width: 18, height: 18, objectFit: "contain" }}
+                />
               </Button>
               <Button
                 size="sm"
@@ -460,7 +462,7 @@ const CompanyInfo = () => {
                 className="border p-1 bg-white mr-2"
                 onPress={handleUploadPicture}
               >
-                Upload
+                Upload company logo
               </Button>
             </Box>
           )}

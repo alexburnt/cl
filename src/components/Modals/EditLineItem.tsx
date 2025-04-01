@@ -17,7 +17,7 @@ import {
   useUpdateSalesOrderItem,
 } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
-import { Box, Typography } from "@mui/material";
+import { Box, InputAdornment, Typography } from "@mui/material";
 import { Spinner } from "@nextui-org/spinner";
 import { toast } from "sonner";
 import { COLORS } from "@/app/Theme";
@@ -49,6 +49,7 @@ const EditLineItem = ({
     description: string;
     uom: string;
     quantity: string;
+    weight: string;
     price: string;
   }>({
     line_item_id: "",
@@ -56,6 +57,7 @@ const EditLineItem = ({
     name: "",
     description: "",
     quantity: "",
+    weight: "",
     price: "",
     uom: "",
   });
@@ -95,7 +97,8 @@ const EditLineItem = ({
             line_item_id: salesOrder.line_item_id,
             item_id: salesOrder.id,
             uom: salesOrder.uom,
-            quantity: salesOrder.quantity,
+            quantity: salesOrder?.quantity,
+            weight: salesOrder?.weight,
           },
           salesOrderId,
         },
@@ -214,21 +217,93 @@ const EditLineItem = ({
                 value={salesOrder?.uom || ""}
                 disabled
               />
-              <TextField
-                type="number"
-                size="small"
-                label="Quantity"
-                name="quantity"
-                variant="outlined"
-                sx={{ minHeight: 40 }}
-                inputProps={{ style: { fontSize: 14 }, pattern: "^d*.?d*$" }}
-                value={salesOrder?.quantity}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
-                    handleValueChange(e);
-                }}
-              />
+              <Stack>
+                <Stack direction="row" alignItems="center" gap={1}>
+                  <TextField
+                    type="number"
+                    size="small"
+                    label="Quantity"
+                    name="quantity"
+                    variant="outlined"
+                    sx={{ minHeight: 40 }}
+                    inputProps={{
+                      style: { fontSize: 14 },
+                      pattern: "^d*.?d*$",
+                    }}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Box
+                            component="img"
+                            src={"/images/activity/updated.png"}
+                            sx={{ width: 10, marginRight: 2 }}
+                          />
+                        </InputAdornment>
+                      ),
+                    }}
+                    value={salesOrder?.quantity}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
+                        handleValueChange(e);
+                    }}
+                  />
+                  <Typography
+                    sx={{
+                      color: COLORS.LIGHT_BLUE_COLOR,
+                      fontWeight: 200,
+                      fontSize: 12,
+                    }}
+                  >
+                    OR
+                  </Typography>
+                  <TextField
+                    type="number"
+                    size="small"
+                    label="Weight"
+                    name="weight"
+                    variant="outlined"
+                    sx={{ minHeight: 40 }}
+                    inputProps={{
+                      style: { fontSize: 14 },
+                      pattern: "^d*.?d*$",
+                    }}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Box
+                            component="img"
+                            src={"/images/activity/weight.png"}
+                            sx={{ width: 10, marginRight: 2 }}
+                          />
+                        </InputAdornment>
+                      ),
+                    }}
+                    value={salesOrder?.weight}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
+                        handleValueChange(e);
+                    }}
+                  />
+                </Stack>
+                {Number(salesOrder?.quantity) > 0 &&
+                Number(salesOrder?.weight) > 0 ? (
+                  <Typography
+                    sx={{
+                      color: COLORS.ORANGE_COLOR,
+                      fontSize: 12,
+                      fontWeight: 300,
+                      fontStyle: "italic",
+                    }}
+                  >
+                    Select either Weight <strong>OR</strong> Quantity to
+                    continue.
+                  </Typography>
+                ) : (
+                  ""
+                )}
+              </Stack>
               <Stack
                 direction={"row"}
                 justifyContent={"space-between"}
@@ -243,8 +318,11 @@ const EditLineItem = ({
                 </Stack>
                 <Typography fontWeight={600}>
                   {currency}
-                  {(Number(salesOrder?.quantity) || 0) *
-                    (Number(salesOrder?.price) || 0)}
+                  {(
+                    (Number(salesOrder?.quantity) ||
+                      Number(salesOrder?.weight) ||
+                      0) * (Number(salesOrder?.price) || 0)
+                  ).toFixed(2)}
                 </Typography>
               </Stack>
             </Stack>
@@ -269,6 +347,10 @@ const EditLineItem = ({
                 className="bg-primary-main text-white"
                 onPress={handleUpdate}
                 isLoading={updatingSalesOrderItem}
+                isDisabled={
+                  Number(salesOrder?.quantity) > 0 &&
+                  Number(salesOrder?.weight) > 0
+                }
               >
                 Update
               </Button>

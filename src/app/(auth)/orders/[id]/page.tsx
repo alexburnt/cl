@@ -16,7 +16,7 @@ import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import { Button } from "@nextui-org/button";
-import { Add, Edit } from "@mui/icons-material";
+import { Add, Circle, Edit } from "@mui/icons-material";
 import { EditLineItem } from "@/components/Modals/EditLineItem";
 import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
 
@@ -122,6 +122,47 @@ const OrderPage = () => {
       headerName: "Quantity",
       headerStyles: { textAlign: "center" },
       styles: { textAlign: "center" },
+      width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.quantity || (
+            <Circle fontSize="small" className="text-gray-100" />
+          )}
+        </Typography>
+      ),
+    },
+    {
+      field: "weight",
+      headerName: "Weight",
+      headerStyles: {
+        fontSize: 14,
+        textAlign: "center",
+      },
+      styles: {
+        textAlign: "center",
+      },
+      width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.weight || <Circle fontSize="small" className="text-gray-100" />}
+        </Typography>
+      ),
     },
     {
       field: "total",
@@ -220,6 +261,17 @@ const OrderPage = () => {
             mb={2}
           >
             Reason for cancellation: {data?.data?.cancelled_reason}
+          </Typography>
+        )}
+        {!!data?.data?.erp_reason && (
+          <Typography
+            px={4}
+            color="error"
+            variant="body2"
+            mb={2}
+            fontWeight={300}
+          >
+            Message from erp: {data?.data?.erp_reason}
           </Typography>
         )}
         <OrderDetails loading={isLoading} data={data?.data} />

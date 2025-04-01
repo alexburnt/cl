@@ -29,7 +29,7 @@ export default function Layout({
         <FullScreenOverlay />
         {children}
       </Stack>
-      <Toaster position="top-right" />
+      <Toaster position="top-right" richColors />
     </>
   ) : (
     <></>

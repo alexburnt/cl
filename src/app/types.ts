@@ -158,6 +158,7 @@ export interface SalesOrderItem {
   uom: string;
   price: string;
   quantity: string;
+  weight: string;
   total: string;
 }
 export interface SalesOrder {
@@ -196,6 +197,7 @@ export interface SalesOrder {
     id: string;
     name: string;
   }[];
+  erp_reason: string;
 }
 
 export interface Integration {
