@@ -5,8 +5,8 @@ import {
   ModalBody,
   ModalFooter,
   ModalContent,
-} from "@nextui-org/modal";
-import { Button } from "@nextui-org/button";
+} from "@heroui/modal";
+import { Button } from "@heroui/button";
 import { SalesOrder } from "@/app/types";
 import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
@@ -18,7 +18,7 @@ import {
 } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { Box, InputAdornment, Typography } from "@mui/material";
-import { Spinner } from "@nextui-org/spinner";
+import { Spinner } from "@heroui/spinner";
 import { toast } from "sonner";
 import { COLORS } from "@/app/Theme";
 
@@ -235,7 +235,7 @@ const EditLineItem = ({
                         <InputAdornment position="start">
                           <Box
                             component="img"
-                            src={"/images/activity/updated.png"}
+                            src={"/images/activity/quantity.png"}
                             sx={{ width: 10, marginRight: 2 }}
                           />
                         </InputAdornment>

@@ -10,7 +10,7 @@ import React, { useState } from "react";
 import Check from "@mui/icons-material/Check";
 import Close from "@mui/icons-material/Close";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { useChangeTempPassword } from "../api";
 import { toast } from "sonner";
 import { useAppContext } from "../hooks/useAppContext";
@@ -81,7 +81,6 @@ const ChangePassword = () => {
       <Typography variant="h5" fontWeight={500}>
         Create Password
       </Typography>
-
       <Stack direction="row" gap={2}>
         <Stack flex={1} gap={3} className="py-6">
           <Stack gap={0.25}>

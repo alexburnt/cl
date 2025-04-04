@@ -1,10 +1,10 @@
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import {
   ModalBody,
   ModalContent,
   ModalFooter,
   ModalHeader,
-} from "@nextui-org/modal";
+} from "@heroui/modal";
 import { ChangeEvent, useEffect, useState } from "react";
 import { useCancelSalesOrder } from "@/app/api";
 import { toast } from "sonner";

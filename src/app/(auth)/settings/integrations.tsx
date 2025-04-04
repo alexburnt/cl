@@ -27,8 +27,8 @@ import {
   ModalFooter,
   ModalHeader,
   useDisclosure,
-} from "@nextui-org/modal";
-import { Button } from "@nextui-org/button";
+} from "@heroui/modal";
+import { Button } from "@heroui/button";
 import { toast } from "sonner";
 import { integrationStatus } from "@/app/utils/constants";
 

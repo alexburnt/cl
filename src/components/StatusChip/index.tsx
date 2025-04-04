@@ -3,7 +3,7 @@ import { Status } from "@/app/utils/constants";
 import { Stack } from "@mui/material";
 import Chip from "@mui/material/Chip";
 import { alpha } from "@mui/material/styles";
-import { Spinner } from "@nextui-org/spinner";
+import { Spinner } from "@heroui/spinner";
 import React from "react";
 
 const index = ({ status }: { status: keyof typeof Status }) => {

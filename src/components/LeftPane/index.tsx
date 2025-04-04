@@ -13,8 +13,8 @@ import {
 import { CSSObject, styled, Theme } from "@mui/material/styles";
 import { usePathname, useRouter } from "next/navigation";
 import SettingsIcon from "@mui/icons-material/Settings";
-import { Button } from "@nextui-org/button";
-import { Popover, PopoverTrigger, PopoverContent } from "@nextui-org/popover";
+import { Button } from "@heroui/button";
+import { Popover, PopoverTrigger, PopoverContent } from "@heroui/popover";
 import {
   Business,
   CompareArrows,
@@ -29,7 +29,7 @@ import {
   ModalFooter,
   ModalHeader,
   useDisclosure,
-} from "@nextui-org/modal";
+} from "@heroui/modal";
 import { ModalDialog } from "../Modals/ModalDialog";
 import Check from "@mui/icons-material/Check";
 import { motion } from "framer-motion";

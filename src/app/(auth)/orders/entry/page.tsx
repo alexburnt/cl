@@ -5,17 +5,17 @@ import { useRouter } from "next/navigation";
 import { COLORS } from "@/app/Theme";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
 import { useCreateSalesOrder, useCustomersAddress } from "@/app/api";
-import { Tabs, Tab } from "@nextui-org/tabs";
+import { Tabs, Tab } from "@heroui/tabs";
 import File from "@mui/icons-material/InsertDriveFile";
 import TextFields from "@mui/icons-material/Segment";
-import { Button } from "@nextui-org/button";
-import { DatePicker } from "@nextui-org/date-picker";
+import { Button } from "@heroui/button";
+import { DatePicker } from "@heroui/date-picker";
 import { Customer } from "@/app/types";
 import { toast } from "sonner";
 import { getLocalTimeZone, parseDate } from "@internationalized/date";
 import { addDays, format } from "date-fns";
 import CustomersAutocomplete from "@/components/CustomersAutocomplete";
-import { Select, SelectItem } from "@nextui-org/select";
+import { Select, SelectItem } from "@heroui/select";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
 const OrderEntry: React.FC = () => {

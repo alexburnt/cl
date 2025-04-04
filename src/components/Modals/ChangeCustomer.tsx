@@ -1,17 +1,17 @@
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import {
   ModalBody,
   ModalContent,
   ModalFooter,
   ModalHeader,
-} from "@nextui-org/modal";
+} from "@heroui/modal";
 import { useEffect, useState } from "react";
 import { useChangeSalesOrderCustomer, useCustomersAddress } from "@/app/api";
 import Stack from "@mui/material/Stack";
 import CustomersAutocomplete from "../CustomersAutocomplete";
 import { Customer, SalesOrder } from "@/app/types";
-import { Select, SelectItem } from "@nextui-org/select";
-import { DatePicker } from "@nextui-org/date-picker";
+import { Select, SelectItem } from "@heroui/select";
+import { DatePicker } from "@heroui/date-picker";
 import { getLocalTimeZone, parseDate } from "@internationalized/date";
 import { format, parse } from "date-fns";
 import { toast } from "sonner";

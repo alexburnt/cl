@@ -11,7 +11,7 @@ import {
   useDeleteSalesOrderMissingItem,
   useUpdateSalesOrderItem,
 } from "@/app/api";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
 import { COLORS } from "@/app/Theme";
@@ -272,7 +272,7 @@ const AddNewItem = ({
                 <InputAdornment position="start">
                   <Box
                     component="img"
-                    src={"/images/activity/updated.png"}
+                    src={"/images/activity/quantity.png"}
                     sx={{ width: 10, marginRight: 2 }}
                   />
                 </InputAdornment>

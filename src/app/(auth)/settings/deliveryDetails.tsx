@@ -13,7 +13,7 @@ import DeliveryDays from "@/components/DeliveryDays";
 import { deliveryTimeOptions } from "@/app/utils/constants";
 import { COLORS } from "@/app/Theme";
 import { useCompany, useUpdateDeliveryDetails } from "@/app/api";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { toast } from "sonner";
 import { useAppContext } from "@/app/hooks/useAppContext";
 

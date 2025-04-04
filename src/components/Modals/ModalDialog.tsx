@@ -1,4 +1,4 @@
-import { Modal, ModalProps } from "@nextui-org/modal";
+import { Modal, ModalProps } from "@heroui/modal";
 import { ReactNode } from "react";
 
 const ModalDialog = ({

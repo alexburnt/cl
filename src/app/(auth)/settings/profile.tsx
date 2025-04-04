@@ -8,7 +8,7 @@ import {
   IconButton,
 } from "@mui/material";
 import { Check, Close, Visibility, VisibilityOff } from "@mui/icons-material";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import {
   useChangeUserPassword,

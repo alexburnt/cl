@@ -7,7 +7,7 @@ import IconButton from "@mui/material/IconButton";
 import { ArrowBackIosNew, MoreVert } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
 import Box from "@mui/material/Box";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import OrderDetailsPanel from "../OrderDetailsPanel";
 import Close from "@mui/icons-material/Close";
 import { COLORS } from "@/app/Theme";

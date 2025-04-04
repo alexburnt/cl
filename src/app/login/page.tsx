@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Stack, TextField, useTheme, Typography } from "@mui/material";
 import { useLogin } from "../api";
 import { useRouter } from "next/navigation";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { ActionNeeded } from "../utils/constants";
 
 const Login = () => {

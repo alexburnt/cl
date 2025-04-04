@@ -22,7 +22,7 @@ import {
   useUpdateLogo,
 } from "@/app/api";
 import { Company } from "@/app/types";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { toast } from "sonner";
 import { Loader } from "@/components/Loader";
 

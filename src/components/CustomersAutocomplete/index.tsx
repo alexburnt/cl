@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Autocomplete, AutocompleteItem } from "@nextui-org/autocomplete";
+import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete";
 import { useCustomers } from "@/app/api";
 import { Customer } from "@/app/types";
 import Stack from "@mui/material/Stack";

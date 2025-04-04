@@ -16,7 +16,7 @@ import StatusChip from "@/components/StatusChip";
 import { formatDate } from "@/components/date";
 import { useHighlights, useSalesOrders } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { useCallback, useEffect, useState } from "react";
 import OrdersHeader from "@/components/OrdersHeader";
 import { motion } from "framer-motion";

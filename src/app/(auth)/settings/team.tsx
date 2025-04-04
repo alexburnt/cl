@@ -10,7 +10,7 @@ import {
   Skeleton,
   SelectChangeEvent,
 } from "@mui/material";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import {
   useAddUser,
   useAllUsers,
@@ -27,7 +27,7 @@ import {
   ModalFooter,
   ModalHeader,
   useDisclosure,
-} from "@nextui-org/modal";
+} from "@heroui/modal";
 import { memberAccess } from "@/app/utils/constants";
 
 type NewUser = Omit<UserDetails, "full_name" | "id">;

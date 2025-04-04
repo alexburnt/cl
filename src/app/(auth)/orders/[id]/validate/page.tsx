@@ -10,10 +10,10 @@ import {
   useMarkAsValidated,
   useSalesOrder,
 } from "@/app/api";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { SalesOrder } from "@/app/types";
 import { EditLineItem } from "@/components/Modals/EditLineItem";
-import { useDisclosure } from "@nextui-org/modal";
+import { useDisclosure } from "@heroui/modal";
 import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { toast } from "sonner";
@@ -27,7 +27,7 @@ import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import { useHelpers } from "@/app/hooks/useHelpers";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
-import { Spinner } from "@nextui-org/spinner";
+import { Spinner } from "@heroui/spinner";
 import { useIntercom } from "react-use-intercom";
 
 const VerificationPage = () => {

@@ -8,12 +8,12 @@ import { Customer } from "@/app/types";
 import { Refresh } from "@mui/icons-material";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import CustomersAutocomplete from "../CustomersAutocomplete";
-import { Select, SelectItem } from "@nextui-org/select";
+import { Select, SelectItem } from "@heroui/select";
 
 const CustomerUnavailable = ({
   salesOrder_id,

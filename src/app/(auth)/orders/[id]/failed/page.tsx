@@ -10,10 +10,10 @@ import {
   useMarkAsValidated,
   useSalesOrder,
 } from "@/app/api";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { SalesOrder } from "@/app/types";
 import { EditLineItem } from "@/components/Modals/EditLineItem";
-import { useDisclosure } from "@nextui-org/modal";
+import { useDisclosure } from "@heroui/modal";
 import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { toast } from "sonner";

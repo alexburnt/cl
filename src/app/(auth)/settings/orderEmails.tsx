@@ -9,7 +9,7 @@ import {
   useRequestChange,
   useRestrictedEmail,
 } from "@/app/api";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import {
   ModalBody,
@@ -17,8 +17,8 @@ import {
   ModalFooter,
   ModalHeader,
   useDisclosure,
-} from "@nextui-org/modal";
-import { Spinner } from "@nextui-org/spinner";
+} from "@heroui/modal";
+import { Spinner } from "@heroui/spinner";
 import { toast } from "sonner";
 import { Block, Call, WhatsApp } from "@mui/icons-material";
 

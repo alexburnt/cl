@@ -8,7 +8,7 @@ import TextViewer from "../TextViewer";
 import AudioViewer from "../AudioViewer";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { Tab, Tabs } from "@nextui-org/tabs";
+import { Tab, Tabs } from "@heroui/tabs";
 import { Article, AttachEmail } from "@mui/icons-material";
 
 interface IAttachmentViewer {

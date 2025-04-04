@@ -1,7 +1,7 @@
 import { Close, History as HistoryIcon } from "@mui/icons-material";
 import { Stack, styled, Typography } from "@mui/material";
 import Drawer from "@mui/material/Drawer";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import React, { useState } from "react";
 import Image from "next/image";
 import { COLORS } from "@/app/Theme";
