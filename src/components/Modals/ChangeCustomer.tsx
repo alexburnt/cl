@@ -12,7 +12,11 @@ import CustomersAutocomplete from "../CustomersAutocomplete";
 import { Customer, SalesOrder } from "@/app/types";
 import { Select, SelectItem } from "@heroui/select";
 import { DatePicker } from "@heroui/date-picker";
-import { getLocalTimeZone, parseDate } from "@internationalized/date";
+import {
+  CalendarDate,
+  getLocalTimeZone,
+  parseDate,
+} from "@internationalized/date";
 import { format, parse } from "date-fns";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -33,7 +37,7 @@ const ChangeCustomerDetails = ({
     order?.customer_id || ""
   );
   const [address, setAddress] = useState<string>();
-  const [deliveryDate, setDeliveryDate] = useState(
+  const [deliveryDate, setDeliveryDate] = useState<CalendarDate>(
     parseDate(
       format(
         parse(order?.delivery_date || "", "dd/MM/yy", new Date()),
@@ -170,13 +174,11 @@ const ChangeCustomerDetails = ({
               <DatePicker
                 label="Delivery Date"
                 value={deliveryDate}
-                dateInputClassNames={{
-                  inputWrapper: "bg-transparent shadow-none border",
-                }}
                 classNames={{
+                  inputWrapper: "bg-transparent shadow-none border",
                   calendar: "data-[selected=true]:bg-primary-main",
                 }}
-                onChange={setDeliveryDate}
+                onChange={(date) => date && setDeliveryDate(date)}
               />
             </Stack>
           </ModalBody>

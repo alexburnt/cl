@@ -1,21 +1,24 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import StatusChip from "../StatusChip";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import IconButton from "@mui/material/IconButton";
 import { ArrowBackIosNew, MoreVert } from "@mui/icons-material";
-import { Status } from "@/app/utils/constants";
 import Box from "@mui/material/Box";
 import { Button } from "@heroui/button";
+import { AvatarGroup } from "@heroui/avatar";
 import OrderDetailsPanel from "../OrderDetailsPanel";
 import Close from "@mui/icons-material/Close";
 import { COLORS } from "@/app/Theme";
 import { motion } from "framer-motion";
-import { alpha, Tooltip } from "@mui/material";
+import { Tooltip, alpha } from "@mui/material";
 import { useOrderVerify } from "@/app/api";
 import { toast } from "sonner";
-import { SalesOrder } from "@/app/types";
+import { SalesOrder, User } from "@/app/types";
+import { getDatabase, onValue, ref, runTransaction } from "firebase/database";
+import { useAppContext } from "@/app/hooks/useAppContext";
+import Avatar from "../Avatar";
 
 interface OrdersHeader {
   back?: boolean;
@@ -32,11 +35,20 @@ const OrdersHeader = ({
   handleDelete,
   order,
 }: OrdersHeader) => {
+  const [
+    {
+      user,
+      activeCompany: { tenant_id },
+    },
+  ] = useAppContext();
   const router = useRouter();
+  const URLparams = useParams();
   const searchParams = useSearchParams();
   const [panelOpen, setPanelOpen] = useState(false);
   const params = new URLSearchParams(searchParams.toString());
   const { mutate: verify, isPending: verifying } = useOrderVerify();
+  const [userAvatars, setUserAvatars] = useState<any[]>([]);
+
   const handleVerify = () => {
     if (!!order?.id && !order?.reviewed)
       verify(
@@ -54,6 +66,54 @@ const OrdersHeader = ({
         }
       );
   };
+  const database = getDatabase();
+  const presenceRef = ref(database, `/${tenant_id}/presence/${URLparams?.id}`);
+
+  const addUserPresence = () =>
+    runTransaction(presenceRef, (currentData) => {
+      const { tenants, ...value } = user;
+      const isUserAvailable = currentData?.some(
+        (data: { id: string }) => data.id === value.id
+      );
+      if (currentData === null) {
+        return [value];
+      } else if (!isUserAvailable) {
+        return [...currentData, value];
+      }
+      return currentData;
+    });
+
+  const removeUserPresence = () =>
+    runTransaction(presenceRef, (currentData) => {
+      const { tenants, ...value } = user;
+      if (currentData === null) {
+        return [];
+      } else {
+        return (
+          currentData?.filter((data: { id: string }) => data.id !== value.id) ||
+          []
+        );
+      }
+    });
+
+  useEffect(() => {
+    if (URLparams?.id) {
+      addUserPresence();
+      const unsubscribe = onValue(presenceRef, (snapshot) => {
+        const users = snapshot.val();
+        if (users) {
+          setUserAvatars(users);
+        }
+      });
+      return () => {
+        unsubscribe?.();
+        if (URLparams?.id) {
+          removeUserPresence();
+        }
+      };
+    }
+  }, [URLparams?.id]);
+
   return (
     <Stack direction={"row"} alignItems={"center"} gap={1}>
       {back && (
@@ -109,7 +169,13 @@ const OrdersHeader = ({
         direction={"row"}
         justifyContent="flex-end"
         alignItems="center"
+        gap={1}
       >
+        <AvatarGroup isBordered size="sm">
+          {userAvatars.map((user: User) => (
+            <Avatar key={user.id} fullName={user.full_name} />
+          ))}
+        </AvatarGroup>
         {hasDelete && (
           <>
             <motion.div

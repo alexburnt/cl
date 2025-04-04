@@ -131,14 +131,12 @@ const OrderEntry: React.FC = () => {
             <DatePicker
               label="Delivery Date"
               value={deliveryDate}
-              dateInputClassNames={{
-                inputWrapper: "bg-transparent shadow-none border",
-              }}
               classNames={{
+                inputWrapper: "bg-transparent shadow-none border",
                 calendar: "data-[selected=true]:bg-primary-main",
               }}
               className="max-w-[284px]"
-              onChange={setDeliveryDate}
+              onChange={(date) => date && setDeliveryDate(date)}
             />
           </Stack>
           {/* address */}

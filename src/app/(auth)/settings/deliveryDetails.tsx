@@ -110,7 +110,6 @@ const DeliveryDetails = () => {
         deliveryDays={deliveryDays}
         onChange={(days) => setDeliveryDays(days)}
       />
-      <Divider />
       <Stack
         direction="row"
         alignItems="center"
@@ -125,6 +124,7 @@ const DeliveryDetails = () => {
           Save changes
         </Button>
       </Stack>
+      <Divider />
     </Stack>
   );
 };
