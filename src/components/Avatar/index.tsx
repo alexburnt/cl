@@ -5,22 +5,42 @@ import { Tooltip } from "@mui/material";
 interface AvatarProps {
   fullName: string;
 }
-
-function generatePastelColor(name: string) {
+const getHashOfString = (str: string) => {
   let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  for (let i = 0; i < str.length; i++) {
+    // tslint:disable-next-line: no-bitwise
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
   }
+  hash = Math.abs(hash);
+  return hash;
+};
 
-  // Generate background (medium shades)
-  const hue = hash % 360;
-  const background = `hsl(${hue}, 65%, 75%)`;
+const normalizeHash = (hash: number, min: number, max: number) => {
+  return Math.floor((hash % (max - min)) + min);
+};
+const getRange = (value: number, range: number) => {
+  return [Math.max(0, value - range), Math.min(value + range, 100)];
+};
 
-  // Generate contrasting text color
-  const textColor = hue > 40 && hue < 200 ? "#000000" : "#FFFFFF";
+const generateHSL = (
+  name: any,
+  saturationRange: number[],
+  lightnessRange: number[]
+) => {
+  const hash = getHashOfString(name);
+  const h = normalizeHash(hash, 0, 360);
+  const s = normalizeHash(hash, saturationRange[0], saturationRange[1]);
+  const l = normalizeHash(hash, lightnessRange[0], lightnessRange[1]);
+  return [h, s, l];
+};
 
-  return { background, textColor };
-}
+const HSLtoString = (hsl: any[]) => {
+  return `hsl(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%)`;
+};
+
+const generateColorHsl = (id: any) => {
+  return HSLtoString(generateHSL(id, getRange(50, 10), getRange(50, 10)));
+};
 
 const Avatar = ({ fullName }: AvatarProps) => {
   const initials = fullName
@@ -29,7 +49,7 @@ const Avatar = ({ fullName }: AvatarProps) => {
     .join("")
     .toUpperCase();
 
-  const { background, textColor } = generatePastelColor(fullName);
+  const background = generateColorHsl(fullName);
 
   return (
     <Tooltip title={fullName} arrow>
@@ -39,9 +59,8 @@ const Avatar = ({ fullName }: AvatarProps) => {
         name={initials}
         style={
           {
-            "--tw-ring-color": "#008000",
             backgroundColor: background,
-            color: textColor,
+            color: "#FFFFFF",
           } as React.CSSProperties
         }
       />
