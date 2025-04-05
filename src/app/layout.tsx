@@ -1,9 +1,9 @@
 "use client";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v13-appRouter";
-import type { Metadata } from "next";
 import "./globals.css";
 import Providers from "./providers";
 import { useEffect, useState } from "react";
+import "./firebase";
 
 export default function RootLayout({
   children,
