@@ -230,7 +230,7 @@ const OrdersHeader = ({
             isIconOnly
             size="sm"
             radius="full"
-            onClick={() => setPanelOpen(true)}
+            onPress={() => setPanelOpen(true)}
           >
             <MoreVert />
           </Button>

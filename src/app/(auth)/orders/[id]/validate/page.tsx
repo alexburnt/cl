@@ -28,7 +28,6 @@ import { useHelpers } from "@/app/hooks/useHelpers";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import { Spinner } from "@heroui/spinner";
-import { useIntercom } from "react-use-intercom";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -38,8 +37,7 @@ const VerificationPage = () => {
   const queryParams = new URLSearchParams(searchParams.toString());
   const [
     {
-      activeCompany: { currency, tenant_id, company_name },
-      user: { full_name, id },
+      activeCompany: { currency },
     },
   ] = useAppContext();
   const [inputDetails, setInputDetails] =
@@ -63,8 +61,6 @@ const VerificationPage = () => {
     useConfirmSalesOrder();
   const { mutate: markValidate, isPending: markingValidate } =
     useMarkAsValidated();
-
-  const { boot, shutdown, update } = useIntercom();
 
   const handleConfirm = () => {
     confirmSalesOrder(params.id as string, {
@@ -385,15 +381,6 @@ const VerificationPage = () => {
   const minHeaders = headers.filter(
     (v) => v.field !== "total" && v.field !== "price"
   );
-  useEffect(() => {
-    boot();
-    update({
-      name: full_name,
-      userId: id,
-      company: { companyId: tenant_id, name: company_name },
-    });
-    return () => shutdown();
-  }, []);
 
   return (
     <>
