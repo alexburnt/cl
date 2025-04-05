@@ -7,7 +7,7 @@ import { initializeApp } from "firebase/app";
 const firebaseConfig = {
   apiKey: "AIzaSyB-d2sPh9zWF0WzhZjC-yylz95zwznxy2I",
   authDomain: "ozai-af595.firebaseapp.com",
-  //databaseURL: "https://ozai-af595-default-rtdb.firebaseio.com",
+  databaseURL: "https://ozai-af595-default-rtdb.firebaseio.com",
   projectId: "ozai-af595",
   storageBucket: "ozai-af595.firebasestorage.app",
   messagingSenderId: "515871542868",
