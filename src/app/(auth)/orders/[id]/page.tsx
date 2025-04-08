@@ -29,7 +29,7 @@ const OrderPage = () => {
       activeCompany: { currency },
     },
   ] = useAppContext();
-  const [docCompare, setDocCompare] = useState<boolean>(false);
+  const [docCompare, setDocCompare] = useState<boolean>(true);
   const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
   const [modalMode, setModalMode] = useState<
     "edit" | "delete" | "deleteorder"

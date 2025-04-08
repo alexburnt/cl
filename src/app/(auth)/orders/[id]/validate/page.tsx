@@ -48,7 +48,7 @@ const VerificationPage = () => {
   >();
   const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
   const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
-  const [docCompare, setDocCompare] = useState<boolean>(false);
+  const [docCompare, setDocCompare] = useState<boolean>(true);
   const [validatingId, setValidatingId] = useState("");
   const {
     data: order,

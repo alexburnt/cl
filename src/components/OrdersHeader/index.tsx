@@ -114,6 +114,22 @@ const OrdersHeader = ({
     }
   }, [URLparams?.id]);
 
+  useEffect(() => {
+    // Listen for beforeunload event to handle tab closure or page navigation
+    const handleBeforeUnload = () => {
+      removeUserPresence();
+    };
+
+    // Clean up presence when the component is unmounted or tab is closed
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    // Cleanup when the component is unmounted (page navigation)
+    return () => {
+      removeUserPresence();
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
+
   return (
     <Stack direction={"row"} alignItems={"center"} gap={1}>
       {back && (
