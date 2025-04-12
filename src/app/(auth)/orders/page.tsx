@@ -10,20 +10,23 @@ import {
   Typography,
 } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Add, Circle } from "@mui/icons-material";
+import { Add, Circle, ExpandLess, ExpandMore } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
 import StatusChip from "@/components/StatusChip";
 import { formatDate } from "@/components/date";
 import { useHighlights, useSalesOrders } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { Button } from "@heroui/button";
-import { useCallback, useEffect, useState } from "react";
+import { Key, useCallback, useEffect, useState } from "react";
 import OrdersHeader from "@/components/OrdersHeader";
 import { motion } from "framer-motion";
 import Filter from "@/components/Filter";
 import { COLORS } from "@/app/Theme";
 import { useHelpers } from "@/app/hooks/useHelpers";
-import { SalesOrder } from "@/app/types";
+import { SalesOrder, User } from "@/app/types";
+import { AvatarGroup } from "@heroui/avatar";
+import Avatar from "@/components/Avatar";
+import { usePresence } from "@/app/hooks/usePresence";
 
 type Filters = {
   page?: string;
@@ -108,7 +111,7 @@ export default function Orders() {
           alignItems={"center"}
           height={"100%"}
         >
-          {row?.purchase_order_number}
+          {row?.multi_order_flag ? "-" : row?.purchase_order_number}
         </Typography>
       ),
     },
@@ -125,18 +128,32 @@ export default function Orders() {
       headerName: "Total",
       headerStyles: { textAlign: "center" },
       renderCell: ({ row }: { row: any }) => (
-        <Typography
-          gap={0.5}
-          variant="body2"
-          fontWeight={500}
-          display={"flex"}
-          alignItems={"center"}
-          justifyContent={"center"}
-          height={"100%"}
-        >
-          {currency}
-          {formatDecimal(row?.price_details?.total)}
-        </Typography>
+        <>
+          {row?.multi_order_flag ? (
+            <Typography
+              gap={0.5}
+              variant="body2"
+              fontWeight={500}
+              display={"flex"}
+              alignItems={"center"}
+              justifyContent={"center"}
+              height={"100%"}
+            ></Typography>
+          ) : (
+            <Typography
+              gap={0.5}
+              variant="body2"
+              fontWeight={500}
+              display={"flex"}
+              alignItems={"center"}
+              justifyContent={"center"}
+              height={"100%"}
+            >
+              {currency}
+              {formatDecimal(row?.price_details?.total)}
+            </Typography>
+          )}
+        </>
       ),
     },
     {
@@ -145,28 +162,61 @@ export default function Orders() {
       headerStyles: { textAlign: "center" },
       styles: { textAlign: "center" },
       width: 200,
-      renderCell: ({ row }: { row: any }) => (
-        <StatusChip status={row.status as keyof typeof Status} />
-      ),
+      renderCell: ({ row }: { row: any }) => {
+        return row?.multi_order_flag ? (
+          <Stack direction={"row"} justifyContent={"center"} gap={0.5} px={1.8}>
+            {row?.sub_orders?.map(
+              (order: { id: Key | null | undefined; status: string }) => (
+                <StatusChip
+                  key={order.id}
+                  status={order.status as keyof typeof Status}
+                  noLabel
+                  styles={{ minWidth: 0, flex: 1 }}
+                />
+              )
+            )}
+          </Stack>
+        ) : (
+          <StatusChip status={row.status as keyof typeof Status} />
+        );
+      },
     },
     {
       field: "reviewed",
       width: 50,
       styles: { paddingLeft: 0 },
-      renderCell: ({ row }: { row: SalesOrder }) => {
-        return (
-          row?.reviewed && (
-            <Tooltip
-              title={row?.reviewed_by ? `Reviewed by ${row?.reviewed_by}` : ""}
-            >
-              <Box
-                component="img"
-                className="bg-white min-w-5 w-5 min-h-5 h-5 rounded-full"
-                src={`/icons/success.png`}
-                sx={{ objectFit: "contain" }}
-              />
-            </Tooltip>
+      renderCell: ({ row }: { row: SalesOrder & { open?: boolean } }) => {
+        return row?.multi_order_flag
+          ? null
+          : row?.reviewed && (
+              <Tooltip
+                title={
+                  row?.reviewed_by ? `Reviewed by ${row?.reviewed_by}` : ""
+                }
+              >
+                <Box
+                  component="img"
+                  className="bg-white min-w-5 w-5 min-h-5 h-5 rounded-full"
+                  src={`/icons/success.png`}
+                  sx={{ objectFit: "contain" }}
+                />
+              </Tooltip>
+            );
+      },
+    },
+    {
+      field: "presence",
+      width: 50,
+      styles: { paddingLeft: 0, paddingTop: 1, paddingBottom: 1 },
+      renderCell: ({ row }: { row: SalesOrder & { open?: boolean } }) => {
+        return row?.multi_order_flag ? (
+          row.open ? (
+            <ExpandLess />
+          ) : (
+            <ExpandMore />
           )
+        ) : (
+          <UserAvatarGroup salesOrderId={row?.id} />
         );
       },
     },
@@ -449,3 +499,41 @@ export default function Orders() {
     </>
   );
 }
+
+interface UserAvatarGroupProps {
+  salesOrderId: string;
+}
+
+const UserAvatarGroup: React.FC<UserAvatarGroupProps> = ({ salesOrderId }) => {
+  const [userAvatars, setUserAvatars] = useState([]);
+  const [
+    {
+      activeCompany: { tenant_id },
+    },
+  ] = useAppContext();
+  const { getSnapshot } = usePresence({ tenantId: tenant_id, salesOrderId });
+
+  useEffect(() => {
+    const unsubscribe = getSnapshot(setUserAvatars);
+    return () => {
+      unsubscribe?.();
+    };
+  }, []);
+
+  return (
+    <AvatarGroup
+      max={1}
+      total={userAvatars?.length - 1 || 0}
+      isBordered={false}
+      size="sm"
+    >
+      {userAvatars?.map((user: User) => (
+        <Avatar
+          classNames="w-6 h-6 text-tiny"
+          key={user.id}
+          fullName={user.full_name}
+        />
+      ))}
+    </AvatarGroup>
+  );
+};

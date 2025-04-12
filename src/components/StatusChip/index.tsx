@@ -6,7 +6,15 @@ import { alpha } from "@mui/material/styles";
 import { Spinner } from "@heroui/spinner";
 import React from "react";
 
-const index = ({ status }: { status: keyof typeof Status }) => {
+const index = ({
+  status,
+  styles,
+  noLabel,
+}: {
+  status: keyof typeof Status;
+  styles?: any;
+  noLabel?: boolean;
+}) => {
   const getChipColor = (status: keyof typeof Status) => {
     const colors: Record<keyof typeof Status, string> = {
       VALIDATION_NEEDED: COLORS.ORANGE_COLOR,
@@ -31,6 +39,8 @@ const index = ({ status }: { status: keyof typeof Status }) => {
               classNames={{ wrapper: "w-4 h-4" }}
             />
           </Stack>
+        ) : noLabel ? (
+          ""
         ) : (
           Status[status]
         )
@@ -44,6 +54,7 @@ const index = ({ status }: { status: keyof typeof Status }) => {
         borderWidth: 0,
         fontWeight: 500,
         minWidth: 140,
+        ...styles,
       }}
     />
   );

@@ -198,6 +198,8 @@ export interface SalesOrder {
     name: string;
   }[];
   erp_reason: string;
+  multi_order_flag: boolean;
+  sub_orders?: SalesOrder[];
 }
 
 export interface Integration {

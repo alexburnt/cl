@@ -4,6 +4,7 @@ import { Tooltip } from "@mui/material";
 
 interface AvatarProps {
   fullName: string;
+  classNames?: string;
 }
 const getHashOfString = (str: string) => {
   let hash = 0;
@@ -42,7 +43,7 @@ const generateColorHsl = (id: any) => {
   return HSLtoString(generateHSL(id, getRange(50, 10), getRange(50, 10)));
 };
 
-const Avatar = ({ fullName }: AvatarProps) => {
+const Avatar = ({ fullName, classNames }: AvatarProps) => {
   const initials = fullName
     .split(" ")
     .map((name) => name[0])
@@ -55,7 +56,7 @@ const Avatar = ({ fullName }: AvatarProps) => {
     <Tooltip title={fullName} arrow>
       <HeroAvatar
         isBordered
-        className="w-7 h-7 text-tiny"
+        className={`w-7 h-7 text-tiny ${classNames || ""}`}
         name={initials}
         style={
           {
