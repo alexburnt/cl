@@ -27,6 +27,7 @@ import { SalesOrder, User } from "@/app/types";
 import { AvatarGroup } from "@heroui/avatar";
 import Avatar from "@/components/Avatar";
 import { usePresence } from "@/app/hooks/usePresence";
+import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
 type Filters = {
   page?: string;
@@ -80,6 +81,22 @@ export default function Orders() {
           {row?.customer_account_number}
         </Typography>
       ),
+    },
+    {
+      field: "",
+      width: 75,
+      headerName: "",
+      styles: { p: 0 },
+      renderCell: ({ row }: { row: any }) => {
+        return row?.multi_order_flag ? (
+          <DotLottieReact
+            src="/lottie/multiorders"
+            style={{ height: 27 }}
+            autoplay
+            loop
+          />
+        ) : null;
+      },
     },
     {
       field: "customer_name",

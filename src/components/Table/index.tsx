@@ -90,6 +90,9 @@ const Table = ({
       setItems(data);
     }
   }, [data, isLoading]);
+
+  const columnRefs = useRef<Array<HTMLTableCellElement | null>>([]);
+
   return (
     <Stack gap={2}>
       <TableContainer
@@ -116,6 +119,9 @@ const Table = ({
                 ) => (
                   <TableCell
                     key={field}
+                    ref={(el: HTMLTableCellElement) => {
+                      columnRefs.current[index] = el;
+                    }}
                     sx={{
                       py: 1,
                       px: 2,
@@ -163,6 +169,7 @@ const Table = ({
                     row={row}
                     rowIndex={i}
                     headers={headers}
+                    columnRefs={columnRefs}
                     lastItem={i === arr.length - 1}
                     fontVariant={fontVariant}
                     key={(row as unknown as SalesOrder)?.id}

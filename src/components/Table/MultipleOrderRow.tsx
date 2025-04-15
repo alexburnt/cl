@@ -1,7 +1,7 @@
 import { Collapse, Table, TableBody } from "@mui/material";
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
-import React from "react";
+import React, { MutableRefObject } from "react";
 import SalesOrderRow from "./salesOrderRow";
 type IRow = {
   headers: any[];
@@ -27,8 +27,13 @@ type IRow = {
     | undefined;
   onClick: (row: any) => void;
   open: boolean;
+  columnRefs?: MutableRefObject<(HTMLTableCellElement | null)[]>;
 };
 const MultipleOrderRow = ({ open, ...props }: IRow) => {
+  const headersWithWidth = props?.headers?.map((head, index) => ({
+    ...head,
+    width: props?.columnRefs?.current?.[index]?.offsetWidth,
+  }));
   return (
     <>
       <TableRow>
@@ -40,6 +45,8 @@ const MultipleOrderRow = ({ open, ...props }: IRow) => {
                   <SalesOrderRow
                     key={subRow.id}
                     {...props}
+                    headers={headersWithWidth}
+                    classes={() => "bg-primary-light/30 cursor-pointer"}
                     row={subRow}
                     rowIndex={i}
                   />

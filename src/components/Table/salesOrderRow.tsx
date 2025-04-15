@@ -3,7 +3,7 @@ import { Status } from "@/app/utils/constants";
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import React, { useEffect, useRef, useState } from "react";
+import React, { MutableRefObject, useEffect, useRef, useState } from "react";
 import MultipleOrderRow from "./MultipleOrderRow";
 
 type IRow = {
@@ -29,6 +29,7 @@ type IRow = {
     | "overline"
     | undefined;
   onClick: (row: any) => void;
+  columnRefs?: MutableRefObject<(HTMLTableCellElement | null)[]>;
 };
 
 const SalesOrderRow = (props: IRow) => {
