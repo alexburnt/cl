@@ -1,3 +1,5 @@
+import { COLORS } from "../Theme";
+
 enum Status {
   VALIDATION_NEEDED = "Order validation",
   PROCESSING = "processing",
@@ -64,3 +66,11 @@ export const memberAccess = [
     description: "Process orders",
   },
 ];
+export const StatusColors = {
+  VALIDATION_NEEDED: COLORS.ORANGE_COLOR,
+  PROCESSING: COLORS.DARK_GREY,
+  LOGGED: COLORS.GREEN_COLOR,
+  CUSTOMER_VALIDATION_NEEDED: COLORS.ORANGE_COLOR,
+  FAILED: COLORS.RED_COLOR,
+  CANCELLED: COLORS.RED_COLOR,
+};

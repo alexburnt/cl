@@ -42,8 +42,7 @@ export default function Orders() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const params = new URLSearchParams(searchParams.toString());
-  const { formatDecimal } = useHelpers();
+  const { formatDecimal, getOrderRedirectPath } = useHelpers();
   const [
     {
       activeCompany: { currency, tenant_id },
@@ -487,19 +486,7 @@ export default function Orders() {
           }
           onRowClick={(row) =>
             row.status !== "PROCESSING" &&
-            router.push(
-              `/orders/${row.id}/${
-                Status[row?.status as keyof typeof Status] ===
-                Status.VALIDATION_NEEDED
-                  ? "validate"
-                  : Status[row?.status as keyof typeof Status] ===
-                    Status.CUSTOMER_VALIDATION_NEEDED
-                  ? "customer-validation"
-                  : Status[row?.status as keyof typeof Status] === Status.FAILED
-                  ? "failed"
-                  : ""
-              }?${params}`
-            )
+            router.push(getOrderRedirectPath(row.id, row?.status))
           }
           totalPages={data?.data?.totalPages}
           page={+(filters?.page || 0) + 1}

@@ -200,6 +200,10 @@ export interface SalesOrder {
   erp_reason: string;
   multi_order_flag: boolean;
   sub_orders?: SalesOrder[];
+  siblings?: {
+    id: string;
+    status: keyof typeof Status;
+  }[];
 }
 
 export interface Integration {
