@@ -25,6 +25,12 @@
   background-color: #f3f7ed;
 }
 
+.innerCircle2 {
+  width: 100px;
+  height: 100px;
+  background-color: #d1d6c85e;
+}
+
 .iconContainer {
   position: absolute;
   top: 50%;
