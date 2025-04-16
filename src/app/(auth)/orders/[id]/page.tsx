@@ -2,7 +2,7 @@
 import Table from "@/components/Table";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import PriceDetails from "@/components/PriceDetails";
 import { useSalesOrder } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
@@ -37,9 +37,12 @@ const OrderPage = () => {
   const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
-  const { data, isLoading, isFetching, isSuccess } = useSalesOrder(
-    params.id as string
-  );
+
+  // Memoize the sales order data to prevent rerendering on order ID change
+  const salesOrderId = useMemo(() => params.id as string, [params.id]);
+  const { data, isLoading, isFetching, isSuccess } =
+    useSalesOrder(salesOrderId);
+
   const headers = [
     {
       field: "",
@@ -238,7 +241,7 @@ const OrderPage = () => {
     if (isSuccess) {
       setInputDetails(data?.data?.input_details);
     }
-  }, [isSuccess]);
+  }, [isSuccess, data]);
   const minHeaders = headers.filter(
     (v) => v.field !== "total" && v.field !== "price"
   );
@@ -397,4 +400,4 @@ const OrderPage = () => {
   );
 };
 
-export default OrderPage;
+export default React.memo(OrderPage);

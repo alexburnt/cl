@@ -135,6 +135,7 @@ const AttachmentViewer = ({
                 inputDetails?.attachment?.url && (
                   <Box>
                     <DocViewer
+                      key={inputDetails?.attachment?.url}
                       documents={[{ uri: inputDetails?.attachment?.url }]}
                       pluginRenderers={DocViewerRenderers}
                       config={{
@@ -194,6 +195,7 @@ const AttachmentViewer = ({
                 inputDetails?.main_content?.url && (
                   <Box>
                     <DocViewer
+                      key={inputDetails?.main_content?.url}
                       documents={[{ uri: inputDetails?.main_content?.url }]}
                       pluginRenderers={DocViewerRenderers}
                       config={{

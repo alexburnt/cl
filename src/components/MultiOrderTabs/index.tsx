@@ -1,28 +1,21 @@
 import { useHelpers } from "@/app/hooks/useHelpers";
 import { Status, StatusColors } from "@/app/utils/constants";
-import { Tab, Tabs } from "@heroui/tabs";
 import { Circle } from "@mui/icons-material";
-import { useParams, useRouter } from "next/navigation";
-import React, { useState } from "react";
+import { Chip } from "@mui/material";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import React from "react";
 
 const MultiOrderTabs = ({
   data,
 }: {
-  data: { id: string; status: keyof typeof Status }[];
+  data?: { id: string; status: keyof typeof Status }[];
 }) => {
-  const router = useRouter();
   const params = useParams();
   const { getOrderRedirectPath } = useHelpers();
-  const [option] = useState<string>(params.id as string);
-  const handleOptionChange = (event: any) => {
-    const value = data.find((v) => v.id === event);
-    if (value) {
-      router.push(getOrderRedirectPath(event, value.status));
-    }
-  };
   return (
     <div className="flex flex-wrap gap-4 px-6 my-4">
-      <Tabs
+      {/* <Tabs
         aria-label="Tabs"
         variant={"bordered"}
         classNames={{
@@ -52,7 +45,33 @@ const MultiOrderTabs = ({
             }
           />
         ))}
-      </Tabs>
+      </Tabs> */}
+      {data?.map((order, index) => (
+        <Link href={getOrderRedirectPath(order.id, order.status)}>
+          <Chip
+            sx={{
+              borderRadius: 2,
+              boxShadow:
+                order.id === params.id ? "0px 4px 4px 0px #00000040" : "none",
+              backgroundColor: "#EAEDE35E",
+            }}
+            label={
+              <div className="flex items-center space-x-2">
+                <Circle
+                  sx={{
+                    height: 12,
+                    width: 12,
+                    fill: StatusColors[order.status],
+                  }}
+                />
+                <span>
+                  Order {index + 1}/{data?.length}
+                </span>
+              </div>
+            }
+          />
+        </Link>
+      ))}
     </div>
   );
 };

@@ -1,9 +1,18 @@
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 const PDFViewer = ({ url }: { url: string }) => {
+  const prevUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (prevUrlRef.current === url) {
+      return; // Prevent rendering if the URL is the same
+    }
+    prevUrlRef.current = url; // Update the previous URL
+  }, [url]);
+
   return (
     <>
       <Stack direction={"row"} gap={1} alignItems={"center"} mb={2}>
@@ -29,7 +38,7 @@ const PDFViewer = ({ url }: { url: string }) => {
         <Typography variant="body2" color="text.secondary" mt={1}>
           Your browser doesn&apos;t support embedded PDFs.
           <a
-            href={url}
+            href={prevUrlRef.current || undefined}
             target="_blank"
             rel="noopener noreferrer"
             style={{ marginLeft: "5px" }}

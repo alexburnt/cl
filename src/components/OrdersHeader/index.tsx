@@ -1,6 +1,6 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import StatusChip from "../StatusChip";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import IconButton from "@mui/material/IconButton";
@@ -233,7 +233,7 @@ const OrdersHeader = ({
           />
         )}
       </Stack>
-      {!!order?.siblings?.length && <MultiOrderTabs data={order.siblings} />}
+      <MultiOrderTabs data={order?.siblings} />
     </Stack>
   );
 };
