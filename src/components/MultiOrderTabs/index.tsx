@@ -47,7 +47,10 @@ const MultiOrderTabs = ({
         ))}
       </Tabs> */}
       {data?.map((order, index) => (
-        <Link href={getOrderRedirectPath(order.id, order.status)}>
+        <Link
+          key={order.id}
+          href={getOrderRedirectPath(order.id, order.status)}
+        >
           <Chip
             sx={{
               borderRadius: 2,
