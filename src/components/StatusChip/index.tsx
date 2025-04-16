@@ -9,11 +9,11 @@ import React from "react";
 const index = ({
   status,
   styles,
-  noLabel,
+  firstLetter,
 }: {
   status: keyof typeof Status;
   styles?: any;
-  noLabel?: boolean;
+  firstLetter?: boolean;
 }) => {
   const getChipColor = (status: keyof typeof Status) => {
     const colors: Record<keyof typeof Status, string> = {
@@ -30,20 +30,16 @@ const index = ({
     <Chip
       variant="outlined"
       label={
-        status?.toLocaleLowerCase() === Status.PROCESSING ? (
-          <Stack direction="row" alignItems="center" gap={1}>
-            {Status[status]}
+        <Stack direction="row" alignItems="center" gap={1}>
+          {Status[status].slice(0, firstLetter ? 1 : Status[status].length)}
+          {status?.toLocaleLowerCase() === Status.PROCESSING ? (
             <Spinner
               size="sm"
               color="default"
               classNames={{ wrapper: "w-4 h-4" }}
             />
-          </Stack>
-        ) : noLabel ? (
-          ""
-        ) : (
-          Status[status]
-        )
+          ) : null}
+        </Stack>
       }
       sx={{
         borderRadius: 2,

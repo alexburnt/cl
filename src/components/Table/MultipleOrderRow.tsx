@@ -46,7 +46,9 @@ const MultipleOrderRow = ({ open, ...props }: IRow) => {
                     key={subRow.id}
                     {...props}
                     headers={headersWithWidth}
-                    classes={() => "bg-primary-light/30 cursor-pointer"}
+                    classes={() =>
+                      "bg-primary-light/30 cursor-pointer border-4 border-white"
+                    }
                     row={subRow}
                     rowIndex={i}
                   />

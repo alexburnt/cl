@@ -24,7 +24,7 @@ const MultiOrderTabs = ({
     <div className="flex flex-wrap gap-4 px-6 my-4">
       <Tabs
         aria-label="Tabs"
-        variant={"light"}
+        variant={"bordered"}
         classNames={{
           cursor: "bg-primary-light text-black",
           tabContent: "group-data-[selected=true]:text-black",
