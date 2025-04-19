@@ -298,7 +298,7 @@ export default function Orders() {
 
   return (
     <>
-      <OrdersHeader label="Sales orders" />
+      <OrdersHeader label="Sales Orders" />
       <Stack gap={1}>
         {/* Highlights */}
         <Stack className="p-4">

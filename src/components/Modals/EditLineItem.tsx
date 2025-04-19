@@ -247,6 +247,7 @@ const EditLineItem = ({
                       if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
                         handleValueChange(e);
                     }}
+                    disabled={Number(salesOrder?.weight) > 0}
                   />
                   <Typography
                     sx={{
@@ -285,6 +286,7 @@ const EditLineItem = ({
                       if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
                         handleValueChange(e);
                     }}
+                    disabled={Number(salesOrder?.quantity) > 0}
                   />
                 </Stack>
                 {Number(salesOrder?.quantity) > 0 &&

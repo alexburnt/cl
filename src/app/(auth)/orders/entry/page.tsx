@@ -118,7 +118,7 @@ const OrderEntry: React.FC = () => {
   return (
     <>
       <Stack gap={2} sx={{ width: "600px", margin: "auto", mt: 5 }}>
-        <Typography variant="h6">Order entry</Typography>
+        <Typography variant="h6">Order Entry</Typography>
         <Stack alignItems="center" gap={2}>
           <Stack direction="row" gap={2} className="w-full">
             <CustomersAutocomplete

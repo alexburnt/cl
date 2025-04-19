@@ -286,6 +286,7 @@ const AddNewItem = ({
               if (/^\d*\.?\d{0,3}$/.test(val)) handleValueChange(e);
             }}
             error={submitted && !product.quantity && !product.weight}
+            disabled={Number(product?.weight) > 0}
           />
           <Typography
             sx={{
@@ -322,6 +323,7 @@ const AddNewItem = ({
               if (/^\d*\.?\d{0,3}$/.test(val)) handleValueChange(e);
             }}
             error={submitted && !product.weight && !product.quantity}
+            disabled={Number(product?.quantity) > 0}
           />
         </Stack>
 

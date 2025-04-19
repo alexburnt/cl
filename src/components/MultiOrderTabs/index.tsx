@@ -13,6 +13,7 @@ const MultiOrderTabs = ({
 }) => {
   const params = useParams();
   const { getOrderRedirectPath } = useHelpers();
+  if (!data?.length) return null;
   return (
     <div className="flex flex-wrap gap-4 px-6 my-4">
       {/* <Tabs
