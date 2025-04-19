@@ -26,13 +26,18 @@ const index = ({
     };
     return colors[status] || COLORS.DARK_GREY;
   };
+  const lowerCaseStatus = status?.toLocaleLowerCase();
+  const enumStatus = Status[status];
+  const isProcessing = lowerCaseStatus === Status.PROCESSING;
+  const statusSplit = enumStatus.split(" ");
+  const firstWord = statusSplit[statusSplit.length - 1];
   return (
     <Chip
       variant="outlined"
       label={
         <Stack direction="row" alignItems="center" gap={1}>
-          {Status[status].slice(0, firstLetter ? 1 : Status[status].length)}
-          {status?.toLocaleLowerCase() === Status.PROCESSING ? (
+          {firstLetter ? (isProcessing ? "" : firstWord[0]) : enumStatus}
+          {isProcessing ? (
             <Spinner
               size="sm"
               color="default"

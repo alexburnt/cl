@@ -120,7 +120,7 @@ const ChangeCustomerDetails = ({
       {(onClose) => (
         <>
           <ModalHeader className="flex flex-col gap-1">
-            Change customer
+            Change Customer
           </ModalHeader>
           <ModalBody className="py-0">
             <Stack gap={2}>
@@ -194,7 +194,7 @@ const ChangeCustomerDetails = ({
                 type === "deliverydate" ? false : !customer || !address
               }
             >
-              Update{type === "name" ? " and reprocess" : ""}
+              Update{type === "name" ? " And Reprocess" : ""}
             </Button>
           </ModalFooter>
         </>

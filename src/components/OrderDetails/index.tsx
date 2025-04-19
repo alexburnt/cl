@@ -51,7 +51,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               variant="body2"
               sx={{ color: lightBlue[800], fontWeight: 600 }}
             >
-              Account number
+              Account Number
             </Typography>
             <Typography variant="body2">
               {loading ? (
@@ -69,7 +69,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               variant="body2"
               sx={{ color: lightBlue[800], fontWeight: 600 }}
             >
-              Order date
+              Order Date
             </Typography>
             <Box>
               {loading ? (
@@ -84,7 +84,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               variant="body2"
               sx={{ color: lightBlue[800], fontWeight: 600 }}
             >
-              Delivery date
+              Delivery Date
             </Typography>
             <Typography variant="body2">
               {loading ? (
@@ -102,7 +102,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               variant="body2"
               sx={{ color: lightBlue[800], fontWeight: 600 }}
             >
-              Sales order number
+              Sales Order Number
             </Typography>
             <Typography variant="body2">
               {loading ? (
@@ -117,7 +117,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               variant="body2"
               sx={{ color: lightBlue[800], fontWeight: 600 }}
             >
-              Purchase order number
+              Purchase Order Number
             </Typography>
             <Typography variant="body2">
               {loading ? (

@@ -224,7 +224,7 @@ const CompanyInfo = () => {
             <Stack gap={2} sx={{ flex: 0.65 }}>
               <TextField
                 size="small"
-                placeholder="Address line 1"
+                placeholder="Address Line 1"
                 name="address_line1"
                 value={info?.address?.address_line1}
                 onChange={onAddressValueChange}
@@ -236,7 +236,7 @@ const CompanyInfo = () => {
               <TextField
                 size="small"
                 name="address_line2"
-                placeholder="Address line 2 (Optional)"
+                placeholder="Address Line 2 (Optional)"
                 value={info?.address?.address_line2}
                 onChange={onAddressValueChange}
               />
@@ -382,7 +382,7 @@ const CompanyInfo = () => {
           {/* Number of Employees */}
           <Stack direction="row" gap={2} alignItems="flex-start">
             <Typography sx={{ minWidth: 200, marginTop: 1 }}>
-              Number of Employees
+              Number Of Employees
             </Typography>
             <FormControl sx={{ minWidth: "25%" }}>
               <Select
@@ -462,7 +462,7 @@ const CompanyInfo = () => {
                 className="border p-1 bg-white mr-2"
                 onPress={handleUploadPicture}
               >
-                Upload company logo
+                Upload Company Logo
               </Button>
             </Box>
           )}

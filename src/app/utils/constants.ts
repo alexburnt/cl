@@ -58,12 +58,12 @@ export const memberAccess = [
   {
     role: "ADMIN",
     label: "Admin",
-    description: "Full access",
+    description: "Full Access",
   },
   {
     role: "OPERATOR",
     label: "Operator",
-    description: "Process orders",
+    description: "Process Orders",
   },
 ];
 export const StatusColors = {

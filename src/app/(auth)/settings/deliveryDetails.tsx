@@ -69,7 +69,7 @@ const DeliveryDetails = () => {
     <Stack width={"100%"} gap={2}>
       <Typography variant="h6">Delivery details</Typography>
       <Stack direction="row" alignItems="center" spacing={2}>
-        <Typography sx={{ minWidth: 200 }}>Order cut off time</Typography>
+        <Typography sx={{ minWidth: 200 }}>Order Cut Off Time</Typography>
         <FormControl size="small" variant="outlined" sx={{ minWidth: 180 }}>
           <Select
             size="small"
@@ -88,7 +88,7 @@ const DeliveryDetails = () => {
       </Stack>
 
       <Stack direction="row" alignItems="center" spacing={2}>
-        <Typography sx={{ minWidth: 200 }}>Minimum order value</Typography>
+        <Typography sx={{ minWidth: 200 }}>Minimum Order Value</Typography>
         <TextField
           size="small"
           variant="outlined"
@@ -121,7 +121,7 @@ const DeliveryDetails = () => {
           onPress={handleSubmit}
           isDisabled={!isDirty}
         >
-          Save changes
+          Save Changes
         </Button>
       </Stack>
       <Divider />

@@ -29,7 +29,7 @@ const CustomerValidationPage = () => {
   return (
     <>
       <OrdersHeader
-        label="Sales order details"
+        label="Sales Order Details"
         back
         hasDelete
         handleDelete={() => {

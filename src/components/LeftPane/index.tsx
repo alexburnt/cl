@@ -90,7 +90,7 @@ type MenuItem = {
 const topMenuItems: MenuItem[] = [
   {
     id: "t1",
-    label: "Sales orders",
+    label: "Sales Orders",
     path: "/orders?page=0",
     icon: (
       <RequestPage className="group-hover:rotate-45 !transition-transform" />
@@ -252,7 +252,7 @@ const Sidebar: React.FC = () => {
                 onOpen();
               }}
             >
-              Switch company
+              Switch Company
             </Button>
             <Button
               variant="light"
@@ -265,7 +265,7 @@ const Sidebar: React.FC = () => {
                 onOpen();
               }}
             >
-              Log out
+              Log Out
             </Button>
           </Stack>
         </PopoverContent>
@@ -336,7 +336,7 @@ const Sidebar: React.FC = () => {
                   Logout
                 </ModalHeader>
                 <ModalBody>
-                  Are you sure you want to logout from this application?
+                  Are You Sure You Want To Logout From This Application?
                 </ModalBody>
                 <ModalFooter>
                   <Button className="border bg-transparent" onPress={onClose}>

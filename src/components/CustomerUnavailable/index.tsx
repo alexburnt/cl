@@ -97,14 +97,14 @@ const CustomerUnavailable = ({
   return (
     <Stack gap={2} sx={style}>
       <Typography variant="h6">
-        burnt was unable to detect the customer.
+        Burnt Was Unable To Detect The Customer.
       </Typography>
       <Typography variant="body1" sx={{ color: COLORS.DARK_GREY }}>
-        Please assign a customer to this email from the drop down below.
+        Please Assign A Customer To This Email From The Drop Down Below.
       </Typography>
       <Typography variant="body1" sx={{ color: COLORS.DARK_GREY }}>
-        If the customer you&apos;re searching for is not listed, kindly verify
-        their presence in the ERP system, then return and refresh the page.
+        If The Customer You&apos;re Searching For Is Not Listed, Kindly Verify
+        Their Presence In The ERP System, Then Return And Refresh The Page.
       </Typography>
       <Stack direction="row" gap={1}>
         <CustomersAutocomplete

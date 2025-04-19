@@ -193,7 +193,7 @@ const Profile = () => {
                 ) : (
                   <Close fontSize="small" />
                 )}
-                Contains at least 1 number
+                Contains At Least 1 Number
               </Typography>
 
               <Typography
@@ -211,7 +211,7 @@ const Profile = () => {
                 ) : (
                   <Close fontSize="small" />
                 )}
-                Contains at least 1 special character
+                Contains At Least 1 Special Character
               </Typography>
               <Typography
                 variant="body2"
@@ -228,7 +228,7 @@ const Profile = () => {
                 ) : (
                   <Close fontSize="small" />
                 )}
-                Contains at least 1 uppercase letter
+                Contains At Least 1 Uppercase Letter
               </Typography>
               <Typography
                 variant="body2"
@@ -245,7 +245,7 @@ const Profile = () => {
                 ) : (
                   <Close fontSize="small" />
                 )}
-                Contains at least 1 lowercase letter
+                Contains At Least 1 Lowercase Letter
               </Typography>
             </Stack>
             <Divider orientation="vertical" flexItem />

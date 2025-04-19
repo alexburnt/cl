@@ -388,8 +388,8 @@ const VerificationPage = () => {
         label={
           !!order?.data?.status &&
           Status[order?.data?.status] === Status.VALIDATION_NEEDED
-            ? "Order validation"
-            : "Sales order details"
+            ? "Order Validation"
+            : "Sales Order Details"
         }
         back
         hasDelete
@@ -505,7 +505,7 @@ const VerificationPage = () => {
                     isLoading={confirmingOrder}
                     isDisabled={orderLoading || !order?.data?.validated}
                   >
-                    Confirm order
+                    Confirm Order
                   </Button>
                 </Stack>
               </Stack>

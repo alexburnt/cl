@@ -248,7 +248,7 @@ const OrderPage = () => {
   return (
     <>
       <OrdersHeader
-        label="Sales order details"
+        label="Sales Order Details"
         back
         hasDelete={data?.data?.status === "LOGGED"}
         handleDelete={() => onOpen()}

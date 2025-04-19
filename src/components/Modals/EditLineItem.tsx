@@ -297,8 +297,8 @@ const EditLineItem = ({
                       fontStyle: "italic",
                     }}
                   >
-                    Select either Weight <strong>OR</strong> Quantity to
-                    continue.
+                    Select Either Weight <strong>OR</strong> Quantity To
+                    Continue.
                   </Typography>
                 ) : (
                   ""
@@ -312,7 +312,7 @@ const EditLineItem = ({
                 <Stack>
                   <Typography fontWeight={600}>Total</Typography>
                   <Typography variant="caption" fontWeight={300}>
-                    (Per item: {currency}
+                    (Per Item: {currency}
                     {salesOrder?.price})
                   </Typography>
                 </Stack>

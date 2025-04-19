@@ -30,14 +30,14 @@ const History = ({
         variant="body1"
         sx={{ color: COLORS.LIGHT_BLUE_COLOR, fontSize: 18 }}
       >
-        Order history
+        Order History
       </Typography>
       <Typography
         variant="body2"
         lineHeight={1}
         sx={{ color: COLORS.LIGHT_BLUE_COLOR, opacity: 0.55, mb: 3 }}
       >
-        (Last 5 orders)
+        (Last 5 Orders)
       </Typography>
       {/* history */}
       <Stack gap={2} px={1} sx={{ overflowY: "scroll" }}>

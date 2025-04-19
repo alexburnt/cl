@@ -175,7 +175,7 @@ const TeamMember = ({
               </ModalHeader>
               <ModalBody>
                 <Typography>
-                  Are you sure you want to delete {full_name}?
+                  Are You Sure You Want To Delete {full_name}?
                 </Typography>
               </ModalBody>
               <ModalFooter className="pt-0 gap-2">
@@ -278,7 +278,7 @@ const Team = () => {
     return (
       <Stack gap={2}>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Invite new member
+          Invite New Member
         </Typography>
         <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
           <Typography sx={{ minWidth: 120, fontWeight: 600 }}>
@@ -417,7 +417,7 @@ const Team = () => {
           variant="bordered"
           onPress={() => setIsInviting(true)}
         >
-          Add new member
+          Add New Member
         </Button>
         <Button
           style={{ width: 140 }}
@@ -426,7 +426,7 @@ const Team = () => {
           isLoading={updatingRole}
           isDisabled={isDisabled}
         >
-          {updatingRole ? "Saving..." : "Save changes"}
+          {updatingRole ? "Saving..." : "Save Changes"}
         </Button>
       </Stack>
     </Stack>

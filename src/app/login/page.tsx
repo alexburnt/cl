@@ -188,7 +188,7 @@ const Login = () => {
                 className="bg-primary-dark text-white min-h-11 disabled:opacity-50"
                 isDisabled={submitted && isSuccess}
               >
-                {submitted && isSuccess ? "Welcome back!" : "Sign in"}
+                {submitted && isSuccess ? "Welcome Back!" : "Sign In"}
               </Button>
               {/* <Button
               sx={{

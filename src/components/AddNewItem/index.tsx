@@ -205,7 +205,7 @@ const AddNewItem = ({
           )}
           renderInput={(params) => (
             <TextField
-              placeholder={"Search product name"}
+              placeholder={"Search Product Name"}
               {...params}
               InputProps={{
                 ...params.InputProps,
@@ -385,7 +385,7 @@ const AddNewItem = ({
               fontStyle: "italic",
             }}
           >
-            Select either Weight <strong>OR</strong> Quantity to continue.
+            Select Either Weight <strong>OR</strong> Quantity To Continue.
           </Typography>
         </Stack>
       ) : (

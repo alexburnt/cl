@@ -205,7 +205,7 @@ const OrdersHeader = ({
                       transition={{ duration: 0.1 }}
                       style={{ whiteSpace: "nowrap", margin: 0, fontSize: 14 }}
                     >
-                      Cancel order
+                      Cancel Order
                     </motion.p>
                   </Button>
                 </motion.div>

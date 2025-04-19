@@ -46,7 +46,7 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
         variant="body1"
         sx={{ color: COLORS.LIGHT_BLUE_COLOR, fontSize: 18 }}
       >
-        Activity log
+        Activity Log
       </Typography>
       <Stack sx={{ overflowY: "scroll" }}>
         <Timeline

@@ -20,7 +20,7 @@ const DocCompareToggle = ({
       }}
       labelPlacement="start"
       control={<Switch checked={checked} onChange={() => onChange(!checked)} />}
-      label="Doc compare"
+      label="Doc Compare"
     />
   );
 };

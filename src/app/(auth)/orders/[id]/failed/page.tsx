@@ -342,7 +342,7 @@ const VerificationPage = () => {
   return (
     <>
       <OrdersHeader
-        label="Order validation"
+        label="Order Validation"
         back
         hasDelete
         handleDelete={() => {
@@ -474,7 +474,7 @@ const VerificationPage = () => {
                 isLoading={confirmingOrder}
                 isDisabled={orderLoading || !order?.data?.validated}
               >
-                Reprocess order
+                Reprocess Order
               </Button>
             </Stack>
           </Stack>

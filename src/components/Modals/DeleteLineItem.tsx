@@ -53,7 +53,7 @@ const DeleteLineItem = ({
       {(onClose) => (
         <>
           <ModalHeader className="flex flex-col gap-1">Delete Item</ModalHeader>
-          <ModalBody>Are you sure you want to delete this item?</ModalBody>
+          <ModalBody>Are You Sure You Want To Delete This Item?</ModalBody>
           <ModalFooter>
             <Button className="border bg-transparent" onPress={onClose}>
               Cancel

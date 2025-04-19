@@ -65,7 +65,7 @@ export default function Orders() {
   const headers = [
     {
       field: "customer_account_number",
-      headerName: "Account no.",
+      headerName: "Account No.",
       renderCell: ({ row }: { row: any }) => (
         <Typography
           gap={0.5}
@@ -99,7 +99,7 @@ export default function Orders() {
     },
     {
       field: "purchase_order_number",
-      headerName: "Purchase order no.",
+      headerName: "Purchase Order No.",
       width: 200,
       renderCell: ({ row }: { row: any }) => (
         <Typography
@@ -160,16 +160,25 @@ export default function Orders() {
       headerName: "Status",
       headerStyles: { textAlign: "center" },
       styles: { textAlign: "center" },
-      width: 200,
+      width: 140,
       renderCell: ({ row }: { row: any }) => {
         return row?.multi_order_flag ? (
-          <Stack direction={"row"} justifyContent={"center"} gap={0.5} px={1.8}>
+          <Stack
+            direction={"row"}
+            justifyContent={"center"}
+            gap={0.5}
+            maxWidth={140}
+          >
             {row?.sub_orders?.map(
               (order: { id: Key | null | undefined; status: string }) => (
                 <StatusChip
                   key={order.id}
                   status={order.status as keyof typeof Status}
-                  styles={{ minWidth: 0, flex: 1 }}
+                  styles={{
+                    minWidth: 0,
+                    flex: 1,
+                    " .MuiChip-label": { padding: 0 },
+                  }}
                   firstLetter
                 />
               )
@@ -319,7 +328,7 @@ export default function Orders() {
                 )}
               </Typography>
 
-              <Typography variant="caption">TOTAL ORDERS TODAY</Typography>
+              <Typography variant="body2">Total Orders Today</Typography>
             </Stack>
             <Divider orientation="vertical" />
             {/* total order values today */}
@@ -332,7 +341,7 @@ export default function Orders() {
                   "text-secondary-main text-center"
                 )
               )}
-              <Typography variant="caption">TOTAL ORDER VALUE TODAY</Typography>
+              <Typography variant="body2">Total Order Value Today</Typography>
             </Stack>
             <Divider orientation="vertical" />
             {/* average order value */}
@@ -345,8 +354,8 @@ export default function Orders() {
                   "text-secondary-main text-center"
                 )
               )}
-              <Typography variant="caption">AVERAGE ORDER VALUE</Typography>
-              <Typography variant="caption" textAlign="center" lineHeight={1}>
+              <Typography variant="body2">Average Order Value</Typography>
+              <Typography variant="body2" textAlign="center" lineHeight={1}>
                 (Last 7 days)
               </Typography>
             </Stack>
@@ -384,7 +393,7 @@ export default function Orders() {
                 )}
               </Typography>
               <Typography
-                variant="caption"
+                variant="body2"
                 sx={{
                   color: (theme) =>
                     !highlights?.data?.pending_validation_orders_this_week
@@ -392,10 +401,10 @@ export default function Orders() {
                       : COLORS.ORANGE_COLOR,
                 }}
               >
-                PENDING VALIDATION
+                Pending Validation
               </Typography>
               <Typography
-                variant="caption"
+                variant="body2"
                 textAlign="center"
                 sx={{
                   color: (theme) =>
@@ -479,7 +488,7 @@ export default function Orders() {
           salesOrders
         />
         <Typography variant="caption">
-          burnt average order entry speed :{" "}
+          Burnt Average Order Entry Speed :{" "}
           {highlights?.data?.order_processing_speed}s
         </Typography>
       </Stack>
