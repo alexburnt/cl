@@ -117,7 +117,7 @@ export default function Orders() {
     {
       width: 180,
       field: "sales_order_date",
-      headerName: "Sales order date",
+      headerName: "Sales Order Date",
       headerStyles: { textAlign: "center" },
       renderCell: ({ row }: { row: any }) =>
         formatDate(row?.sales_order_date, "center", false),
