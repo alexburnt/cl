@@ -3,8 +3,8 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { COLORS } from "@/app/Theme";
 import { SalesOrder } from "@/app/types";
-import { Button } from "@nextui-org/button";
-import { useDisclosure } from "@nextui-org/modal";
+import { Button } from "@heroui/button";
+import { useDisclosure } from "@heroui/modal";
 import { ChangeCustomerDetails } from "../Modals/ChangeCustomer";
 import { ModalDialog } from "../Modals/ModalDialog";
 import { Edit } from "@mui/icons-material";
@@ -20,7 +20,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
         variant="body1"
         sx={{ color: COLORS.LIGHT_BLUE_COLOR, fontSize: 18 }}
       >
-        Order details
+        Order Details
       </Typography>
       <Typography
         variant="body2"
@@ -46,7 +46,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
         </Stack>
         <Stack gap={0.5} my={2}>
           <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-            Account number
+            Account Number
           </Typography>
 
           <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
@@ -61,7 +61,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
                 onOpen();
               }}
             >
-              Change customer
+              Change Customer
             </Button>
           </Stack>
         </Stack>
@@ -74,7 +74,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
             justifyContent="space-between"
           >
             <Typography variant="body2" sx={{ color: COLORS.LIGHT_BLUE_COLOR }}>
-              Shipping address
+              Shipping Address
             </Typography>
             <Button
               className="bg-white"
@@ -100,12 +100,12 @@ const Details = ({ order }: { order?: SalesOrder }) => {
         <hr />
         <Stack gap={1.5} my={2}>
           <Typography variant="body2" sx={{ color: COLORS.LIGHT_BLUE_COLOR }}>
-            Delivery details
+            Delivery Details
           </Typography>
 
           <Stack gap={0.5}>
             <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-              Order date
+              Order Date
             </Typography>
 
             <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
@@ -119,7 +119,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
               justifyContent="space-between"
             >
               <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-                Delivery date
+                Delivery Date
               </Typography>
               <Button
                 className="bg-white"

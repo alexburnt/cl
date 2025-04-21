@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Add, CheckOutlined, Edit } from "@mui/icons-material";
+import { Add, CheckOutlined, Circle, Edit } from "@mui/icons-material";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -10,10 +10,10 @@ import {
   useMarkAsValidated,
   useSalesOrder,
 } from "@/app/api";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { SalesOrder } from "@/app/types";
 import { EditLineItem } from "@/components/Modals/EditLineItem";
-import { useDisclosure } from "@nextui-org/modal";
+import { useDisclosure } from "@heroui/modal";
 import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { toast } from "sonner";
@@ -45,7 +45,7 @@ const VerificationPage = () => {
   >();
   const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
   const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
-  const [docCompare, setDocCompare] = useState<boolean>(false);
+  const [docCompare, setDocCompare] = useState<boolean>(true);
   const {
     data: order,
     isLoading: orderLoading,
@@ -195,6 +195,46 @@ const VerificationPage = () => {
         textAlign: "center",
       },
       width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.quantity || (
+            <Circle fontSize="small" className="text-gray-100" />
+          )}
+        </Typography>
+      ),
+    },
+    {
+      field: "weight",
+      headerName: "Weight",
+      headerStyles: {
+        fontSize: 14,
+        textAlign: "center",
+      },
+      styles: {
+        textAlign: "center",
+      },
+      width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.weight || <Circle fontSize="small" className="text-gray-100" />}
+        </Typography>
+      ),
     },
     {
       field: "total",
@@ -302,7 +342,7 @@ const VerificationPage = () => {
   return (
     <>
       <OrdersHeader
-        label="Order validation"
+        label="Order Validation"
         back
         hasDelete
         handleDelete={() => {
@@ -434,7 +474,7 @@ const VerificationPage = () => {
                 isLoading={confirmingOrder}
                 isDisabled={orderLoading || !order?.data?.validated}
               >
-                Reprocess order
+                Reprocess Order
               </Button>
             </Stack>
           </Stack>

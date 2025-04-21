@@ -1,7 +1,7 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import { Box, SxProps } from "@mui/material";
-import { Tab, Tabs } from "@nextui-org/tabs";
+import { Tab, Tabs } from "@heroui/tabs";
 import { settingsTabs } from "@/app/utils/constants";
 
 const SettingsTabs = ({

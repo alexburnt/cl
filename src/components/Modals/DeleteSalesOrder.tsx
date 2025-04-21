@@ -1,10 +1,10 @@
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import {
   ModalBody,
   ModalContent,
   ModalFooter,
   ModalHeader,
-} from "@nextui-org/modal";
+} from "@heroui/modal";
 import { ChangeEvent, useEffect, useState } from "react";
 import { useCancelSalesOrder } from "@/app/api";
 import { toast } from "sonner";
@@ -71,7 +71,7 @@ const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
       {(onClose) => (
         <>
           <ModalHeader className="flex flex-col gap-1">
-            Cancel order
+            Cancel Order
           </ModalHeader>
           <ModalBody className="py-0">
             <Stack>
@@ -81,7 +81,7 @@ const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
                   sx={{ color: COLORS.GREY_TEXT }}
                   disabled
                 >
-                  Reason for cancellation (please pick one)
+                  Reason For Cancellation (Please Pick One)
                 </FormLabel>
                 <RadioGroup
                   aria-labelledby="radio-buttons-group-label"
@@ -92,17 +92,17 @@ const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
                   <FormControlLabel
                     value="Customers request"
                     control={<Radio sx={{ py: 1 }} size="small" />}
-                    label="Customers request"
+                    label="Customers Request"
                   />
                   <FormControlLabel
                     value="Duplicate order"
                     control={<Radio sx={{ py: 1 }} size="small" />}
-                    label="Duplicate order"
+                    label="Duplicate Order"
                   />
                   <FormControlLabel
                     value="Not an order"
                     control={<Radio sx={{ py: 1 }} size="small" />}
-                    label="Not an order"
+                    label="Not An Order"
                   />
                   <FormControlLabel
                     value="other"
@@ -127,7 +127,7 @@ const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
           </ModalBody>
           <ModalFooter>
             <Button className="border bg-transparent" onPress={onClose}>
-              No, don&apos;t cancel
+              No, Don&apos;t Cancel
             </Button>
             <Button
               className="bg-red-400 text-white"
@@ -135,7 +135,7 @@ const DeleteSalesOrder = ({ salesOrderId, onClose }: DeleteItemProps) => {
               isLoading={cancellingOrder}
               isDisabled={value === "other" && !reason}
             >
-              Yes, cancel order
+              Yes, Cancel Order
             </Button>
           </ModalFooter>
         </>

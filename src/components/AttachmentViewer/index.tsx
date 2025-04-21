@@ -8,7 +8,7 @@ import TextViewer from "../TextViewer";
 import AudioViewer from "../AudioViewer";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { Tab, Tabs } from "@nextui-org/tabs";
+import { Tab, Tabs } from "@heroui/tabs";
 import { Article, AttachEmail } from "@mui/icons-material";
 
 interface IAttachmentViewer {
@@ -135,6 +135,7 @@ const AttachmentViewer = ({
                 inputDetails?.attachment?.url && (
                   <Box>
                     <DocViewer
+                      key={inputDetails?.attachment?.url}
                       documents={[{ uri: inputDetails?.attachment?.url }]}
                       pluginRenderers={DocViewerRenderers}
                       config={{
@@ -194,6 +195,7 @@ const AttachmentViewer = ({
                 inputDetails?.main_content?.url && (
                   <Box>
                     <DocViewer
+                      key={inputDetails?.main_content?.url}
                       documents={[{ uri: inputDetails?.main_content?.url }]}
                       pluginRenderers={DocViewerRenderers}
                       config={{

@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Add, CheckOutlined, Edit } from "@mui/icons-material";
+import { Add, CheckOutlined, Circle, Edit } from "@mui/icons-material";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -10,10 +10,10 @@ import {
   useMarkAsValidated,
   useSalesOrder,
 } from "@/app/api";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { SalesOrder } from "@/app/types";
 import { EditLineItem } from "@/components/Modals/EditLineItem";
-import { useDisclosure } from "@nextui-org/modal";
+import { useDisclosure } from "@heroui/modal";
 import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { toast } from "sonner";
@@ -27,8 +27,7 @@ import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import { useHelpers } from "@/app/hooks/useHelpers";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
-import { Spinner } from "@nextui-org/spinner";
-import { useIntercom } from "react-use-intercom";
+import { Spinner } from "@heroui/spinner";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -39,7 +38,6 @@ const VerificationPage = () => {
   const [
     {
       activeCompany: { currency },
-      user: { full_name, id },
     },
   ] = useAppContext();
   const [inputDetails, setInputDetails] =
@@ -50,7 +48,7 @@ const VerificationPage = () => {
   >();
   const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
   const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
-  const [docCompare, setDocCompare] = useState<boolean>(false);
+  const [docCompare, setDocCompare] = useState<boolean>(true);
   const [validatingId, setValidatingId] = useState("");
   const {
     data: order,
@@ -63,8 +61,6 @@ const VerificationPage = () => {
     useConfirmSalesOrder();
   const { mutate: markValidate, isPending: markingValidate } =
     useMarkAsValidated();
-
-  const { boot, shutdown } = useIntercom();
 
   const handleConfirm = () => {
     confirmSalesOrder(params.id as string, {
@@ -236,6 +232,46 @@ const VerificationPage = () => {
         textAlign: "center",
       },
       width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.quantity || (
+            <Circle fontSize="small" className="text-gray-100" />
+          )}
+        </Typography>
+      ),
+    },
+    {
+      field: "weight",
+      headerName: "Weight",
+      headerStyles: {
+        fontSize: 14,
+        textAlign: "center",
+      },
+      styles: {
+        textAlign: "center",
+      },
+      width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.weight || <Circle fontSize="small" className="text-gray-100" />}
+        </Typography>
+      ),
     },
     {
       field: "total",
@@ -345,10 +381,6 @@ const VerificationPage = () => {
   const minHeaders = headers.filter(
     (v) => v.field !== "total" && v.field !== "price"
   );
-  useEffect(() => {
-    boot({ name: full_name, userId: id });
-    return () => shutdown();
-  }, []);
 
   return (
     <>
@@ -356,8 +388,8 @@ const VerificationPage = () => {
         label={
           !!order?.data?.status &&
           Status[order?.data?.status] === Status.VALIDATION_NEEDED
-            ? "Order validation"
-            : "Sales order details"
+            ? "Order Validation"
+            : "Sales Order Details"
         }
         back
         hasDelete
@@ -473,7 +505,7 @@ const VerificationPage = () => {
                     isLoading={confirmingOrder}
                     isDisabled={orderLoading || !order?.data?.validated}
                   >
-                    Confirm order
+                    Confirm Order
                   </Button>
                 </Stack>
               </Stack>

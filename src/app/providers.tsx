@@ -4,8 +4,9 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./Theme";
 import { QueryClient } from "@tanstack/react-query";
-import { NextUIProvider } from "@nextui-org/system";
+import { HeroUIProvider } from "@heroui/system";
 import { AppProvider } from "./hooks/useAppContext";
+import { IntercomProvider } from "react-use-intercom";
 
 const queryClient = new QueryClient();
 const Providers = ({ children }: { children: React.ReactNode }) => {
@@ -21,11 +22,18 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider theme={theme}>
         <AppProvider>
-          <NextUIProvider className="h-full" locale={locale}>
-            <main className="light" style={{ display: "flex", height: "100%" }}>
-              {children}
-            </main>
-          </NextUIProvider>
+          <HeroUIProvider className="h-full" locale={locale}>
+            <IntercomProvider
+              appId={process.env.NEXT_PUBLIC_INTERCOM_APP_ID || ""}
+            >
+              <main
+                className="light"
+                style={{ display: "flex", height: "100%" }}
+              >
+                {children}
+              </main>
+            </IntercomProvider>
+          </HeroUIProvider>
         </AppProvider>
       </ThemeProvider>
     </QueryClientProvider>

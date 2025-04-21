@@ -96,6 +96,7 @@ import {
   ITEMS,
   LINE_ITEMS,
   LOGIN,
+  LOGO,
   MARK_AS_VALIDATED,
   MISSING_ITEMS,
   NYLAS,
@@ -304,6 +305,7 @@ export const useSalesOrder = (id: string, enabled?: boolean) => {
     queryFn: () => getData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}`),
     refetchOnWindowFocus: false,
     enabled: enabled ?? true,
+    placeholderData: (previousData) => previousData,
   });
 };
 // get single sales order detail for processing status
@@ -597,6 +599,36 @@ export const useCompany = () => {
     refetchOnWindowFocus: false,
   });
 };
+// update logo
+export const useUpdateLogo = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (logoData: FormData) =>
+      postData(VERSION1 + COMPANY + LOGO, "POST", logoData, {
+        "Content-Type": "multipart/form-data",
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["company"] });
+    },
+    onError: (error) => {
+      console.error("Failed to update logo", error);
+    },
+  });
+};
+// delete logo
+export const useDeleteLogo = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => postData(VERSION1 + COMPANY + LOGO, "DELETE"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["company"] });
+    },
+    onError: (error) => {
+      console.error("Failed to delete logo", error);
+    },
+  });
+};
+
 // update company
 export const useUpdateCompany = () => {
   const queryClient = useQueryClient();

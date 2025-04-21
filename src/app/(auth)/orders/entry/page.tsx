@@ -1,21 +1,21 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Box, TextField, Typography, Stack, Divider } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { COLORS } from "@/app/Theme";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
 import { useCreateSalesOrder, useCustomersAddress } from "@/app/api";
-import { Tabs, Tab } from "@nextui-org/tabs";
+import { Tabs, Tab } from "@heroui/tabs";
 import File from "@mui/icons-material/InsertDriveFile";
 import TextFields from "@mui/icons-material/Segment";
-import { Button } from "@nextui-org/button";
-import { DatePicker } from "@nextui-org/date-picker";
+import { Button } from "@heroui/button";
+import { DatePicker } from "@heroui/date-picker";
 import { Customer } from "@/app/types";
 import { toast } from "sonner";
 import { getLocalTimeZone, parseDate } from "@internationalized/date";
 import { addDays, format } from "date-fns";
 import CustomersAutocomplete from "@/components/CustomersAutocomplete";
-import { Select, SelectItem } from "@nextui-org/select";
+import { Select, SelectItem } from "@heroui/select";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
 const OrderEntry: React.FC = () => {
@@ -118,7 +118,7 @@ const OrderEntry: React.FC = () => {
   return (
     <>
       <Stack gap={2} sx={{ width: "600px", margin: "auto", mt: 5 }}>
-        <Typography variant="h6">Order entry</Typography>
+        <Typography variant="h6">Order Entry</Typography>
         <Stack alignItems="center" gap={2}>
           <Stack direction="row" gap={2} className="w-full">
             <CustomersAutocomplete
@@ -131,14 +131,12 @@ const OrderEntry: React.FC = () => {
             <DatePicker
               label="Delivery Date"
               value={deliveryDate}
-              dateInputClassNames={{
-                inputWrapper: "bg-transparent shadow-none border",
-              }}
               classNames={{
+                inputWrapper: "bg-transparent shadow-none border",
                 calendar: "data-[selected=true]:bg-primary-main",
               }}
               className="max-w-[284px]"
-              onChange={setDeliveryDate}
+              onChange={(date) => date && setDeliveryDate(date)}
             />
           </Stack>
           {/* address */}

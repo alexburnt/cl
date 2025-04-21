@@ -10,20 +10,23 @@ import {
   Typography,
 } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Add, Circle } from "@mui/icons-material";
+import { Add, Circle, ExpandLess, ExpandMore } from "@mui/icons-material";
 import { Status } from "@/app/utils/constants";
 import StatusChip from "@/components/StatusChip";
 import { formatDate } from "@/components/date";
 import { useHighlights, useSalesOrders } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
-import { Button } from "@nextui-org/button";
-import { useCallback, useEffect, useState } from "react";
+import { Button } from "@heroui/button";
+import { Key, useCallback, useEffect, useState } from "react";
 import OrdersHeader from "@/components/OrdersHeader";
 import { motion } from "framer-motion";
 import Filter from "@/components/Filter";
 import { COLORS } from "@/app/Theme";
 import { useHelpers } from "@/app/hooks/useHelpers";
-import { SalesOrder } from "@/app/types";
+import { SalesOrder, User } from "@/app/types";
+import { AvatarGroup } from "@heroui/avatar";
+import Avatar from "@/components/Avatar";
+import { usePresence } from "@/app/hooks/usePresence";
 
 type Filters = {
   page?: string;
@@ -38,8 +41,7 @@ export default function Orders() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const params = new URLSearchParams(searchParams.toString());
-  const { formatDecimal } = useHelpers();
+  const { formatDecimal, getOrderRedirectPath } = useHelpers();
   const [
     {
       activeCompany: { currency, tenant_id },
@@ -63,7 +65,7 @@ export default function Orders() {
   const headers = [
     {
       field: "customer_account_number",
-      headerName: "Customer account no.",
+      headerName: "Account No.",
       renderCell: ({ row }: { row: any }) => (
         <Typography
           gap={0.5}
@@ -97,7 +99,7 @@ export default function Orders() {
     },
     {
       field: "purchase_order_number",
-      headerName: "Purchase order no.",
+      headerName: "Purchase Order No.",
       width: 200,
       renderCell: ({ row }: { row: any }) => (
         <Typography
@@ -108,14 +110,14 @@ export default function Orders() {
           alignItems={"center"}
           height={"100%"}
         >
-          {row?.purchase_order_number}
+          {row?.multi_order_flag ? "-" : row?.purchase_order_number}
         </Typography>
       ),
     },
     {
       width: 180,
       field: "sales_order_date",
-      headerName: "Sales order date",
+      headerName: "Sales Order Date",
       headerStyles: { textAlign: "center" },
       renderCell: ({ row }: { row: any }) =>
         formatDate(row?.sales_order_date, "center", false),
@@ -125,18 +127,32 @@ export default function Orders() {
       headerName: "Total",
       headerStyles: { textAlign: "center" },
       renderCell: ({ row }: { row: any }) => (
-        <Typography
-          gap={0.5}
-          variant="body2"
-          fontWeight={500}
-          display={"flex"}
-          alignItems={"center"}
-          justifyContent={"center"}
-          height={"100%"}
-        >
-          {currency}
-          {formatDecimal(row?.price_details?.total)}
-        </Typography>
+        <>
+          {row?.multi_order_flag ? (
+            <Typography
+              gap={0.5}
+              variant="body2"
+              fontWeight={500}
+              display={"flex"}
+              alignItems={"center"}
+              justifyContent={"center"}
+              height={"100%"}
+            ></Typography>
+          ) : (
+            <Typography
+              gap={0.5}
+              variant="body2"
+              fontWeight={500}
+              display={"flex"}
+              alignItems={"center"}
+              justifyContent={"center"}
+              height={"100%"}
+            >
+              {currency}
+              {formatDecimal(row?.price_details?.total)}
+            </Typography>
+          )}
+        </>
       ),
     },
     {
@@ -144,29 +160,71 @@ export default function Orders() {
       headerName: "Status",
       headerStyles: { textAlign: "center" },
       styles: { textAlign: "center" },
-      width: 200,
-      renderCell: ({ row }: { row: any }) => (
-        <StatusChip status={row.status as keyof typeof Status} />
-      ),
+      width: 140,
+      renderCell: ({ row }: { row: any }) => {
+        return row?.multi_order_flag ? (
+          <Stack
+            direction={"row"}
+            justifyContent={"center"}
+            gap={0.5}
+            maxWidth={140}
+          >
+            {row?.sub_orders?.map(
+              (order: { id: Key | null | undefined; status: string }) => (
+                <StatusChip
+                  key={order.id}
+                  status={order.status as keyof typeof Status}
+                  styles={{
+                    minWidth: 0,
+                    flex: 1,
+                    " .MuiChip-label": { padding: 0 },
+                  }}
+                  firstLetter
+                />
+              )
+            )}
+          </Stack>
+        ) : (
+          <StatusChip status={row.status as keyof typeof Status} />
+        );
+      },
     },
     {
       field: "reviewed",
       width: 50,
       styles: { paddingLeft: 0 },
-      renderCell: ({ row }: { row: SalesOrder }) => {
-        return (
-          row?.reviewed && (
-            <Tooltip
-              title={row?.reviewed_by ? `Reviewed by ${row?.reviewed_by}` : ""}
-            >
-              <Box
-                component="img"
-                className="bg-white min-w-5 w-5 min-h-5 h-5 rounded-full"
-                src={`/icons/success.png`}
-                sx={{ objectFit: "contain" }}
-              />
-            </Tooltip>
+      renderCell: ({ row }: { row: SalesOrder & { open?: boolean } }) => {
+        return row?.multi_order_flag
+          ? null
+          : row?.reviewed && (
+              <Tooltip
+                title={
+                  row?.reviewed_by ? `Reviewed by ${row?.reviewed_by}` : ""
+                }
+              >
+                <Box
+                  component="img"
+                  className="bg-white min-w-5 w-5 min-h-5 h-5 rounded-full"
+                  src={`/icons/success.png`}
+                  sx={{ objectFit: "contain" }}
+                />
+              </Tooltip>
+            );
+      },
+    },
+    {
+      field: "presence",
+      width: 50,
+      styles: { paddingLeft: 0, paddingTop: 1, paddingBottom: 1 },
+      renderCell: ({ row }: { row: SalesOrder & { open?: boolean } }) => {
+        return row?.multi_order_flag ? (
+          row.open ? (
+            <ExpandLess color="disabled" />
+          ) : (
+            <ExpandMore color="disabled" />
           )
+        ) : (
+          <UserAvatarGroup salesOrderId={row?.id} />
         );
       },
     },
@@ -240,7 +298,7 @@ export default function Orders() {
 
   return (
     <>
-      <OrdersHeader label="Sales orders" />
+      <OrdersHeader label="Sales Orders" />
       <Stack gap={1}>
         {/* Highlights */}
         <Stack className="p-4">
@@ -270,7 +328,7 @@ export default function Orders() {
                 )}
               </Typography>
 
-              <Typography variant="caption">TOTAL ORDERS TODAY</Typography>
+              <Typography variant="body2">Total Orders Today</Typography>
             </Stack>
             <Divider orientation="vertical" />
             {/* total order values today */}
@@ -283,7 +341,7 @@ export default function Orders() {
                   "text-secondary-main text-center"
                 )
               )}
-              <Typography variant="caption">TOTAL ORDER VALUE TODAY</Typography>
+              <Typography variant="body2">Total Order Value Today</Typography>
             </Stack>
             <Divider orientation="vertical" />
             {/* average order value */}
@@ -296,8 +354,8 @@ export default function Orders() {
                   "text-secondary-main text-center"
                 )
               )}
-              <Typography variant="caption">AVERAGE ORDER VALUE</Typography>
-              <Typography variant="caption" textAlign="center" lineHeight={1}>
+              <Typography variant="body2">Average Order Value</Typography>
+              <Typography variant="body2" textAlign="center" lineHeight={1}>
                 (Last 7 days)
               </Typography>
             </Stack>
@@ -335,7 +393,7 @@ export default function Orders() {
                 )}
               </Typography>
               <Typography
-                variant="caption"
+                variant="body2"
                 sx={{
                   color: (theme) =>
                     !highlights?.data?.pending_validation_orders_this_week
@@ -343,10 +401,10 @@ export default function Orders() {
                       : COLORS.ORANGE_COLOR,
                 }}
               >
-                PENDING VALIDATION
+                Pending Validation
               </Typography>
               <Typography
-                variant="caption"
+                variant="body2"
                 textAlign="center"
                 sx={{
                   color: (theme) =>
@@ -420,19 +478,7 @@ export default function Orders() {
           }
           onRowClick={(row) =>
             row.status !== "PROCESSING" &&
-            router.push(
-              `/orders/${row.id}/${
-                Status[row?.status as keyof typeof Status] ===
-                Status.VALIDATION_NEEDED
-                  ? "validate"
-                  : Status[row?.status as keyof typeof Status] ===
-                    Status.CUSTOMER_VALIDATION_NEEDED
-                  ? "customer-validation"
-                  : Status[row?.status as keyof typeof Status] === Status.FAILED
-                  ? "failed"
-                  : ""
-              }?${params}`
-            )
+            router.push(getOrderRedirectPath(row.id, row?.status))
           }
           totalPages={data?.data?.totalPages}
           page={+(filters?.page || 0) + 1}
@@ -442,10 +488,48 @@ export default function Orders() {
           salesOrders
         />
         <Typography variant="caption">
-          burnt average order entry speed :{" "}
+          Burnt Average Order Entry Speed :{" "}
           {highlights?.data?.order_processing_speed}s
         </Typography>
       </Stack>
     </>
   );
 }
+
+interface UserAvatarGroupProps {
+  salesOrderId: string;
+}
+
+const UserAvatarGroup: React.FC<UserAvatarGroupProps> = ({ salesOrderId }) => {
+  const [userAvatars, setUserAvatars] = useState([]);
+  const [
+    {
+      activeCompany: { tenant_id },
+    },
+  ] = useAppContext();
+  const { getSnapshot } = usePresence({ tenantId: tenant_id, salesOrderId });
+
+  useEffect(() => {
+    const unsubscribe = getSnapshot(setUserAvatars);
+    return () => {
+      unsubscribe?.();
+    };
+  }, []);
+
+  return (
+    <AvatarGroup
+      max={1}
+      total={userAvatars?.length - 1 || 0}
+      isBordered={false}
+      size="sm"
+    >
+      {userAvatars?.map((user: User) => (
+        <Avatar
+          classNames="w-6 h-6 text-tiny"
+          key={user.id}
+          fullName={user.full_name}
+        />
+      ))}
+    </AvatarGroup>
+  );
+};

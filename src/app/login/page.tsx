@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Stack, TextField, useTheme, Typography } from "@mui/material";
 import { useLogin } from "../api";
 import { useRouter } from "next/navigation";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { ActionNeeded } from "../utils/constants";
 
 const Login = () => {
@@ -188,7 +188,7 @@ const Login = () => {
                 className="bg-primary-dark text-white min-h-11 disabled:opacity-50"
                 isDisabled={submitted && isSuccess}
               >
-                {submitted && isSuccess ? "Welcome back!" : "Sign in"}
+                {submitted && isSuccess ? "Welcome Back!" : "Sign In"}
               </Button>
               {/* <Button
               sx={{

@@ -94,6 +94,7 @@ export interface Company {
   employee_range: string;
   annual_revenue: string;
   id: string;
+  logo_url: string;
   delivery_details?: DeliveryDetails;
   require_validation_always: boolean;
 }
@@ -157,6 +158,7 @@ export interface SalesOrderItem {
   uom: string;
   price: string;
   quantity: string;
+  weight: string;
   total: string;
 }
 export interface SalesOrder {
@@ -195,7 +197,13 @@ export interface SalesOrder {
     id: string;
     name: string;
   }[];
-  erp_reason?: string;
+  erp_reason: string;
+  multi_order_flag: boolean;
+  sub_orders?: SalesOrder[];
+  siblings?: {
+    id: string;
+    status: keyof typeof Status;
+  }[];
 }
 
 export interface Integration {

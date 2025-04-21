@@ -8,7 +8,7 @@ import { SalesOrder } from "@/app/types";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
 import AttachmentViewer from "@/components/AttachmentViewer";
-import { useDisclosure } from "@nextui-org/modal";
+import { useDisclosure } from "@heroui/modal";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 
@@ -29,7 +29,7 @@ const CustomerValidationPage = () => {
   return (
     <>
       <OrdersHeader
-        label="Sales order details"
+        label="Sales Order Details"
         back
         hasDelete
         handleDelete={() => {

@@ -27,8 +27,8 @@ import {
   ModalFooter,
   ModalHeader,
   useDisclosure,
-} from "@nextui-org/modal";
-import { Button } from "@nextui-org/button";
+} from "@heroui/modal";
+import { Button } from "@heroui/button";
 import { toast } from "sonner";
 import { integrationStatus } from "@/app/utils/constants";
 
@@ -282,7 +282,7 @@ const Integrations = () => {
 
   const ActiveIntegration = () => {
     return (
-      <Stack gap={2}>
+      <Stack gap={2} maxWidth={"80%"} mx={"auto"}>
         <Stack
           direction="row"
           justifyContent="flex-start"
@@ -315,7 +315,7 @@ const Integrations = () => {
                   >
                     {property_name}
                   </Typography>
-                  <Typography variant="body1">
+                  <Typography variant="body1" sx={{ wordBreak: "break-all" }}>
                     {property_type == "password" ? "*****" : property_value}
                   </Typography>
                 </Stack>

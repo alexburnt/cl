@@ -2,7 +2,7 @@
 import Table from "@/components/Table";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import PriceDetails from "@/components/PriceDetails";
 import { useSalesOrder } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
@@ -10,13 +10,13 @@ import { SalesOrder } from "@/app/types";
 import DocCompareToggle from "@/components/DocCompareToggle";
 import OrdersHeader from "@/components/OrdersHeader";
 import { useHelpers } from "@/app/hooks/useHelpers";
-import { useDisclosure } from "@nextui-org/modal";
+import { useDisclosure } from "@heroui/modal";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
-import { Button } from "@nextui-org/button";
-import { Add, Edit } from "@mui/icons-material";
+import { Button } from "@heroui/button";
+import { Add, Circle, Edit } from "@mui/icons-material";
 import { EditLineItem } from "@/components/Modals/EditLineItem";
 import { DeleteLineItem } from "@/components/Modals/DeleteLineItem";
 
@@ -29,7 +29,7 @@ const OrderPage = () => {
       activeCompany: { currency },
     },
   ] = useAppContext();
-  const [docCompare, setDocCompare] = useState<boolean>(false);
+  const [docCompare, setDocCompare] = useState<boolean>(true);
   const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
   const [modalMode, setModalMode] = useState<
     "edit" | "delete" | "deleteorder"
@@ -37,9 +37,12 @@ const OrderPage = () => {
   const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
-  const { data, isLoading, isFetching, isSuccess } = useSalesOrder(
-    params.id as string
-  );
+
+  // Memoize the sales order data to prevent rerendering on order ID change
+  const salesOrderId = useMemo(() => params.id as string, [params.id]);
+  const { data, isLoading, isFetching, isSuccess } =
+    useSalesOrder(salesOrderId);
+
   const headers = [
     {
       field: "",
@@ -122,6 +125,47 @@ const OrderPage = () => {
       headerName: "Quantity",
       headerStyles: { textAlign: "center" },
       styles: { textAlign: "center" },
+      width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.quantity || (
+            <Circle fontSize="small" className="text-gray-100" />
+          )}
+        </Typography>
+      ),
+    },
+    {
+      field: "weight",
+      headerName: "Weight",
+      headerStyles: {
+        fontSize: 14,
+        textAlign: "center",
+      },
+      styles: {
+        textAlign: "center",
+      },
+      width: 50,
+      renderCell: ({ row }: { row: any }) => (
+        <Typography
+          variant="body2"
+          fontWeight={500}
+          textTransform={"capitalize"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          height={"100%"}
+        >
+          {row?.weight || <Circle fontSize="small" className="text-gray-100" />}
+        </Typography>
+      ),
     },
     {
       field: "total",
@@ -197,14 +241,14 @@ const OrderPage = () => {
     if (isSuccess) {
       setInputDetails(data?.data?.input_details);
     }
-  }, [isSuccess]);
+  }, [isSuccess, data]);
   const minHeaders = headers.filter(
     (v) => v.field !== "total" && v.field !== "price"
   );
   return (
     <>
       <OrdersHeader
-        label="Sales order details"
+        label="Sales Order Details"
         back
         hasDelete={data?.data?.status === "LOGGED"}
         handleDelete={() => onOpen()}
@@ -356,4 +400,4 @@ const OrderPage = () => {
   );
 };
 
-export default OrderPage;
+export default React.memo(OrderPage);

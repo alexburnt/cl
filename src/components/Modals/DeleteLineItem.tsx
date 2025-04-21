@@ -1,10 +1,10 @@
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import {
   ModalBody,
   ModalContent,
   ModalFooter,
   ModalHeader,
-} from "@nextui-org/modal";
+} from "@heroui/modal";
 import { useEffect } from "react";
 import { useDeleteSalesOrderItem, useSalesOrder } from "@/app/api";
 import { toast } from "sonner";
@@ -53,7 +53,7 @@ const DeleteLineItem = ({
       {(onClose) => (
         <>
           <ModalHeader className="flex flex-col gap-1">Delete Item</ModalHeader>
-          <ModalBody>Are you sure you want to delete this item?</ModalBody>
+          <ModalBody>Are You Sure You Want To Delete This Item?</ModalBody>
           <ModalFooter>
             <Button className="border bg-transparent" onPress={onClose}>
               Cancel

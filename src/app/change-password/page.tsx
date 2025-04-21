@@ -10,7 +10,7 @@ import React, { useState } from "react";
 import Check from "@mui/icons-material/Check";
 import Close from "@mui/icons-material/Close";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import { useChangeTempPassword } from "../api";
 import { toast } from "sonner";
 import { useAppContext } from "../hooks/useAppContext";
@@ -81,7 +81,6 @@ const ChangePassword = () => {
       <Typography variant="h5" fontWeight={500}>
         Create Password
       </Typography>
-
       <Stack direction="row" gap={2}>
         <Stack flex={1} gap={3} className="py-6">
           <Stack gap={0.25}>
@@ -93,7 +92,7 @@ const ChangePassword = () => {
 
           <Stack gap={0.25}>
             <Typography variant="h6" fontWeight={500}>
-              Password requirements
+              Password Requirements
             </Typography>
             <Typography
               variant="body2"
@@ -108,7 +107,7 @@ const ChangePassword = () => {
               ) : (
                 <Close fontSize="small" />
               )}
-              Minimum 8 characters
+              Minimum 8 Characters
             </Typography>
             <Typography
               variant="body2"
@@ -125,7 +124,7 @@ const ChangePassword = () => {
               ) : (
                 <Close fontSize="small" />
               )}
-              Contains at least 1 number
+              Contains At Least 1 Number
             </Typography>
             <Typography
               variant="body2"
@@ -142,7 +141,7 @@ const ChangePassword = () => {
               ) : (
                 <Close fontSize="small" />
               )}
-              Contains at least 1 special character
+              Contains At Least 1 Special Character
             </Typography>
             <Typography
               variant="body2"
@@ -159,7 +158,7 @@ const ChangePassword = () => {
               ) : (
                 <Close fontSize="small" />
               )}
-              Contains at least 1 uppercase letter
+              Contains At Least 1 Uppercase Letter
             </Typography>
             <Typography
               variant="body2"
@@ -176,7 +175,7 @@ const ChangePassword = () => {
               ) : (
                 <Close fontSize="small" />
               )}
-              Contains at least 1 lowercase letter
+              Contains At Least 1 Lowercase Letter
             </Typography>
           </Stack>
         </Stack>
@@ -256,7 +255,7 @@ const ChangePassword = () => {
               isLoading={changingPassword}
               isDisabled={!newPassword || !confirmPassword}
             >
-              Change password
+              Change Password
             </Button>
           </Stack>
         </Stack>

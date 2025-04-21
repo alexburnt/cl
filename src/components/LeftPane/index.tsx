@@ -13,8 +13,8 @@ import {
 import { CSSObject, styled, Theme } from "@mui/material/styles";
 import { usePathname, useRouter } from "next/navigation";
 import SettingsIcon from "@mui/icons-material/Settings";
-import { Button } from "@nextui-org/button";
-import { Popover, PopoverTrigger, PopoverContent } from "@nextui-org/popover";
+import { Button } from "@heroui/button";
+import { Popover, PopoverTrigger, PopoverContent } from "@heroui/popover";
 import {
   Business,
   CompareArrows,
@@ -29,7 +29,7 @@ import {
   ModalFooter,
   ModalHeader,
   useDisclosure,
-} from "@nextui-org/modal";
+} from "@heroui/modal";
 import { ModalDialog } from "../Modals/ModalDialog";
 import Check from "@mui/icons-material/Check";
 import { motion } from "framer-motion";
@@ -90,7 +90,7 @@ type MenuItem = {
 const topMenuItems: MenuItem[] = [
   {
     id: "t1",
-    label: "Sales orders",
+    label: "Sales Orders",
     path: "/orders?page=0",
     icon: (
       <RequestPage className="group-hover:rotate-45 !transition-transform" />
@@ -252,7 +252,7 @@ const Sidebar: React.FC = () => {
                 onOpen();
               }}
             >
-              Switch company
+              Switch Company
             </Button>
             <Button
               variant="light"
@@ -265,7 +265,7 @@ const Sidebar: React.FC = () => {
                 onOpen();
               }}
             >
-              Log out
+              Log Out
             </Button>
           </Stack>
         </PopoverContent>
@@ -336,7 +336,7 @@ const Sidebar: React.FC = () => {
                   Logout
                 </ModalHeader>
                 <ModalBody>
-                  Are you sure you want to logout from this application?
+                  Are You Sure You Want To Logout From This Application?
                 </ModalBody>
                 <ModalFooter>
                   <Button className="border bg-transparent" onPress={onClose}>

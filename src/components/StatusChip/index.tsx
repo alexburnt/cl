@@ -3,10 +3,18 @@ import { Status } from "@/app/utils/constants";
 import { Stack } from "@mui/material";
 import Chip from "@mui/material/Chip";
 import { alpha } from "@mui/material/styles";
-import { Spinner } from "@nextui-org/spinner";
+import { Spinner } from "@heroui/spinner";
 import React from "react";
 
-const index = ({ status }: { status: keyof typeof Status }) => {
+const index = ({
+  status,
+  styles,
+  firstLetter,
+}: {
+  status: keyof typeof Status;
+  styles?: any;
+  firstLetter?: boolean;
+}) => {
   const getChipColor = (status: keyof typeof Status) => {
     const colors: Record<keyof typeof Status, string> = {
       VALIDATION_NEEDED: COLORS.ORANGE_COLOR,
@@ -18,22 +26,25 @@ const index = ({ status }: { status: keyof typeof Status }) => {
     };
     return colors[status] || COLORS.DARK_GREY;
   };
+  const lowerCaseStatus = status?.toLocaleLowerCase();
+  const enumStatus = Status[status];
+  const isProcessing = lowerCaseStatus === Status.PROCESSING;
+  const statusSplit = enumStatus.split(" ");
+  const firstWord = statusSplit[statusSplit.length - 1];
   return (
     <Chip
       variant="outlined"
       label={
-        status?.toLocaleLowerCase() === Status.PROCESSING ? (
-          <Stack direction="row" alignItems="center" gap={1}>
-            {Status[status]}
+        <Stack direction="row" alignItems="center" gap={1}>
+          {firstLetter ? (isProcessing ? "" : firstWord[0]) : enumStatus}
+          {isProcessing ? (
             <Spinner
               size="sm"
               color="default"
               classNames={{ wrapper: "w-4 h-4" }}
             />
-          </Stack>
-        ) : (
-          Status[status]
-        )
+          ) : null}
+        </Stack>
       }
       sx={{
         borderRadius: 2,
@@ -44,6 +55,7 @@ const index = ({ status }: { status: keyof typeof Status }) => {
         borderWidth: 0,
         fontWeight: 500,
         minWidth: 140,
+        ...styles,
       }}
     />
   );

@@ -1,18 +1,22 @@
-import { Button } from "@nextui-org/button";
+import { Button } from "@heroui/button";
 import {
   ModalBody,
   ModalContent,
   ModalFooter,
   ModalHeader,
-} from "@nextui-org/modal";
+} from "@heroui/modal";
 import { useEffect, useState } from "react";
 import { useChangeSalesOrderCustomer, useCustomersAddress } from "@/app/api";
 import Stack from "@mui/material/Stack";
 import CustomersAutocomplete from "../CustomersAutocomplete";
 import { Customer, SalesOrder } from "@/app/types";
-import { Select, SelectItem } from "@nextui-org/select";
-import { DatePicker } from "@nextui-org/date-picker";
-import { getLocalTimeZone, parseDate } from "@internationalized/date";
+import { Select, SelectItem } from "@heroui/select";
+import { DatePicker } from "@heroui/date-picker";
+import {
+  CalendarDate,
+  getLocalTimeZone,
+  parseDate,
+} from "@internationalized/date";
 import { format, parse } from "date-fns";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -33,7 +37,7 @@ const ChangeCustomerDetails = ({
     order?.customer_id || ""
   );
   const [address, setAddress] = useState<string>();
-  const [deliveryDate, setDeliveryDate] = useState(
+  const [deliveryDate, setDeliveryDate] = useState<CalendarDate>(
     parseDate(
       format(
         parse(order?.delivery_date || "", "dd/MM/yy", new Date()),
@@ -116,7 +120,7 @@ const ChangeCustomerDetails = ({
       {(onClose) => (
         <>
           <ModalHeader className="flex flex-col gap-1">
-            Change customer
+            Change Customer
           </ModalHeader>
           <ModalBody className="py-0">
             <Stack gap={2}>
@@ -170,13 +174,11 @@ const ChangeCustomerDetails = ({
               <DatePicker
                 label="Delivery Date"
                 value={deliveryDate}
-                dateInputClassNames={{
-                  inputWrapper: "bg-transparent shadow-none border",
-                }}
                 classNames={{
+                  inputWrapper: "bg-transparent shadow-none border",
                   calendar: "data-[selected=true]:bg-primary-main",
                 }}
-                onChange={setDeliveryDate}
+                onChange={(date) => date && setDeliveryDate(date)}
               />
             </Stack>
           </ModalBody>
@@ -192,7 +194,7 @@ const ChangeCustomerDetails = ({
                 type === "deliverydate" ? false : !customer || !address
               }
             >
-              Update{type === "name" ? " and reprocess" : ""}
+              Update{type === "name" ? " And Reprocess" : ""}
             </Button>
           </ModalFooter>
         </>
