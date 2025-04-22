@@ -118,7 +118,7 @@ const CustomerUnavailable = ({
         <Button
           isIconOnly
           className="rounded-full bg-primary-light"
-          onClick={handleRefresh}
+          onPress={handleRefresh}
           title="Refresh list"
           isLoading={refreshingCustomers}
         >
