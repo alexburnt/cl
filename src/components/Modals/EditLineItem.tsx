@@ -27,12 +27,14 @@ interface EditItemProps {
   salesOrderId: string;
   data?: SalesOrder["line_items"][number];
   onClose: () => void;
+  onAction?: (props: Partial<SalesOrder["line_items"][number]>) => void;
 }
 
 const EditLineItem = ({
   customerId,
   salesOrderId,
   data,
+  onAction,
   onClose,
 }: EditItemProps) => {
   const [search, setSearch] = useState("");
@@ -90,31 +92,35 @@ const EditLineItem = ({
     if (debouncedValue) itemsRefetch();
   }, [debouncedValue]);
   const handleUpdate = () => {
+    const payload = {
+      line_item_id: salesOrder.line_item_id,
+      item_id: salesOrder.id,
+      uom: salesOrder.uom,
+      quantity: salesOrder?.quantity,
+      weight: salesOrder?.weight,
+    };
     if (salesOrderId)
-      updateSalesOrderItem(
-        {
-          data: {
-            line_item_id: salesOrder.line_item_id,
-            item_id: salesOrder.id,
-            uom: salesOrder.uom,
-            quantity: salesOrder?.quantity,
-            weight: salesOrder?.weight,
-          },
-          salesOrderId,
-        },
-        {
-          onSuccess: ({ display_message }) => {
-            toast.success(display_message);
-            refetch();
-          },
-          onError: (error) => {
-            toast.error(
-              (error as any).display_message || (error as any).internal_message
-            );
-            console.error("Failed to update sales order item", error);
-          },
-        }
-      );
+      onAction
+        ? onAction(salesOrder)
+        : updateSalesOrderItem(
+            {
+              data: payload,
+              salesOrderId,
+            },
+            {
+              onSuccess: ({ display_message }) => {
+                toast.success(display_message);
+                refetch();
+              },
+              onError: (error) => {
+                toast.error(
+                  (error as any).display_message ||
+                    (error as any).internal_message
+                );
+                console.error("Failed to update sales order item", error);
+              },
+            }
+          );
   };
   useEffect(() => {
     if (updatedSalesOrderItem) {
@@ -193,8 +199,7 @@ const EditLineItem = ({
                   if (newValue) {
                     setSalesOrder((prev) => ({
                       ...prev,
-                      name: newValue.name,
-                      description: newValue.description,
+                      description: newValue.name,
                       id: newValue.id,
                       price: newValue?.price.toString(),
                       uom: newValue.uom,

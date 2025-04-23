@@ -1,15 +1,19 @@
 import React, { createContext, useContext, useReducer } from "react";
-import { User } from "../types";
+import { SalesOrder, User } from "../types";
 
 type Action = {
-  type: "METADATA" | "ACTIVE_COMPANY" | "SWITCHING_COMPANY";
-  payload?: { access_token: string; user: User } | User["tenants"][number];
+  type: "METADATA" | "ACTIVE_COMPANY" | "SWITCHING_COMPANY" | "SALES_ORDER";
+  payload?:
+    | { access_token: string; user: User }
+    | User["tenants"][number]
+    | Partial<SalesOrder>;
 };
 type State = {
   access_token: string;
   user: User;
   activeCompany: User["tenants"][number];
   isSwitchingCompany: boolean;
+  salesOrder: Partial<SalesOrder>;
 };
 // initial state
 const initialState: State = {
@@ -48,6 +52,7 @@ const initialState: State = {
     locale: "",
   },
   isSwitchingCompany: false,
+  salesOrder: {},
 };
 
 // Define a reducer function
@@ -80,6 +85,14 @@ const reducer = (state: State, action: Action): State => {
       return {
         ...state,
         isSwitchingCompany: !state.isSwitchingCompany,
+      };
+    case "SALES_ORDER":
+      return {
+        ...state,
+        salesOrder: {
+          ...state.salesOrder,
+          ...(action.payload as Partial<SalesOrder>),
+        },
       };
     default:
       return state;

@@ -9,7 +9,6 @@ import AudioViewer from "../AudioViewer";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { Tab, Tabs } from "@heroui/tabs";
-import { Article, AttachEmail } from "@mui/icons-material";
 
 interface IAttachmentViewer {
   docCompare: boolean;
@@ -217,4 +216,4 @@ const AttachmentViewer = ({
   );
 };
 
-export default AttachmentViewer;
+export default React.memo(AttachmentViewer);

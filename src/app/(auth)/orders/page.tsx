@@ -356,7 +356,7 @@ export default function Orders() {
               )}
               <Typography variant="body2">Average Order Value</Typography>
               <Typography variant="body2" textAlign="center" lineHeight={1}>
-                (Last 7 days)
+                (Last 7 Days)
               </Typography>
             </Stack>
             <Divider orientation="vertical" />
@@ -414,7 +414,7 @@ export default function Orders() {
                   lineHeight: 1,
                 }}
               >
-                (Last 7 days)
+                (Last 7 Days)
               </Typography>
             </Stack>
           </Stack>

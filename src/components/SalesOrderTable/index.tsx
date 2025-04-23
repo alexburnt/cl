@@ -6,22 +6,10 @@ import Stack from "@mui/material/Stack";
 import { SalesOrder } from "@/app/types";
 import { useHelpers } from "@/app/hooks/useHelpers";
 import { useAppContext } from "@/app/hooks/useAppContext";
-import { CheckOutlined, Circle, Edit } from "@mui/icons-material";
-import IconButton from "@mui/material/IconButton";
-import { Button } from "@heroui/button";
-import Box from "@mui/material/Box";
-import { Spinner } from "@heroui/spinner";
-import { useMarkAsValidated } from "@/app/api";
-import { useParams } from "next/navigation";
-import { ModalDialog } from "../Modals/ModalDialog";
-import { useDisclosure } from "@heroui/modal";
-import { DeleteLineItem } from "../Modals/DeleteLineItem";
-import { EditLineItem } from "../Modals/EditLineItem";
+import { Circle } from "@mui/icons-material";
+import SalesOrderActions from "./Actions";
 
 interface ISalesOrderTable {
-  lineItems: SalesOrder["line_items"];
-  customerId: string;
-  salesOrderId: string;
   tableMaxHeight: number;
   isLoading: boolean;
   needAddNewItem: boolean;
@@ -34,51 +22,29 @@ type MaxHeaderType = {
   headerName: string;
   headerStyles?: React.CSSProperties; // Optional, as not all headers have this
   renderCell?: (params: any) => JSX.Element; // Optional, as not all headers have this
-  width?: number; // Optional
-  headerAlign?: string; // Optional
-  styles?: React.CSSProperties; // Optional
+  width?: number;
+  headerAlign?: string;
+  styles?: React.CSSProperties;
 };
 
 // Define the type for the array of headers
 type MaxHeadersType = MaxHeaderType[];
 
 const SalesOrderTable = ({
-  customerId,
-  salesOrderId,
-  lineItems,
   needAddNewItem,
   onAddNewItemClose,
   isLoading,
   tableMaxHeight,
   isCompact,
 }: ISalesOrderTable) => {
-  const params = useParams();
   const { formatDecimal } = useHelpers();
   const [
     {
       activeCompany: { currency },
+      salesOrder,
     },
   ] = useAppContext();
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const [modalMode, setModalMode] = useState<"edit" | "delete">();
   const [tableHeaders, setTableHeaders] = useState<MaxHeadersType>([]);
-
-  // Mark as validated
-  const [validatingId, setValidatingId] = useState("");
-  const { mutate: markValidate, isPending: markingValidate } =
-    useMarkAsValidated();
-  const markAsValidated = (line_item_id: string) => {
-    markValidate(
-      { salesOrderId: params.id as string, line_item_id },
-      {
-        onSuccess: () => {
-          setValidatingId("");
-        },
-      }
-    );
-  };
-  // Edit item
-  const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
 
   const maxHeaders: MaxHeadersType = [
     {
@@ -282,71 +248,7 @@ const SalesOrderTable = ({
       },
       width: 100,
       renderCell: ({ row }: { row: SalesOrder["line_items"][number] }) => (
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="flex-end"
-          gap={1}
-        >
-          {row.validation_needed && (
-            <IconButton
-              size="small"
-              sx={{
-                border: (theme) => `1px solid ${theme.palette.divider}`,
-                backgroundColor: (theme) => theme.palette.success.main,
-                "&:hover": {
-                  backgroundColor: (theme) => theme.palette.success.light,
-                },
-              }}
-              onClick={(e) => {
-                (e.target as HTMLElement).classList.add("opacity-50");
-                markAsValidated(row.line_item_id);
-                setValidatingId(row.line_item_id);
-              }}
-            >
-              {markingValidate && validatingId === row.line_item_id ? (
-                <Spinner size="sm" />
-              ) : (
-                <CheckOutlined
-                  fontSize="small"
-                  sx={{
-                    color: (theme) => theme.palette.common.white,
-                  }}
-                />
-              )}
-            </IconButton>
-          )}
-          <Button
-            className="bg-white border"
-            isIconOnly
-            size="sm"
-            radius="full"
-            onPress={() => {
-              setEditItem(row);
-              setModalMode("edit");
-              onOpen();
-            }}
-          >
-            <Edit className="text-primary-main" fontSize="small" />
-          </Button>
-          <Button
-            size="sm"
-            radius="full"
-            className="border p-1 bg-transparent hover:bg-primary-light"
-            onPress={() => {
-              setEditItem(row);
-              setModalMode("delete");
-              onOpen();
-            }}
-            isIconOnly
-          >
-            <Box
-              component="img"
-              src="/icons/trash.png"
-              sx={{ width: 18, height: 18, objectFit: "contain" }}
-            />
-          </Button>
-        </Stack>
+        <SalesOrderActions row={row} />
       ),
     },
   ];
@@ -363,41 +265,15 @@ const SalesOrderTable = ({
       <Table
         headers={tableHeaders}
         isLoading={isLoading}
-        data={lineItems}
+        data={salesOrder?.line_items}
         isPagination={false}
         showAddNewItem={needAddNewItem}
         handleCloseAddNewItem={onAddNewItemClose}
-        customerId={customerId}
+        customerId={salesOrder?.customer_id}
         styles={{
           maxHeight: tableMaxHeight,
         }}
       />
-      <ModalDialog
-        open={isOpen}
-        onClose={onClose}
-        handleOpenChange={(open) => {
-          if (!open) setModalMode(undefined);
-        }}
-      >
-        {modalMode === "edit" ? (
-          <EditLineItem
-            {...{
-              onClose,
-              data: editItem,
-              customerId: customerId,
-              salesOrderId: salesOrderId,
-            }}
-          />
-        ) : modalMode === "delete" ? (
-          <DeleteLineItem
-            {...{
-              onClose,
-              salesOrderId: salesOrderId,
-              line_item_id: editItem?.line_item_id || "",
-            }}
-          />
-        ) : null}
-      </ModalDialog>
     </>
   );
 };
