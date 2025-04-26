@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Table from "../Table";
 import Typography from "@mui/material/Typography";
 import { COLORS } from "@/app/Theme";
 import Stack from "@mui/material/Stack";
@@ -8,13 +7,23 @@ import { useHelpers } from "@/app/hooks/useHelpers";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { Circle } from "@mui/icons-material";
 import SalesOrderActions from "./Actions";
+import TableContainer from "@mui/material/TableContainer";
+import TableBody from "@mui/material/TableBody";
+import { AnimatePresence, motion } from "framer-motion";
+import TableCell from "@mui/material/TableCell";
+import AddNewItem from "../AddNewItem";
+import TableRow from "@mui/material/TableRow";
+import TableHead from "@mui/material/TableHead";
+import Row from "../Table/row";
+import Table from "@mui/material/Table";
+import useSalesOrderActions from "@/app/hooks/useSalesOrderActions";
 
 interface ISalesOrderTable {
   tableMaxHeight: number;
   isLoading: boolean;
-  needAddNewItem: boolean;
+  openAddNewItem: boolean;
+  onCloseAddNewItem: () => void;
   isCompact: boolean;
-  onAddNewItemClose: () => void;
 }
 
 type MaxHeaderType = {
@@ -26,18 +35,18 @@ type MaxHeaderType = {
   headerAlign?: string;
   styles?: React.CSSProperties;
 };
-
 // Define the type for the array of headers
 type MaxHeadersType = MaxHeaderType[];
 
 const SalesOrderTable = ({
-  needAddNewItem,
-  onAddNewItemClose,
+  openAddNewItem,
+  onCloseAddNewItem,
   isLoading,
   tableMaxHeight,
   isCompact,
 }: ISalesOrderTable) => {
   const { formatDecimal } = useHelpers();
+  const { onAddSuccessAction } = useSalesOrderActions();
   const [
     {
       activeCompany: { currency },
@@ -262,20 +271,107 @@ const SalesOrderTable = ({
 
   return (
     <>
-      <Table
-        headers={tableHeaders}
-        isLoading={isLoading}
-        data={salesOrder?.line_items}
-        isPagination={false}
-        showAddNewItem={needAddNewItem}
-        handleCloseAddNewItem={onAddNewItemClose}
-        customerId={salesOrder?.customer_id}
-        styles={{
-          maxHeight: tableMaxHeight,
-        }}
-      />
+      <Stack gap={2}>
+        <TableContainer
+          sx={{
+            borderRadius: 2,
+            maxHeight:
+              salesOrder?.input_details?.attachment?.type === "PDF" ? 556 : 720,
+          }}
+          className="shadow-lg"
+        >
+          <Table
+            stickyHeader
+            sx={{
+              borderCollapse: "separate",
+              borderRadius: 2,
+            }}
+          >
+            <TableHead>
+              <TableRow>
+                {tableHeaders?.map(
+                  (
+                    { field, headerName, headerStyles, width = "auto" },
+                    index
+                  ) => (
+                    <TableCell
+                      key={field}
+                      sx={{
+                        py: 1,
+                        px: 2,
+                        width,
+                        backgroundColor: (theme) => theme.palette.grey[100],
+                        borderTopLeftRadius: index === 0 ? 8 : 0,
+                        borderTopRightRadius:
+                          index === tableHeaders.length - 1 ? 8 : 0,
+                      }}
+                    >
+                      <Typography
+                        variant="body2"
+                        sx={{ fontWeight: 600, ...headerStyles }}
+                      >
+                        {headerName}
+                      </Typography>
+                    </TableCell>
+                  )
+                )}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {!salesOrder?.line_items?.length ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={tableHeaders?.length}
+                    sx={{
+                      borderBottomLeftRadius: 8,
+                      borderBottomRightRadius: 8,
+                    }}
+                  >
+                    <Typography
+                      variant="body2"
+                      textAlign={"center"}
+                      color="GrayText"
+                    >
+                      {isLoading ? "Loading..." : "No Data to display"}
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                salesOrder?.line_items?.map((row, i, arr) => (
+                  <Row
+                    row={row}
+                    rowIndex={i}
+                    headers={tableHeaders}
+                    lastItem={i === arr.length - 1}
+                    fontVariant={"body2"}
+                    key={row?.item_id}
+                  />
+                ))
+              )}
+              <AnimatePresence>
+                {openAddNewItem && !!onCloseAddNewItem && (
+                  <motion.tr
+                    key="conditionalRow"
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <TableCell colSpan={tableHeaders.length}>
+                      <AddNewItem
+                        handleClose={onCloseAddNewItem}
+                        customerId={salesOrder.customer_id || ""}
+                        handleNewItem={onAddSuccessAction}
+                      />
+                    </TableCell>
+                  </motion.tr>
+                )}
+              </AnimatePresence>
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Stack>
     </>
   );
 };
-
 export default SalesOrderTable;
