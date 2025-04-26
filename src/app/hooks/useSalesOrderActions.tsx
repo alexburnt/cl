@@ -18,41 +18,44 @@ const useSalesOrderActions = () => {
     });
   };
 
+  const onAddSuccessAction = (item: any) => {
+    dispatch({
+      type: "SALES_ORDER",
+      payload: { line_items: [...(salesOrder?.line_items || []), item] },
+    });
+  };
+
   // Mark as validated
-  const markAsValidated = (line_item_id: string) => {
+  const markAsValidated = (item_id: string) => {
     updateTableData((acc, item) => {
       return [
         ...acc,
-        item.line_item_id === line_item_id
-          ? { ...item, validation_needed: false }
-          : item,
+        item.item_id === item_id ? { ...item, validation_needed: false } : item,
       ];
     });
   };
   // Edit item
   const onEditSuccessAction = ({
-    line_item_id,
+    item_id,
     ...props
   }: Partial<SalesOrder["line_items"][number]>) => {
     updateTableData((acc, item) => {
-      return [
-        ...acc,
-        item.line_item_id === line_item_id ? { ...item, ...props } : item,
-      ];
+      return [...acc, item.item_id === item_id ? { ...item, ...props } : item];
     });
     onClose();
   };
 
   // Delete item
-  const onDeleteSuccessAction = (line_item_id: string) => {
+  const onDeleteSuccessAction = (item_id: string) => {
     updateTableData((acc, item) => {
-      return item.line_item_id !== line_item_id ? [...acc, item] : acc;
+      return item.item_id !== item_id ? [...acc, item] : acc;
     });
     onClose();
   };
 
   return {
     markAsValidated,
+    onAddSuccessAction,
     onEditSuccessAction,
     onDeleteSuccessAction,
   };

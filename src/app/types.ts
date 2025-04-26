@@ -69,6 +69,9 @@ export interface CustomerItems {
   price: number;
   score: number;
   uom: string;
+  weight: string;
+  quantity: string;
+  total: string;
 }
 export interface Country {
   key: string;

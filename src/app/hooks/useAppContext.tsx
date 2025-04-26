@@ -1,12 +1,18 @@
 import React, { createContext, useContext, useReducer } from "react";
-import { SalesOrder, User } from "../types";
+import { SalesOrder, SalesOrderItem, User } from "../types";
 
 type Action = {
-  type: "METADATA" | "ACTIVE_COMPANY" | "SWITCHING_COMPANY" | "SALES_ORDER";
+  type:
+    | "METADATA"
+    | "ACTIVE_COMPANY"
+    | "SWITCHING_COMPANY"
+    | "SALES_ORDER"
+    | "SALES_ORDER_LINE_ITEMS";
   payload?:
     | { access_token: string; user: User }
     | User["tenants"][number]
-    | Partial<SalesOrder>;
+    | Partial<SalesOrder>
+    | (SalesOrderItem & { new: boolean; newly_added: boolean });
 };
 type State = {
   access_token: string;
@@ -92,6 +98,16 @@ const reducer = (state: State, action: Action): State => {
         salesOrder: {
           ...state.salesOrder,
           ...(action.payload as Partial<SalesOrder>),
+        },
+      };
+    case "SALES_ORDER_LINE_ITEMS":
+      const items = state.salesOrder.line_items || [];
+      items.push(action.payload as any);
+      return {
+        ...state,
+        salesOrder: {
+          ...state.salesOrder,
+          line_items: items,
         },
       };
     default:

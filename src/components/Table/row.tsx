@@ -9,7 +9,7 @@ type IRow = {
   headers: any[];
   row: any;
   rowIndex: number;
-  classes: string;
+  classes?: string;
   lastItem: boolean;
   fontVariant:
     | "button"
@@ -27,7 +27,7 @@ type IRow = {
     | "body2"
     | "overline"
     | undefined;
-  onClick: () => void;
+  onClick?: () => void;
 };
 
 const Row = ({
