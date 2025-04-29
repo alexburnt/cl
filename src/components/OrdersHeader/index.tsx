@@ -34,7 +34,6 @@ const OrdersHeader = ({
   label,
   hasDelete,
   handleDelete,
-  order,
 }: OrdersHeader) => {
   const router = useRouter();
   const URLparams = useParams();
@@ -43,6 +42,7 @@ const OrdersHeader = ({
   const [
     {
       activeCompany: { tenant_id },
+      salesOrder,
     },
   ] = useAppContext();
   const params = new URLSearchParams(searchParams.toString());
@@ -54,9 +54,9 @@ const OrdersHeader = ({
   });
 
   const handleVerify = () => {
-    if (!!order?.id && !order?.reviewed)
+    if (!!salesOrder?.id && !salesOrder?.reviewed)
       verify(
-        { salesOrderId: order?.id },
+        { salesOrderId: salesOrder?.id },
         {
           onSuccess: ({ display_message }) => {
             toast.success(display_message);
@@ -125,18 +125,22 @@ const OrdersHeader = ({
         )}
         <Stack direction={"row"} alignItems={"center"} gap={1}>
           <Typography variant="h6">{label}</Typography>
-          {!!order?.status && <StatusChip status={order?.status} />}
-          {order?.show_review_icon && !!order?.id && (
+          {!!salesOrder?.status && <StatusChip status={salesOrder?.status} />}
+          {salesOrder?.show_review_icon && !!salesOrder?.id && (
             <Tooltip
               title={
-                order?.reviewed_by ? `Reviewed by ${order?.reviewed_by}` : ""
+                salesOrder?.reviewed_by
+                  ? `Reviewed by ${salesOrder?.reviewed_by}`
+                  : ""
               }
             >
               <Button
                 className={`bg-white min-w-7 w-7 min-h-7 h-7 ${
-                  order?.reviewed_by ? "" : "hover:scale-110 hover:shadow-md"
+                  salesOrder?.reviewed_by
+                    ? ""
+                    : "hover:scale-110 hover:shadow-md"
                 }`}
-                style={{ opacity: order?.reviewed ? 0.8 : 1 }}
+                style={{ opacity: salesOrder?.reviewed ? 0.8 : 1 }}
                 size="sm"
                 radius="full"
                 isIconOnly
@@ -145,7 +149,9 @@ const OrdersHeader = ({
               >
                 <Box
                   component="img"
-                  src={`/icons/${order?.reviewed ? "success" : "verify"}.png`}
+                  src={`/icons/${
+                    salesOrder?.reviewed ? "success" : "verify"
+                  }.png`}
                   sx={{ objectFit: "contain" }}
                 />
               </Button>
@@ -212,7 +218,7 @@ const OrdersHeader = ({
               </motion.div>
             </>
           )}
-          {!!order?.status && (
+          {!!salesOrder?.status && (
             <Button
               className="bg-white border-none opacity-50 hover:opacity:100"
               isIconOnly
@@ -224,16 +230,14 @@ const OrdersHeader = ({
             </Button>
           )}
         </Stack>
-        {!!order?.status && (
+        {!!salesOrder?.status && (
           <OrderDetailsPanel
             open={panelOpen}
-            order={order}
-            customerId={order?.customer_id}
             onClose={() => setPanelOpen(false)}
           />
         )}
       </Stack>
-      <MultiOrderTabs data={order?.siblings} />
+      <MultiOrderTabs data={salesOrder?.siblings} />
     </Stack>
   );
 };

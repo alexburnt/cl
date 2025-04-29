@@ -8,8 +8,10 @@ import { useDisclosure } from "@heroui/modal";
 import { ChangeCustomerDetails } from "../Modals/ChangeCustomer";
 import { ModalDialog } from "../Modals/ModalDialog";
 import { Edit } from "@mui/icons-material";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
-const Details = ({ order }: { order?: SalesOrder }) => {
+const Details = () => {
+  const [{ salesOrder }] = useAppContext();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [editType, setEditType] = useState<
     "name" | "address" | "deliverydate"
@@ -35,13 +37,13 @@ const Details = ({ order }: { order?: SalesOrder }) => {
             variant="body2"
             sx={{ color: (theme) => theme.palette.text.primary }}
           >
-            {order?.customer_name}
+            {salesOrder?.customer_name}
           </Typography>
           <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-            {order?.customer_email?.[0]}
+            {salesOrder?.customer_email?.[0]}
           </Typography>
           <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-            {order?.customer_phone?.[0]}
+            {salesOrder?.customer_phone?.[0]}
           </Typography>
         </Stack>
         <Stack gap={0.5} my={2}>
@@ -50,7 +52,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
           </Typography>
 
           <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-            {order?.customer_account_number}
+            {salesOrder?.customer_account_number}
           </Typography>
           <Stack alignItems="flex-end">
             <Button
@@ -81,7 +83,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
               isIconOnly
               size="sm"
               radius="full"
-              onClick={() => {
+              onPress={() => {
                 setEditType("address");
                 onOpen();
               }}
@@ -94,7 +96,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
             sx={{ color: COLORS.DARK_GREY, whiteSpace: "normal" }}
             maxWidth={200}
           >
-            {order?.shipping_address}
+            {salesOrder?.shipping_address}
           </Typography>
         </Stack>
         <hr />
@@ -109,7 +111,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
             </Typography>
 
             <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-              {order?.sales_order_date?.split(" ")?.[0]}
+              {salesOrder?.sales_order_date?.split(" ")?.[0]}
             </Typography>
           </Stack>
           <Stack gap={0.5}>
@@ -126,7 +128,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
                 isIconOnly
                 size="sm"
                 radius="full"
-                onClick={() => {
+                onPress={() => {
                   setEditType("deliverydate");
                   onOpen();
                 }}
@@ -136,7 +138,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
             </Stack>
 
             <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-              {order?.delivery_date}
+              {salesOrder?.delivery_date}
             </Typography>
           </Stack>
         </Stack>
@@ -149,7 +151,6 @@ const Details = ({ order }: { order?: SalesOrder }) => {
         <ChangeCustomerDetails
           {...{
             onClose,
-            order,
             type: editType || "address",
           }}
         />

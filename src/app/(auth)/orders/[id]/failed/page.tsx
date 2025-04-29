@@ -374,7 +374,7 @@ const VerificationPage = () => {
             Message from erp: {order?.data?.erp_reason}
           </Typography>
         )}
-        <OrderDetails loading={orderLoading} data={order?.data} />
+        <OrderDetails loading={orderLoading} />
         <Stack
           direction={"row"}
           justifyContent={"flex-end"}

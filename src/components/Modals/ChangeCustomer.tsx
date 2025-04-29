@@ -6,10 +6,10 @@ import {
   ModalHeader,
 } from "@heroui/modal";
 import { useEffect, useState } from "react";
-import { useChangeSalesOrderCustomer, useCustomersAddress } from "@/app/api";
+import { useCustomersAddress } from "@/app/api";
 import Stack from "@mui/material/Stack";
 import CustomersAutocomplete from "../CustomersAutocomplete";
-import { Customer, SalesOrder } from "@/app/types";
+import { Customer } from "@/app/types";
 import { Select, SelectItem } from "@heroui/select";
 import { DatePicker } from "@heroui/date-picker";
 import {
@@ -18,29 +18,35 @@ import {
   parseDate,
 } from "@internationalized/date";
 import { format, parse } from "date-fns";
-import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 interface ChangeCustomerDetailsProps {
   onClose: () => void;
-  order?: SalesOrder;
   type: "name" | "address" | "deliverydate";
 }
 
 const ChangeCustomerDetails = ({
-  order,
   onClose,
   type,
 }: ChangeCustomerDetailsProps) => {
   const router = useRouter();
+  const [{ salesOrder }, dispatch] = useAppContext();
   const [customer, setCustomer] = useState<Customer["id"]>(
-    order?.customer_id || ""
+    salesOrder?.customer_id || ""
   );
+  const [fullCustomer, setFullCustomer] = useState<{
+    customer_account_number: string;
+    external_id: string;
+    id: string;
+    name: string;
+    name_with_account_number: string;
+  }>();
   const [address, setAddress] = useState<string>();
   const [deliveryDate, setDeliveryDate] = useState<CalendarDate>(
     parseDate(
       format(
-        parse(order?.delivery_date || "", "dd/MM/yy", new Date()),
+        parse(salesOrder?.delivery_date || "", "dd/MM/yy", new Date()),
         "yyyy-MM-dd"
       )
     )
@@ -52,46 +58,37 @@ const ChangeCustomerDetails = ({
     isSuccess: addressSuccess,
     isFetching: addressFetching,
   } = useCustomersAddress(customer || "");
-  const {
-    mutate: changeCustomer,
-    isPending: changingCustomer,
-    isSuccess: changedCustomer,
-  } = useChangeSalesOrderCustomer();
 
   const handleSubmit = () => {
     const params = new URLSearchParams();
-    const date = format(deliveryDate.toDate(getLocalTimeZone()), "dd-MM-yyyy");
-    const salesOrderId = order?.id || "";
+    const date = format(deliveryDate.toDate(getLocalTimeZone()), "dd/MM/yy");
+    const shipping_address = customerAddress?.data?.find(
+      (addr) => addr.customer_shipping_address_id === address
+    )?.customer_shipping_address;
     const data =
       type === "name"
         ? {
             customer_id: customer,
+            customer_account_number: fullCustomer?.customer_account_number,
+            customer_name: fullCustomer?.name,
             shipping_address_id: address,
+            shipping_address,
             delivery_date: date,
           }
         : type === "address"
         ? {
             shipping_address_id: address,
+            shipping_address,
             delivery_date: date,
           }
         : {
             delivery_date: date,
           };
-    changeCustomer(
-      {
-        salesOrderId,
-        data,
-      },
-      {
-        onSuccess: ({ display_message }) => {
-          toast.success(display_message);
-          if (type === "name") {
-            router.push("/orders?" + params.toString());
-          }
-          onClose();
-        },
-      }
-    );
+    dispatch({
+      type: "SALES_ORDER",
+      payload: data,
+    });
+    onClose();
   };
 
   useEffect(() => {
@@ -105,10 +102,10 @@ const ChangeCustomerDetails = ({
       const value = customerAddress?.data;
       if (!!customer)
         setAddress(
-          order?.customer_id === customer && !!order?.shipping_address
+          salesOrder?.customer_id === customer && !!salesOrder?.shipping_address
             ? value.find(
                 (val) =>
-                  val.customer_shipping_address === order.shipping_address
+                  val.customer_shipping_address === salesOrder.shipping_address
               )?.customer_shipping_address_id
             : value[0]?.customer_shipping_address_id
         );
@@ -129,12 +126,13 @@ const ChangeCustomerDetails = ({
                   <CustomersAutocomplete
                     props={{
                       label: "Customer",
-                      value: order?.customer_name || "",
+                      value: salesOrder?.customer_name || "",
                       onSelectionChange: setCustomer,
+                      onChangeWithFullCustomerDetails: setFullCustomer,
                       size: "sm",
                       isDisabled: type !== "name",
                       selectedKey: customer || "",
-                      customerName: order?.customer_name || "",
+                      customerName: salesOrder?.customer_name || "",
                     }}
                   />
                   {/* address */}
@@ -189,7 +187,6 @@ const ChangeCustomerDetails = ({
             <Button
               className="bg-primary-main text-white"
               onPress={handleSubmit}
-              isLoading={changingCustomer}
               isDisabled={
                 type === "deliverydate" ? false : !customer || !address
               }

@@ -277,7 +277,7 @@ const OrderPage = () => {
             Message from erp: {data?.data?.erp_reason}
           </Typography>
         )}
-        <OrderDetails loading={isLoading} data={data?.data} />
+        <OrderDetails loading={isLoading} />
         {/* {!!orders?.purchaseOrderUrl && (
       <Stack direction={"row"} justifyContent={"flex-end"}>
         <Button

@@ -6,13 +6,14 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import React from "react";
 import { formatDate } from "../date";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 interface OrderDetails {
   loading: boolean;
-  data?: SalesOrder;
 }
 
-const OrderDetails = ({ loading, data }: OrderDetails) => {
+const OrderDetails = ({ loading }: OrderDetails) => {
+  const [{ salesOrder }] = useAppContext();
   return (
     <Box sx={{ display: "flex", justifyContent: "space-between" }}>
       <Stack
@@ -36,14 +37,14 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" />
               ) : (
-                data?.customer_name || "-"
+                salesOrder?.customer_name || "-"
               )}
             </Typography>
             <Typography variant="body2" minHeight={20}>
-              {data?.customer_email?.[0]}
+              {salesOrder?.customer_email?.[0]}
             </Typography>
             <Typography variant="body2" minHeight={20}>
-              {data?.customer_phone?.[0]}
+              {salesOrder?.customer_phone?.[0]}
             </Typography>
           </Stack>
           <Stack>
@@ -57,7 +58,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" />
               ) : (
-                data?.customer_account_number || "-"
+                salesOrder?.customer_account_number || "-"
               )}
             </Typography>
           </Stack>
@@ -75,7 +76,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" />
               ) : (
-                formatDate(data?.sales_order_date, "flex-start") || "-"
+                formatDate(salesOrder?.sales_order_date, "flex-start") || "-"
               )}
             </Box>
           </Stack>
@@ -90,7 +91,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" />
               ) : (
-                data?.delivery_date || "-"
+                salesOrder?.delivery_date || "-"
               )}
             </Typography>
           </Stack>
@@ -108,7 +109,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" />
               ) : (
-                data?.sales_order_number || "-"
+                salesOrder?.sales_order_number || "-"
               )}
             </Typography>
           </Stack>
@@ -123,7 +124,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" />
               ) : (
-                data?.purchase_order_number || "-"
+                salesOrder?.purchase_order_number || "-"
               )}
             </Typography>
           </Stack>
@@ -142,7 +143,7 @@ const OrderDetails = ({ loading, data }: OrderDetails) => {
               {loading ? (
                 <Skeleton variant="text" width={200} />
               ) : (
-                data?.shipping_address || "-"
+                salesOrder?.shipping_address || "-"
               )}
             </Typography>
           </Stack>

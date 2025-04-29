@@ -6,8 +6,10 @@ type Action = {
     | "METADATA"
     | "ACTIVE_COMPANY"
     | "SWITCHING_COMPANY"
-    | "SALES_ORDER"
-    | "SALES_ORDER_LINE_ITEMS";
+    | "SET_SALES_ORDER"
+    | "UPDATE_SALES_ORDER"
+    | "UPDATE_SALES_ORDER_LINE_ITEMS"
+    | "CLEAR_SALES_ORDER";
   payload?:
     | { access_token: string; user: User }
     | User["tenants"][number]
@@ -20,6 +22,7 @@ type State = {
   activeCompany: User["tenants"][number];
   isSwitchingCompany: boolean;
   salesOrder: Partial<SalesOrder>;
+  isSalesOrderPristine: boolean;
 };
 // initial state
 const initialState: State = {
@@ -59,6 +62,7 @@ const initialState: State = {
   },
   isSwitchingCompany: false,
   salesOrder: {},
+  isSalesOrderPristine: true,
 };
 
 // Define a reducer function
@@ -92,23 +96,26 @@ const reducer = (state: State, action: Action): State => {
         ...state,
         isSwitchingCompany: !state.isSwitchingCompany,
       };
-    case "SALES_ORDER":
+    case "SET_SALES_ORDER":
+      return {
+        ...state,
+        salesOrder: action.payload as Partial<SalesOrder>,
+      };
+    case "UPDATE_SALES_ORDER":
       return {
         ...state,
         salesOrder: {
           ...state.salesOrder,
           ...(action.payload as Partial<SalesOrder>),
+          updated_by: state.user.first_name,
         },
+        isSalesOrderPristine: false,
       };
-    case "SALES_ORDER_LINE_ITEMS":
-      const items = state.salesOrder.line_items || [];
-      items.push(action.payload as any);
+    case "CLEAR_SALES_ORDER":
       return {
         ...state,
-        salesOrder: {
-          ...state.salesOrder,
-          line_items: items,
-        },
+        salesOrder: {},
+        isSalesOrderPristine: true,
       };
     default:
       return state;

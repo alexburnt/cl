@@ -19,7 +19,6 @@ import Table from "@mui/material/Table";
 import useSalesOrderActions from "@/app/hooks/useSalesOrderActions";
 
 interface ISalesOrderTable {
-  tableMaxHeight: number;
   isLoading: boolean;
   openAddNewItem: boolean;
   onCloseAddNewItem: () => void;
@@ -42,7 +41,6 @@ const SalesOrderTable = ({
   openAddNewItem,
   onCloseAddNewItem,
   isLoading,
-  tableMaxHeight,
   isCompact,
 }: ISalesOrderTable) => {
   const { formatDecimal } = useHelpers();

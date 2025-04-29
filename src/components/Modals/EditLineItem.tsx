@@ -45,6 +45,7 @@ const EditLineItem = ({
     },
   ] = useAppContext();
   const [salesOrder, setSalesOrder] = useState<{
+    code: string;
     line_item_id: string;
     id: string;
     name: string;
@@ -53,7 +54,9 @@ const EditLineItem = ({
     quantity: string;
     weight: string;
     price: string;
+    total: number;
   }>({
+    code: "",
     line_item_id: "",
     id: "",
     name: "",
@@ -62,6 +65,7 @@ const EditLineItem = ({
     weight: "",
     price: "",
     uom: "",
+    total: 0,
   });
   const { refetch } = useSalesOrder(salesOrderId, false);
   const {
@@ -95,6 +99,7 @@ const EditLineItem = ({
     const payload = {
       line_item_id: salesOrder.line_item_id,
       item_id: salesOrder.id,
+      code: salesOrder.code,
       uom: salesOrder.uom,
       quantity: salesOrder?.quantity,
       weight: salesOrder?.weight,
@@ -137,6 +142,9 @@ const EditLineItem = ({
     setSalesOrder((prev) => ({
       ...(prev as typeof salesOrder),
       [name]: value,
+      total:
+        (Number(salesOrder?.quantity) || Number(salesOrder?.weight) || 0) *
+        (Number(salesOrder?.price) || 0),
     }));
   };
   useEffect(() => {
@@ -199,10 +207,12 @@ const EditLineItem = ({
                   if (newValue) {
                     setSalesOrder((prev) => ({
                       ...prev,
+                      name: newValue.name,
                       description: newValue.name,
                       id: newValue.id,
-                      price: newValue?.price.toString(),
+                      price: newValue?.price,
                       uom: newValue.uom,
+                      code: newValue.code,
                     }));
                   }
                 }}

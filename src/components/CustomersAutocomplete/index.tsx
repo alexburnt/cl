@@ -57,6 +57,12 @@ const CustomersAutocomplete = ({ props }: ICustomerAutocomplete) => {
       onInputChange={setSearch}
       isLoading={isFetching}
       {...props}
+      onSelectionChange={(e) => {
+        props?.onChangeWithFullCustomerDetails(
+          customers?.data?.find((cust) => cust.id === e)
+        );
+        props?.onSelectionChange(e);
+      }}
     >
       {(customer: Customer) => (
         <AutocompleteItem key={customer.id} textValue={customer.name}>

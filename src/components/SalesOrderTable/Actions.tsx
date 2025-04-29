@@ -38,7 +38,7 @@ const SalesOrderActions = ({ row }: { row: any }) => {
                 backgroundColor: (theme) => theme.palette.success.light,
               },
             }}
-            onClick={(e) => markAsValidated(row.line_item_id)}
+            onClick={(e) => markAsValidated(row.item_id)}
           >
             <CheckOutlined
               fontSize="small"
