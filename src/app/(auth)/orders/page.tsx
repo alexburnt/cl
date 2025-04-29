@@ -46,6 +46,7 @@ export default function Orders() {
     {
       activeCompany: { currency, tenant_id },
     },
+    dispatch,
   ] = useAppContext();
   const [filters, setFilters] = useState<Filters>({
     page: "0",
@@ -295,6 +296,11 @@ export default function Orders() {
       ...queryFilters,
     }));
   }, [searchParams]);
+  useEffect(() => {
+    dispatch({
+      type: "CLEAR_SALES_ORDER",
+    });
+  }, []);
 
   return (
     <>

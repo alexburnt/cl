@@ -8,8 +8,6 @@ import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import { useCustomerItems, useDeleteSalesOrderMissingItem } from "@/app/api";
 import { Button } from "@heroui/button";
-import { toast } from "sonner";
-import { useParams } from "next/navigation";
 import { COLORS } from "@/app/Theme";
 import {
   Box,
@@ -18,34 +16,35 @@ import {
   Typography,
 } from "@mui/material";
 import { SalesOrderItem } from "@/app/types";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 interface AddNewItemProps {
-  customerId: string;
   handleClose: () => void;
   missingItemId?: string;
   inputItem?: string;
   validateReason?: string;
   handleNewItem?: (item: any) => void;
-  orderRefetch?: () => void;
 }
 const AddNewItem = ({
-  customerId,
   handleClose,
   missingItemId,
   inputItem,
   validateReason,
   handleNewItem,
 }: AddNewItemProps) => {
-  const params = useParams();
   const ref = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
   const [debouncedValue, setDebouncedValue] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [{ salesOrder }, dispatch] = useAppContext();
   const {
     data: items,
     isFetching: itemsLoading,
     refetch: itemsRefetch,
-  } = useCustomerItems(customerId, encodeURIComponent(debouncedValue));
+  } = useCustomerItems(
+    salesOrder.customer_id || "",
+    encodeURIComponent(debouncedValue)
+  );
   let timer: NodeJS.Timeout | undefined;
 
   useEffect(() => {
@@ -93,23 +92,14 @@ const AddNewItem = ({
     handleClose();
   };
   const handleDeleteMissingItem = () => {
-    deleteMissingItem(
-      {
-        salesOrderId: params.id as string,
-        missing_item_id: missingItemId || "",
+    dispatch({
+      type: "UPDATE_SALES_ORDER",
+      payload: {
+        missingItems: salesOrder.missingItems?.filter(
+          (item) => item.id !== missingItemId
+        ),
       },
-      {
-        onSuccess: ({ display_message }) => {
-          toast.success(display_message);
-        },
-        onError: (error) => {
-          toast.error(
-            (error as any).display_message || (error as any).internal_message
-          );
-          console.error("Failed to delete item", error);
-        },
-      }
-    );
+    });
   };
   useEffect(() => {
     if (ref.current && !missingItemId)

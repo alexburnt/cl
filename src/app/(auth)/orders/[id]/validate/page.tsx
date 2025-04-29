@@ -13,7 +13,6 @@ import { toast } from "sonner";
 import DocCompareToggle from "@/components/DocCompareToggle";
 import OrdersHeader from "@/components/OrdersHeader";
 import { Status } from "@/app/utils/constants";
-import AddNewItem from "@/components/AddNewItem";
 import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
 import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
@@ -24,7 +23,7 @@ const VerificationPage = () => {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
-  const [, dispatch] = useAppContext();
+  const [{ salesOrder }, dispatch] = useAppContext();
   const queryParams = new URLSearchParams(searchParams.toString());
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
@@ -37,7 +36,6 @@ const VerificationPage = () => {
     isLoading: orderLoading,
     isFetching: orderFetching,
     isSuccess: orderSuccess,
-    refetch: orderRefetch,
   } = useSalesOrder(params.id as string);
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
     useConfirmSalesOrder();
@@ -75,7 +73,7 @@ const VerificationPage = () => {
           break;
         default:
           setInputDetails(order?.data?.input_details);
-          dispatch({ type: "SALES_ORDER", payload: order?.data });
+          dispatch({ type: "SET_SALES_ORDER", payload: order?.data });
       }
     }
   }, [orderSuccess]);
@@ -83,8 +81,8 @@ const VerificationPage = () => {
     <>
       <OrdersHeader
         label={
-          !!order?.data?.status &&
-          Status[order?.data?.status] === Status.VALIDATION_NEEDED
+          !!salesOrder?.status &&
+          Status[salesOrder?.status] === Status.VALIDATION_NEEDED
             ? "Order Validation"
             : "Sales Order Details"
         }
@@ -94,10 +92,9 @@ const VerificationPage = () => {
           setModalMode("deleteorder");
           onOpen();
         }}
-        order={order?.data}
       />
-      {!!order?.data?.status &&
-        Status[order?.data?.status] === Status.VALIDATION_NEEDED && (
+      {!!salesOrder?.status &&
+        Status[salesOrder?.status] === Status.VALIDATION_NEEDED && (
           <Stack>
             <OrderDetails loading={orderLoading} />
             <Stack
@@ -134,7 +131,7 @@ const VerificationPage = () => {
                   <AttachmentViewer
                     inputDetails={inputDetails}
                     docCompare={docCompare}
-                    createdBy={order?.data?.created_by}
+                    createdBy={salesOrder?.created_by}
                   />
                 </Collapse>
               </Box>
@@ -145,41 +142,21 @@ const VerificationPage = () => {
                   isCompact={docCompare}
                   isLoading={orderLoading || orderFetching}
                 />
-                {/* Items not found */}
-                {!!order?.data?.missingItems?.length && (
-                  <Stack
-                    gap={2}
-                    p={2}
-                    className="border rounded-large mt-5 shadow-lg"
-                  >
-                    <Typography variant="body1">Items not found</Typography>
-                    {order?.data?.missingItems?.map(({ id, name }) => (
-                      <AddNewItem
-                        key={id}
-                        handleClose={() => {}}
-                        customerId={order?.data?.customer_id}
-                        missingItemId={id}
-                        inputItem={name}
-                        validateReason="Item not found"
-                        orderRefetch={orderRefetch}
-                      />
-                    ))}
-                  </Stack>
-                )}
-                {!!order?.data?.delivery_notes && (
+
+                {!!salesOrder?.delivery_notes && (
                   <Typography
                     variant="body2"
                     fontStyle="italic"
                     sx={{ mt: 2, color: (theme) => theme.palette.success.main }}
                   >
-                    Delivery Notes: {order?.data?.delivery_notes}
+                    Delivery Notes: {salesOrder?.delivery_notes}
                   </Typography>
                 )}
                 <PriceDetails
                   isLoading={orderLoading}
-                  sub_total={order?.data?.price_details.sub_total || "0"}
-                  tax={order?.data?.price_details.tax || "0"}
-                  total={order?.data?.price_details.total || "0"}
+                  sub_total={salesOrder?.price_details?.sub_total || "0"}
+                  tax={salesOrder?.price_details?.tax || "0"}
+                  total={salesOrder?.price_details?.total || "0"}
                 />
                 <Stack
                   direction={"row"}
@@ -191,9 +168,9 @@ const VerificationPage = () => {
                     variant="solid"
                     size="md"
                     className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-                    onClick={handleConfirm}
-                    isLoading={confirmingOrder}
-                    isDisabled={orderLoading || !order?.data?.validated}
+                    onPress={() => console.log({ salesOrder })}
+                    // isLoading={confirmingOrder}
+                    // isDisabled={orderLoading || !salesOrder?.validated}
                   >
                     Confirm Order
                   </Button>
@@ -211,7 +188,7 @@ const VerificationPage = () => {
                 <DeleteSalesOrder
                   {...{
                     onClose,
-                    salesOrderId: order?.data?.id || "",
+                    salesOrderId: salesOrder?.id || "",
                   }}
                 />
               ) : null}

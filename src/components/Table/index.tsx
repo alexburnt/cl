@@ -202,7 +202,6 @@ const Table = ({
                   <TableCell colSpan={headers.length}>
                     <AddNewItem
                       handleClose={handleCloseAddNewItem}
-                      customerId={customerId || ""}
                       handleNewItem={handleNewItem}
                     />
                   </TableCell>

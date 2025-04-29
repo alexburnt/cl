@@ -13,14 +13,14 @@ const useSalesOrderActions = () => {
   ) => {
     const items = salesOrder?.line_items?.reduce(filterFn, []);
     dispatch({
-      type: "SALES_ORDER",
+      type: "UPDATE_SALES_ORDER",
       payload: { line_items: items },
     });
   };
 
   const onAddSuccessAction = (item: any) => {
     dispatch({
-      type: "SALES_ORDER",
+      type: "UPDATE_SALES_ORDER",
       payload: { line_items: [...(salesOrder?.line_items || []), item] },
     });
   };
@@ -52,12 +52,24 @@ const useSalesOrderActions = () => {
     });
     onClose();
   };
+  const onMissingItemsSuccessAction = (missingItemId: string, item: any) => {
+    dispatch({
+      type: "UPDATE_SALES_ORDER",
+      payload: {
+        line_items: [...(salesOrder?.line_items || []), item],
+        missingItems: salesOrder?.missingItems?.filter(
+          (m) => m.id !== missingItemId
+        ),
+      },
+    });
+  };
 
   return {
     markAsValidated,
     onAddSuccessAction,
     onEditSuccessAction,
     onDeleteSuccessAction,
+    onMissingItemsSuccessAction,
   };
 };
 

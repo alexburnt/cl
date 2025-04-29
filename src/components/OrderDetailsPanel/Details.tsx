@@ -2,20 +2,26 @@ import React, { useState } from "react";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { COLORS } from "@/app/Theme";
-import { SalesOrder } from "@/app/types";
 import { Button } from "@heroui/button";
 import { useDisclosure } from "@heroui/modal";
 import { ChangeCustomerDetails } from "../Modals/ChangeCustomer";
 import { ModalDialog } from "../Modals/ModalDialog";
 import { Edit } from "@mui/icons-material";
 import { useAppContext } from "@/app/hooks/useAppContext";
+import UnsavedChanges from "../Modals/UnsavedChanges";
 
 const Details = () => {
-  const [{ salesOrder }] = useAppContext();
+  const [{ salesOrder, isSalesOrderPristine }] = useAppContext();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [editType, setEditType] = useState<
     "name" | "address" | "deliverydate"
   >();
+  const [proceedToChangeCustomer, setProceedToChangeCustomer] = useState(false);
+
+  const handleDiscardChanges = () => {
+    setProceedToChangeCustomer(true);
+    // discard state changes and reset sales order
+  };
   return (
     <Stack overflow="hidden">
       <Typography
@@ -148,12 +154,18 @@ const Details = () => {
         onClose={onClose}
         classNames={{ wrapper: "z-[1201]" }}
       >
-        <ChangeCustomerDetails
-          {...{
-            onClose,
-            type: editType || "address",
-          }}
-        />
+        {editType === "name" &&
+        !isSalesOrderPristine &&
+        !proceedToChangeCustomer ? (
+          <UnsavedChanges onAction={handleDiscardChanges} />
+        ) : (
+          <ChangeCustomerDetails
+            {...{
+              onClose,
+              type: editType || "address",
+            }}
+          />
+        )}
       </ModalDialog>
     </Stack>
   );

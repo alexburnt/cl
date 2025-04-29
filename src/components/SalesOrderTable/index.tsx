@@ -44,7 +44,8 @@ const SalesOrderTable = ({
   isCompact,
 }: ISalesOrderTable) => {
   const { formatDecimal } = useHelpers();
-  const { onAddSuccessAction } = useSalesOrderActions();
+  const { onAddSuccessAction, onMissingItemsSuccessAction } =
+    useSalesOrderActions();
   const [
     {
       activeCompany: { currency },
@@ -293,7 +294,7 @@ const SalesOrderTable = ({
                     index
                   ) => (
                     <TableCell
-                      key={field}
+                      key={headerName}
                       sx={{
                         py: 1,
                         px: 2,
@@ -358,7 +359,6 @@ const SalesOrderTable = ({
                     <TableCell colSpan={tableHeaders.length}>
                       <AddNewItem
                         handleClose={onCloseAddNewItem}
-                        customerId={salesOrder.customer_id || ""}
                         handleNewItem={onAddSuccessAction}
                       />
                     </TableCell>
@@ -368,6 +368,22 @@ const SalesOrderTable = ({
             </TableBody>
           </Table>
         </TableContainer>
+        {/* Items not found */}
+        {!!salesOrder?.missingItems?.length && (
+          <Stack gap={2} p={2} className="border rounded-large mt-5 shadow-lg">
+            <Typography variant="body1">Items not found</Typography>
+            {salesOrder?.missingItems?.map(({ id, name }) => (
+              <AddNewItem
+                key={id}
+                handleNewItem={(item) => onMissingItemsSuccessAction(id, item)}
+                handleClose={() => {}}
+                missingItemId={id}
+                inputItem={name}
+                validateReason="Item not found"
+              />
+            ))}
+          </Stack>
+        )}
       </Stack>
     </>
   );

@@ -6,7 +6,7 @@ import {
   ModalHeader,
 } from "@heroui/modal";
 import { useEffect, useState } from "react";
-import { useCustomersAddress } from "@/app/api";
+import { useChangeSalesOrderCustomer, useCustomersAddress } from "@/app/api";
 import Stack from "@mui/material/Stack";
 import CustomersAutocomplete from "../CustomersAutocomplete";
 import { Customer } from "@/app/types";
@@ -18,8 +18,9 @@ import {
   parseDate,
 } from "@internationalized/date";
 import { format, parse } from "date-fns";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useAppContext } from "@/app/hooks/useAppContext";
+import { toast } from "sonner";
 
 interface ChangeCustomerDetailsProps {
   onClose: () => void;
@@ -31,6 +32,7 @@ const ChangeCustomerDetails = ({
   type,
 }: ChangeCustomerDetailsProps) => {
   const router = useRouter();
+  const params = useParams();
   const [{ salesOrder }, dispatch] = useAppContext();
   const [customer, setCustomer] = useState<Customer["id"]>(
     salesOrder?.customer_id || ""
@@ -51,7 +53,11 @@ const ChangeCustomerDetails = ({
       )
     )
   );
-
+  const {
+    mutate: changeCustomer,
+    isPending: changingCustomer,
+    isSuccess: changedCustomer,
+  } = useChangeSalesOrderCustomer();
   const {
     data: customerAddress,
     refetch: getCustomerAddress,
@@ -60,7 +66,6 @@ const ChangeCustomerDetails = ({
   } = useCustomersAddress(customer || "");
 
   const handleSubmit = () => {
-    const params = new URLSearchParams();
     const date = format(deliveryDate.toDate(getLocalTimeZone()), "dd/MM/yy");
     const shipping_address = customerAddress?.data?.find(
       (addr) => addr.customer_shipping_address_id === address
@@ -84,10 +89,26 @@ const ChangeCustomerDetails = ({
         : {
             delivery_date: date,
           };
-    dispatch({
-      type: "SALES_ORDER",
-      payload: data,
-    });
+    type === "name"
+      ? changeCustomer(
+          {
+            salesOrderId: salesOrder.id || "",
+            data,
+          },
+          {
+            onSuccess: ({ display_message }) => {
+              toast.success(display_message);
+              if (type === "name") {
+                router.push("/orders?" + params.toString());
+              }
+              onClose();
+            },
+          }
+        )
+      : dispatch({
+          type: "UPDATE_SALES_ORDER",
+          payload: data,
+        });
     onClose();
   };
 
