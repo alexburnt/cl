@@ -119,7 +119,7 @@ const OrdersHeader = ({
           {back && (
             <IconButton
               size="small"
-              onClick={isSalesOrderPristine ? handleBack : onOpen}
+              onClick={isSalesOrderPristine ? handleDiscardChanges : onOpen}
               sx={{
                 backgroundColor: (theme) =>
                   alpha(theme.palette.common.black, 0.04),

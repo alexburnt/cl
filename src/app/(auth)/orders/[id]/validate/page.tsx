@@ -28,7 +28,6 @@ const VerificationPage = () => {
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [modalMode, setModalMode] = useState<"deleteorder">();
   const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
   const [docCompare, setDocCompare] = useState<boolean>(true);
   const {
@@ -41,18 +40,21 @@ const VerificationPage = () => {
     useConfirmSalesOrder();
 
   const handleConfirm = () => {
-    confirmSalesOrder(params.id as string, {
-      onSuccess: ({ display_message }) => {
-        toast.success(display_message);
-        router.push(`/orders?${queryParams}`);
-      },
-      onError: (error) => {
-        toast.error(
-          (error as any).display_message || (error as any).internal_message
-        );
-        console.error("Failed to update sales order item", error);
-      },
-    });
+    confirmSalesOrder(
+      { id: params.id as string, body: salesOrder },
+      {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message);
+          router.push(`/orders?${queryParams}`);
+        },
+        onError: (error) => {
+          toast.error(
+            (error as any).display_message || (error as any).internal_message
+          );
+          console.error("Failed to update sales order item", error);
+        },
+      }
+    );
   };
   const handleOpenAddNewItem = () => {
     setShowAddNewItem(true);
@@ -88,10 +90,7 @@ const VerificationPage = () => {
         }
         back
         hasDelete
-        handleDelete={() => {
-          setModalMode("deleteorder");
-          onOpen();
-        }}
+        handleDelete={() => onOpen()}
       />
       {!!salesOrder?.status &&
         Status[salesOrder?.status] === Status.VALIDATION_NEEDED && (
@@ -168,8 +167,8 @@ const VerificationPage = () => {
                     variant="solid"
                     size="md"
                     className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-                    onPress={() => console.log({ salesOrder })}
-                    // isLoading={confirmingOrder}
+                    onPress={handleConfirm}
+                    isLoading={confirmingOrder}
                     // isDisabled={orderLoading || !salesOrder?.validated}
                   >
                     Confirm Order
@@ -177,21 +176,13 @@ const VerificationPage = () => {
                 </Stack>
               </Stack>
             </Stack>
-            <ModalDialog
-              open={isOpen}
-              onClose={onClose}
-              handleOpenChange={(open) => {
-                if (!open) setModalMode(undefined);
-              }}
-            >
-              {modalMode === "deleteorder" ? (
-                <DeleteSalesOrder
-                  {...{
-                    onClose,
-                    salesOrderId: salesOrder?.id || "",
-                  }}
-                />
-              ) : null}
+            <ModalDialog open={isOpen} onClose={onClose}>
+              <DeleteSalesOrder
+                {...{
+                  onClose,
+                  salesOrderId: salesOrder?.id || "",
+                }}
+              />
             </ModalDialog>
           </Stack>
         )}

@@ -112,6 +112,7 @@ import {
   TABLE_VIEW,
   UOM,
   UPDATE,
+  UPDATE_AND_CONFIRM,
   USERS,
   VERIFY,
   VERIFY_EMAIL,
@@ -436,14 +437,18 @@ export const useDeleteSalesOrderMissingItem = () => {
 export const useConfirmSalesOrder = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) =>
-      postData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}${CONFIRM}`, "PUT"),
+    mutationFn: ({ id, body }: { id: string; body: any }) =>
+      postData(
+        `${VERSION1 + COMPANY + SALES_ORDERS}/${id}${UPDATE_AND_CONFIRM}`,
+        "PUT",
+        body
+      ),
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: ["saleorders"] });
       queryClient.invalidateQueries({ queryKey: ["saleorder", id] });
     },
     onError: (error) => {
-      console.error("Failed to create sales order", error);
+      console.error("Failed to confirm sales order", error);
     },
   });
 };
