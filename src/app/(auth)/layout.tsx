@@ -18,7 +18,7 @@ export default function Layout({
   const { isAuthenticated, isLoading, storeRedirectPath } = useAuth();
   const [
     {
-      activeCompany: { currency, tenant_id, company_name },
+      activeCompany: { tenant_id, company_name },
       user: { full_name, id },
     },
   ] = useAppContext();

@@ -1,4 +1,4 @@
-import { SalesOrder } from "../types";
+import { SalesOrder, SalesOrderItem } from "../types";
 import { useAppContext } from "./useAppContext";
 import { useDisclosure } from "@heroui/modal";
 
@@ -11,17 +11,27 @@ const useSalesOrderActions = () => {
       item: SalesOrder["line_items"][number]
     ) => SalesOrder["line_items"]
   ) => {
-    const items = salesOrder?.line_items?.reduce(filterFn, []);
+    const items = salesOrder?.line_items?.reduce(filterFn, []) || [];
     dispatch({
       type: "UPDATE_SALES_ORDER",
-      payload: { line_items: items },
+      payload: { line_items: items, price_details: updatePriceDetails(items) },
     });
+  };
+  const updatePriceDetails = (items: SalesOrderItem[]) => {
+    const totalPrice = items?.reduce((a, i) => a + i.total, 0);
+    const tax = salesOrder?.price_details?.tax || 0;
+    return {
+      sub_total: totalPrice,
+      tax,
+      total: (totalPrice || 0) + +tax,
+    };
   };
 
   const onAddSuccessAction = (item: any) => {
+    const items = [...(salesOrder?.line_items || []), item];
     dispatch({
       type: "UPDATE_SALES_ORDER",
-      payload: { line_items: [...(salesOrder?.line_items || []), item] },
+      payload: { line_items: items, price_details: updatePriceDetails(items) },
     });
   };
 

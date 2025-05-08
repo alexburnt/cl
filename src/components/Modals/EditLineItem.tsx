@@ -106,7 +106,13 @@ const EditLineItem = ({
     };
     if (salesOrderId)
       onAction
-        ? onAction(salesOrder)
+        ? onAction({
+            ...salesOrder,
+            total:
+              (Number(salesOrder?.quantity) ||
+                Number(salesOrder?.weight) ||
+                0) * (Number(salesOrder?.price) || 0),
+          })
         : updateSalesOrderItem(
             {
               data: payload,
@@ -142,9 +148,6 @@ const EditLineItem = ({
     setSalesOrder((prev) => ({
       ...(prev as typeof salesOrder),
       [name]: value,
-      total:
-        (Number(salesOrder?.quantity) || Number(salesOrder?.weight) || 0) *
-        (Number(salesOrder?.price) || 0),
     }));
   };
   useEffect(() => {

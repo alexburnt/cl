@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { getDatabase, onValue, ref, runTransaction } from "firebase/database";
 import { useAppContext } from "@/app/hooks/useAppContext";
-import { useParams } from "next/navigation";
 
 export const usePresence = ({
   tenantId,

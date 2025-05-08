@@ -80,7 +80,6 @@ const OrdersHeader = ({
   };
 
   const handleDiscardChanges = () => {
-    dispatch({ type: "CLEAR_SALES_ORDER" });
     handleBack();
   };
   useEffect(() => {

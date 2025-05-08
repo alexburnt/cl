@@ -5,7 +5,7 @@ import {
   ModalFooter,
   ModalHeader,
 } from "@heroui/modal";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useChangeSalesOrderCustomer, useCustomersAddress } from "@/app/api";
 import Stack from "@mui/material/Stack";
 import CustomersAutocomplete from "../CustomersAutocomplete";
@@ -21,10 +21,11 @@ import { format, parse } from "date-fns";
 import { useParams, useRouter } from "next/navigation";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { toast } from "sonner";
+import TextField from "@mui/material/TextField";
 
 interface ChangeCustomerDetailsProps {
   onClose: () => void;
-  type: "name" | "address" | "deliverydate";
+  type: "name" | "address" | "deliverydate" | "purchaseorder";
 }
 
 const ChangeCustomerDetails = ({
@@ -53,6 +54,7 @@ const ChangeCustomerDetails = ({
       )
     )
   );
+  const [purchaseOrderNumber, setPurchaseOrderNumber] = useState("");
   const {
     mutate: changeCustomer,
     isPending: changingCustomer,
@@ -78,7 +80,10 @@ const ChangeCustomerDetails = ({
             customer_name: fullCustomer?.name,
             shipping_address_id: address,
             shipping_address,
-            delivery_date: date,
+            delivery_date: format(
+              deliveryDate.toDate(getLocalTimeZone()),
+              "dd-MM-yy"
+            ),
           }
         : type === "address"
         ? {
@@ -86,9 +91,11 @@ const ChangeCustomerDetails = ({
             shipping_address,
             delivery_date: date,
           }
-        : {
+        : type === "deliverydate"
+        ? {
             delivery_date: date,
-          };
+          }
+        : { purchase_order_number: purchaseOrderNumber };
     type === "name"
       ? changeCustomer(
           {
@@ -98,9 +105,7 @@ const ChangeCustomerDetails = ({
           {
             onSuccess: ({ display_message }) => {
               toast.success(display_message);
-              if (type === "name") {
-                router.push("/orders?" + params.toString());
-              }
+              router.push("/orders?" + params.toString());
               onClose();
             },
           }
@@ -133,73 +138,101 @@ const ChangeCustomerDetails = ({
     }
   }, [addressFetching, addressSuccess]);
 
+  const title = useMemo(
+    () =>
+      type === "name"
+        ? "customer"
+        : type === "address"
+        ? "address"
+        : type === "deliverydate"
+        ? "delivery date"
+        : "purchase order number",
+    [type]
+  );
+
   return (
     <ModalContent>
       {(onClose) => (
         <>
           <ModalHeader className="flex flex-col gap-1">
-            Change Customer
+            Change {title}
           </ModalHeader>
           <ModalBody className="py-0">
-            <Stack gap={2}>
-              {type !== "deliverydate" && (
-                <>
-                  <CustomersAutocomplete
-                    props={{
-                      label: "Customer",
-                      value: salesOrder?.customer_name || "",
-                      onSelectionChange: setCustomer,
-                      onChangeWithFullCustomerDetails: setFullCustomer,
-                      size: "sm",
-                      isDisabled: type !== "name",
-                      selectedKey: customer || "",
-                      customerName: salesOrder?.customer_name || "",
-                    }}
-                  />
-                  {/* address */}
-                  <Select
-                    aria-label="status"
-                    classNames={{ trigger: "bg-transparent border" }}
-                    className="w-full flex-1"
-                    label="Address"
-                    size="sm"
-                    selectedKeys={[address || ""]}
-                    onChange={(e) => setAddress(e.target.value)}
-                    isLoading={addressFetching}
-                  >
-                    {customerAddress?.data?.map(
-                      ({
-                        customer_shipping_address,
-                        customer_shipping_address_id,
-                      }) => (
-                        <SelectItem
-                          key={customer_shipping_address_id}
-                          className="capitalize"
-                          classNames={{
-                            base: [
-                              "data-[hover=true]:bg-secondary-light",
-                              "data-[selectable=true]:focus:bg-secondary-light",
-                            ],
-                          }}
-                        >
-                          {customer_shipping_address}
-                        </SelectItem>
-                      )
-                    ) ?? []}
-                  </Select>
-                </>
-              )}
+            {type === "purchaseorder" ? (
+              <Stack>
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  sx={{ minHeight: 40, fontSize: 14 }}
+                  InputLabelProps={{ style: { fontSize: 14 } }}
+                  inputProps={{
+                    style: { fontSize: 14 },
+                  }}
+                  value={salesOrder?.purchase_order_number}
+                  onChange={(e) => setPurchaseOrderNumber(e.target.value)}
+                />
+              </Stack>
+            ) : (
+              <Stack gap={2}>
+                {type !== "deliverydate" && (
+                  <>
+                    <CustomersAutocomplete
+                      props={{
+                        label: "Customer",
+                        value: salesOrder?.customer_name || "",
+                        onSelectionChange: setCustomer,
+                        onChangeWithFullCustomerDetails: setFullCustomer,
+                        size: "sm",
+                        isDisabled: type !== "name",
+                        selectedKey: customer || "",
+                        customerName: salesOrder?.customer_name || "",
+                      }}
+                    />
+                    {/* address */}
+                    <Select
+                      aria-label="status"
+                      classNames={{ trigger: "bg-transparent border" }}
+                      className="w-full flex-1"
+                      label="Address"
+                      size="sm"
+                      selectedKeys={[address || ""]}
+                      onChange={(e) => setAddress(e.target.value)}
+                      isLoading={addressFetching}
+                    >
+                      {customerAddress?.data?.map(
+                        ({
+                          customer_shipping_address,
+                          customer_shipping_address_id,
+                        }) => (
+                          <SelectItem
+                            key={customer_shipping_address_id}
+                            className="capitalize"
+                            classNames={{
+                              base: [
+                                "data-[hover=true]:bg-secondary-light",
+                                "data-[selectable=true]:focus:bg-secondary-light",
+                              ],
+                            }}
+                          >
+                            {customer_shipping_address}
+                          </SelectItem>
+                        )
+                      ) ?? []}
+                    </Select>
+                  </>
+                )}
 
-              <DatePicker
-                label="Delivery Date"
-                value={deliveryDate}
-                classNames={{
-                  inputWrapper: "bg-transparent shadow-none border",
-                  calendar: "data-[selected=true]:bg-primary-main",
-                }}
-                onChange={(date) => date && setDeliveryDate(date)}
-              />
-            </Stack>
+                <DatePicker
+                  label="Delivery Date"
+                  value={deliveryDate}
+                  classNames={{
+                    inputWrapper: "bg-transparent shadow-none border",
+                    calendar: "data-[selected=true]:bg-primary-main",
+                  }}
+                  onChange={(date) => date && setDeliveryDate(date)}
+                />
+              </Stack>
+            )}
           </ModalBody>
           <ModalFooter>
             <Button className="border bg-transparent" onPress={onClose}>

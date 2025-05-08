@@ -2,7 +2,7 @@
 import { Add } from "@mui/icons-material";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import PriceDetails from "@/components/PriceDetails";
 import { useConfirmSalesOrder, useSalesOrder } from "@/app/api";
 import { Button } from "@heroui/button";
@@ -23,7 +23,7 @@ const VerificationPage = () => {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
-  const [{ salesOrder }, dispatch] = useAppContext();
+  const [{ salesOrder, isSalesOrderPristine }, dispatch] = useAppContext();
   const queryParams = new URLSearchParams(searchParams.toString());
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
@@ -36,9 +36,14 @@ const VerificationPage = () => {
     isFetching: orderFetching,
     isSuccess: orderSuccess,
   } = useSalesOrder(params.id as string);
+
+  const disableConfirmButton = useMemo(
+    () => salesOrder.line_items?.some((item) => item.validation_needed),
+    [salesOrder.line_items]
+  );
+
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
     useConfirmSalesOrder();
-
   const handleConfirm = () => {
     confirmSalesOrder(
       { id: params.id as string, body: salesOrder },
@@ -151,29 +156,25 @@ const VerificationPage = () => {
                     Delivery Notes: {salesOrder?.delivery_notes}
                   </Typography>
                 )}
-                <PriceDetails
-                  isLoading={orderLoading}
-                  sub_total={salesOrder?.price_details?.sub_total || "0"}
-                  tax={salesOrder?.price_details?.tax || "0"}
-                  total={salesOrder?.price_details?.total || "0"}
-                />
-                <Stack
-                  direction={"row"}
-                  justifyContent={"flex-end"}
-                  gap={1}
-                  alignItems={"center"}
-                >
-                  <Button
-                    variant="solid"
-                    size="md"
-                    className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-                    onPress={handleConfirm}
-                    isLoading={confirmingOrder}
-                    // isDisabled={orderLoading || !salesOrder?.validated}
+                <PriceDetails isLoading={orderLoading} />
+                {!disableConfirmButton && (
+                  <Stack
+                    direction={"row"}
+                    justifyContent={"flex-end"}
+                    gap={1}
+                    alignItems={"center"}
                   >
-                    Confirm Order
-                  </Button>
-                </Stack>
+                    <Button
+                      variant="solid"
+                      size="md"
+                      className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+                      onPress={handleConfirm}
+                      isLoading={confirmingOrder}
+                    >
+                      Confirm Order
+                    </Button>
+                  </Stack>
+                )}
               </Stack>
             </Stack>
             <ModalDialog open={isOpen} onClose={onClose}>

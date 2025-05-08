@@ -1,9 +1,9 @@
 "use client";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
-import { useParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useState, useMemo } from "react";
 import PriceDetails from "@/components/PriceDetails";
-import { useSalesOrder } from "@/app/api";
+import { useConfirmSalesOrder, useSalesOrder } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { SalesOrder } from "@/app/types";
 import DocCompareToggle from "@/components/DocCompareToggle";
@@ -15,11 +15,16 @@ import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import { Add } from "@mui/icons-material";
 import SalesOrderTable from "@/components/SalesOrderTable";
+import { Button } from "@heroui/button";
+import { toast } from "sonner";
 
 const OrderPage = () => {
   const params = useParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const queryParams = new URLSearchParams(searchParams.toString());
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [{ salesOrder }, dispatch] = useAppContext();
+  const [{ salesOrder, isSalesOrderPristine }, dispatch] = useAppContext();
   const [docCompare, setDocCompare] = useState<boolean>(true);
   const [showAddNewItem, setShowAddNewItem] = useState<boolean>(false);
   const [inputDetails, setInputDetails] =
@@ -42,6 +47,25 @@ const OrderPage = () => {
       dispatch({ type: "SET_SALES_ORDER", payload: data?.data });
     }
   }, [isSuccess, data]);
+  const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
+    useConfirmSalesOrder();
+  const handleConfirm = () => {
+    confirmSalesOrder(
+      { id: params.id as string, body: salesOrder },
+      {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message);
+          router.push(`/orders?${queryParams}`);
+        },
+        onError: (error) => {
+          toast.error(
+            (error as any).display_message || (error as any).internal_message
+          );
+          console.error("Failed to update sales order item", error);
+        },
+      }
+    );
+  };
   return (
     <>
       <OrdersHeader
@@ -144,12 +168,25 @@ const OrderPage = () => {
               </Typography>
             )}
             {/* Price details */}
-            <PriceDetails
-              isLoading={isLoading}
-              sub_total={salesOrder?.price_details?.sub_total || "0"}
-              tax={salesOrder?.price_details?.tax || "0"}
-              total={salesOrder?.price_details?.total || "0"}
-            />
+            <PriceDetails isLoading={isLoading} />
+            {!isSalesOrderPristine && (
+              <Stack
+                direction={"row"}
+                justifyContent={"flex-end"}
+                gap={1}
+                alignItems={"center"}
+              >
+                <Button
+                  variant="solid"
+                  size="md"
+                  className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+                  onPress={handleConfirm}
+                  isLoading={confirmingOrder}
+                >
+                  Confirm Order
+                </Button>
+              </Stack>
+            )}
           </Stack>
         </Stack>
         <ModalDialog open={isOpen} onClose={onClose}>

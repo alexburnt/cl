@@ -149,9 +149,9 @@ export interface FilterData {
   status: keyof typeof Status;
 }
 export interface PriceDetails {
-  sub_total: string;
-  tax: string;
-  total: string;
+  sub_total: number;
+  tax: number;
+  total: number;
 }
 export interface SalesOrderItem {
   line_item_id: string;

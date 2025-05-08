@@ -21,7 +21,7 @@ import SalesOrderTable from "@/components/SalesOrderTable";
 const VerificationPage = () => {
   const router = useRouter();
   const params = useParams();
-  const [{ salesOrder }, dispatch] = useAppContext();
+  const [{ salesOrder, isSalesOrderPristine }, dispatch] = useAppContext();
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -149,12 +149,7 @@ const VerificationPage = () => {
                 Delivery Notes: {salesOrder?.delivery_notes}
               </Typography>
             )}
-            <PriceDetails
-              isLoading={orderLoading}
-              sub_total={salesOrder?.price_details?.sub_total || "0"}
-              tax={salesOrder?.price_details?.tax || "0"}
-              total={salesOrder?.price_details?.total || "0"}
-            />
+            <PriceDetails isLoading={orderLoading} />
             <Stack
               direction={"row"}
               justifyContent={"flex-end"}
@@ -169,7 +164,7 @@ const VerificationPage = () => {
                 isLoading={confirmingOrder}
                 isDisabled={orderLoading || !salesOrder?.validated}
               >
-                Reprocess Order
+                {isSalesOrderPristine ? "Reprocess Order" : "Confirm"}
               </Button>
             </Stack>
           </Stack>

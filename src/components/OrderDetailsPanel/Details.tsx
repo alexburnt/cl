@@ -14,7 +14,7 @@ const Details = () => {
   const [{ salesOrder, isSalesOrderPristine }] = useAppContext();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [editType, setEditType] = useState<
-    "name" | "address" | "deliverydate"
+    "name" | "address" | "deliverydate" | "purchaseorder"
   >();
   const [proceedToChangeCustomer, setProceedToChangeCustomer] = useState(false);
 
@@ -60,6 +60,33 @@ const Details = () => {
           <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
             {salesOrder?.customer_account_number}
           </Typography>
+          <Stack gap={0.5}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+            >
+              <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
+                Purchase Order Number
+              </Typography>
+              <Button
+                className="bg-white"
+                isIconOnly
+                size="sm"
+                radius="full"
+                onPress={() => {
+                  setEditType("purchaseorder");
+                  onOpen();
+                }}
+              >
+                <Edit className="text-primary-main" fontSize="small" />
+              </Button>
+            </Stack>
+
+            <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
+              {salesOrder?.purchase_order_number || "-"}
+            </Typography>
+          </Stack>
           <Stack alignItems="flex-end">
             <Button
               variant="bordered"
@@ -117,7 +144,7 @@ const Details = () => {
             </Typography>
 
             <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-              {salesOrder?.sales_order_date?.split(" ")?.[0]}
+              {salesOrder?.sales_order_date?.split("T")?.[0]}
             </Typography>
           </Stack>
           <Stack gap={0.5}>
