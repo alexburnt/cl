@@ -54,7 +54,9 @@ const ChangeCustomerDetails = ({
       )
     )
   );
-  const [purchaseOrderNumber, setPurchaseOrderNumber] = useState("");
+  const [purchaseOrderNumber, setPurchaseOrderNumber] = useState(
+    salesOrder?.purchase_order_number
+  );
   const {
     mutate: changeCustomer,
     isPending: changingCustomer,
@@ -168,7 +170,7 @@ const ChangeCustomerDetails = ({
                   inputProps={{
                     style: { fontSize: 14 },
                   }}
-                  value={salesOrder?.purchase_order_number}
+                  value={purchaseOrderNumber}
                   onChange={(e) => setPurchaseOrderNumber(e.target.value)}
                 />
               </Stack>

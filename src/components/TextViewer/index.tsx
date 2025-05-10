@@ -16,18 +16,6 @@ const TextViewer = ({
 }) => {
   return (
     <>
-      <Stack direction={"row"} gap={1} alignItems={"center"} mb={2}>
-        <Box
-          component={"img"}
-          src="/icons/message.png"
-          width={20}
-          height={20}
-          sx={{
-            objectFit: "contain",
-          }}
-        />
-        <Typography variant="body1">Email / Text Message</Typography>
-      </Stack>
       <Stack
         sx={{
           backgroundColor: (theme) => theme.palette.common.white,

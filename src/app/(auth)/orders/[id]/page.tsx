@@ -69,7 +69,7 @@ const OrderPage = () => {
   return (
     <>
       <OrdersHeader
-        label="Sales Order Details"
+        label="Order details"
         back
         hasDelete={salesOrder?.status === "LOGGED"}
         handleDelete={() => onOpen()}
@@ -143,7 +143,11 @@ const OrderPage = () => {
               overflow: "hidden",
             }}
           >
-            <Collapse in={docCompare} orientation="horizontal">
+            <Collapse
+              in={docCompare}
+              orientation="horizontal"
+              classes={{ wrapperInner: "!w-full" }}
+            >
               <AttachmentViewer
                 inputDetails={inputDetails}
                 docCompare={docCompare}
@@ -183,7 +187,7 @@ const OrderPage = () => {
                   onPress={handleConfirm}
                   isLoading={confirmingOrder}
                 >
-                  Confirm Order
+                  Save & update
                 </Button>
               </Stack>
             )}

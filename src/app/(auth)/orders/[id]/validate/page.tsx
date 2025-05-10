@@ -87,12 +87,7 @@ const VerificationPage = () => {
   return (
     <>
       <OrdersHeader
-        label={
-          !!salesOrder?.status &&
-          Status[salesOrder?.status] === Status.VALIDATION_NEEDED
-            ? "Order Validation"
-            : "Sales Order Details"
-        }
+        label="Order details"
         back
         hasDelete
         handleDelete={() => onOpen()}

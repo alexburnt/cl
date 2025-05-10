@@ -108,6 +108,7 @@ const EditLineItem = ({
       onAction
         ? onAction({
             ...salesOrder,
+            item_id: salesOrder.id,
             total:
               (Number(salesOrder?.quantity) ||
                 Number(salesOrder?.weight) ||
@@ -247,6 +248,7 @@ const EditLineItem = ({
                     inputProps={{
                       style: { fontSize: 14 },
                       pattern: "^d*.?d*$",
+                      min: 0,
                     }}
                     InputProps={{
                       startAdornment: (
@@ -261,9 +263,9 @@ const EditLineItem = ({
                     }}
                     value={salesOrder?.quantity}
                     onChange={(e) => {
-                      const val = e.target.value;
-                      if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
-                        handleValueChange(e);
+                      // const val = e.target.value;
+                      // if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
+                      handleValueChange(e);
                     }}
                     disabled={Number(salesOrder?.weight) > 0}
                   />
@@ -286,6 +288,7 @@ const EditLineItem = ({
                     inputProps={{
                       style: { fontSize: 14 },
                       pattern: "^d*.?d*$",
+                      min: 0,
                     }}
                     InputProps={{
                       startAdornment: (
@@ -300,9 +303,9 @@ const EditLineItem = ({
                     }}
                     value={salesOrder?.weight}
                     onChange={(e) => {
-                      const val = e.target.value;
-                      if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
-                        handleValueChange(e);
+                      // const val = e.target.value;
+                      // if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
+                      handleValueChange(e);
                     }}
                     disabled={Number(salesOrder?.quantity) > 0}
                   />
@@ -368,8 +371,8 @@ const EditLineItem = ({
                 onPress={handleUpdate}
                 isLoading={updatingSalesOrderItem}
                 isDisabled={
-                  Number(salesOrder?.quantity) > 0 &&
-                  Number(salesOrder?.weight) > 0
+                  Number(salesOrder?.quantity) <= 0 &&
+                  Number(salesOrder?.weight) <= 0
                 }
               >
                 Update

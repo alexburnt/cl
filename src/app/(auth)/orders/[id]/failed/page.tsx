@@ -68,7 +68,7 @@ const VerificationPage = () => {
   return (
     <>
       <OrdersHeader
-        label="Order Validation"
+        label="Order details"
         back
         hasDelete
         handleDelete={() => onOpen()}

@@ -28,7 +28,10 @@ const useSalesOrderActions = () => {
   };
 
   const onAddSuccessAction = (item: any) => {
-    const items = [...(salesOrder?.line_items || []), item];
+    const items = [
+      ...(salesOrder?.line_items || []),
+      { ...item, item_index: (salesOrder?.line_items || []).length + 1 || 1 },
+    ];
     dispatch({
       type: "UPDATE_SALES_ORDER",
       payload: { line_items: items, price_details: updatePriceDetails(items) },
@@ -46,11 +49,14 @@ const useSalesOrderActions = () => {
   };
   // Edit item
   const onEditSuccessAction = ({
-    item_id,
+    line_item_id,
     ...props
   }: Partial<SalesOrder["line_items"][number]>) => {
     updateTableData((acc, item) => {
-      return [...acc, item.item_id === item_id ? { ...item, ...props } : item];
+      return [
+        ...acc,
+        item.line_item_id === line_item_id ? { ...item, ...props } : item,
+      ];
     });
     onClose();
   };
