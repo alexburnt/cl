@@ -115,7 +115,7 @@ const reducer = (state: State, action: Action): State => {
       return {
         ...state,
         salesOrder: {},
-        isSalesOrderPristine: 8,
+        isSalesOrderPristine: true,
       };
     default:
       return state;
