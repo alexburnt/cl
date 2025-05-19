@@ -27,7 +27,9 @@ interface EditItemProps {
   salesOrderId: string;
   data?: SalesOrder["line_items"][number];
   onClose: () => void;
-  onAction?: (props: Partial<SalesOrder["line_items"][number]>) => void;
+  onAction?: (
+    props: Partial<SalesOrder["line_items"][number]> & { updated: boolean }
+  ) => void;
 }
 
 const EditLineItem = ({
@@ -55,6 +57,7 @@ const EditLineItem = ({
     weight: string;
     price: string;
     total: number;
+    updated?: number;
   }>({
     code: "",
     line_item_id: "",
@@ -113,6 +116,7 @@ const EditLineItem = ({
               (Number(salesOrder?.quantity) ||
                 Number(salesOrder?.weight) ||
                 0) * (Number(salesOrder?.price) || 0),
+            updated: true,
           })
         : updateSalesOrderItem(
             {

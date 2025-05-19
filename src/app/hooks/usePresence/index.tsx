@@ -52,9 +52,7 @@ export const usePresence = ({
       if (presenceRef)
         return onValue(presenceRef, (snapshot) => {
           const users = snapshot.val();
-          if (users) {
-            callback(users);
-          }
+          callback(users || []);
         });
     },
     [presenceRef]

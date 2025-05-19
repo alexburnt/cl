@@ -14,7 +14,11 @@ type Action = {
     | { access_token: string; user: User }
     | User["tenants"][number]
     | Partial<SalesOrder>
-    | (SalesOrderItem & { new: boolean; newly_added: boolean });
+    | (SalesOrderItem & {
+        new: boolean;
+        newly_added: boolean;
+        updated?: boolean;
+      });
 };
 type State = {
   access_token: string;
@@ -107,7 +111,6 @@ const reducer = (state: State, action: Action): State => {
         salesOrder: {
           ...state.salesOrder,
           ...(action.payload as Partial<SalesOrder>),
-          updated_by: state.user.first_name,
         },
         isSalesOrderPristine: false,
       };
