@@ -47,7 +47,6 @@ const OrdersHeader = ({
       salesOrder,
       isSalesOrderPristine,
     },
-    dispatch,
   ] = useAppContext();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const params = new URLSearchParams(searchParams.toString());

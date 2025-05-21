@@ -7,7 +7,7 @@ export default function OrdersLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <Stack gap={1} p={3} flex={1}>
+    <Stack gap={1} p={3} flex={1} position="relative">
       {children}
     </Stack>
   );

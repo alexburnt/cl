@@ -84,7 +84,7 @@ const ChangeCustomerDetails = ({
             shipping_address,
             delivery_date: format(
               deliveryDate.toDate(getLocalTimeZone()),
-              "dd-MM-yy"
+              "dd-MM-yyyy"
             ),
           }
         : type === "address"

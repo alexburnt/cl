@@ -61,7 +61,7 @@ const Row = ({
     },
     animate: { backgroundColor: "white" },
     transition: {
-      backgroundColor: { delay: 0.9, duration: 3, ease: ["easeIn", "easeOut"] },
+      backgroundColor: { delay: 0.9, duration: 5, ease: ["easeIn", "easeOut"] },
     },
   };
   useEffect(() => {

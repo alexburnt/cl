@@ -25,7 +25,7 @@ export default function Layout({
   const { boot, shutdown, update } = useIntercom();
   useEffect(() => {
     if (!!tenant_id && !!company_name && !!full_name && !!id) {
-      boot();
+      // boot();
       update({
         name: full_name,
         userId: id,

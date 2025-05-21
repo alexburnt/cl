@@ -38,8 +38,10 @@ const VerificationPage = () => {
   } = useSalesOrder(params.id as string);
 
   const disableConfirmButton = useMemo(
-    () => salesOrder.line_items?.some((item) => item.validation_needed),
-    [salesOrder.line_items]
+    () =>
+      !orderSuccess ||
+      salesOrder.line_items?.some((item) => item.validation_needed),
+    [salesOrder.line_items, orderSuccess]
   );
 
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
@@ -152,24 +154,6 @@ const VerificationPage = () => {
                   </Typography>
                 )}
                 <PriceDetails isLoading={orderLoading} />
-                {!disableConfirmButton && (
-                  <Stack
-                    direction={"row"}
-                    justifyContent={"flex-end"}
-                    gap={1}
-                    alignItems={"center"}
-                  >
-                    <Button
-                      variant="solid"
-                      size="md"
-                      className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-                      onPress={handleConfirm}
-                      isLoading={confirmingOrder}
-                    >
-                      Confirm Order
-                    </Button>
-                  </Stack>
-                )}
               </Stack>
             </Stack>
             <ModalDialog open={isOpen} onClose={onClose}>
@@ -182,6 +166,32 @@ const VerificationPage = () => {
             </ModalDialog>
           </Stack>
         )}
+      {!disableConfirmButton && (
+        <Stack
+          direction={"row"}
+          justifyContent={"flex-end"}
+          gap={1}
+          alignItems={"center"}
+          className="shadow-md rounded-lg border border-gray-100"
+          sx={{
+            position: "sticky",
+            bottom: 0,
+            backgroundColor: "white",
+            width: "100%",
+            p: 1,
+          }}
+        >
+          <Button
+            variant="solid"
+            size="md"
+            className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+            onPress={handleConfirm}
+            isLoading={confirmingOrder}
+          >
+            Confirm Order
+          </Button>
+        </Stack>
+      )}
     </>
   );
 };
