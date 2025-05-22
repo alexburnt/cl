@@ -69,18 +69,20 @@ const Details = () => {
               <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
                 Purchase Order Number
               </Typography>
-              <Button
-                className="bg-white"
-                isIconOnly
-                size="sm"
-                radius="full"
-                onPress={() => {
-                  setEditType("purchaseorder");
-                  onOpen();
-                }}
-              >
-                <Edit className="text-primary-main" fontSize="small" />
-              </Button>
+              {salesOrder?.status !== "CANCELLED" && (
+                <Button
+                  className="bg-white"
+                  isIconOnly
+                  size="sm"
+                  radius="full"
+                  onPress={() => {
+                    setEditType("purchaseorder");
+                    onOpen();
+                  }}
+                >
+                  <Edit className="text-primary-main" fontSize="small" />
+                </Button>
+              )}
             </Stack>
 
             <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
@@ -88,16 +90,18 @@ const Details = () => {
             </Typography>
           </Stack>
           <Stack alignItems="flex-end">
-            <Button
-              variant="bordered"
-              className="border"
-              onPress={() => {
-                setEditType("name");
-                onOpen();
-              }}
-            >
-              Change Customer
-            </Button>
+            {salesOrder?.status !== "CANCELLED" && (
+              <Button
+                variant="bordered"
+                className="border"
+                onPress={() => {
+                  setEditType("name");
+                  onOpen();
+                }}
+              >
+                Change Customer
+              </Button>
+            )}
           </Stack>
         </Stack>
         <hr />
@@ -111,18 +115,20 @@ const Details = () => {
             <Typography variant="body2" sx={{ color: COLORS.LIGHT_BLUE_COLOR }}>
               Shipping Address
             </Typography>
-            <Button
-              className="bg-white"
-              isIconOnly
-              size="sm"
-              radius="full"
-              onPress={() => {
-                setEditType("address");
-                onOpen();
-              }}
-            >
-              <Edit className="text-primary-main" fontSize="small" />
-            </Button>
+            {salesOrder?.status !== "CANCELLED" && (
+              <Button
+                className="bg-white"
+                isIconOnly
+                size="sm"
+                radius="full"
+                onPress={() => {
+                  setEditType("address");
+                  onOpen();
+                }}
+              >
+                <Edit className="text-primary-main" fontSize="small" />
+              </Button>
+            )}
           </Stack>
           <Typography
             variant="body2"
@@ -156,18 +162,20 @@ const Details = () => {
               <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
                 Delivery Date
               </Typography>
-              <Button
-                className="bg-white"
-                isIconOnly
-                size="sm"
-                radius="full"
-                onPress={() => {
-                  setEditType("deliverydate");
-                  onOpen();
-                }}
-              >
-                <Edit className="text-primary-main" fontSize="small" />
-              </Button>
+              {salesOrder?.status !== "CANCELLED" && (
+                <Button
+                  className="bg-white"
+                  isIconOnly
+                  size="sm"
+                  radius="full"
+                  onPress={() => {
+                    setEditType("deliverydate");
+                    onOpen();
+                  }}
+                >
+                  <Edit className="text-primary-main" fontSize="small" />
+                </Button>
+              )}
             </Stack>
 
             <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>

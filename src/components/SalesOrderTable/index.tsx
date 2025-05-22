@@ -244,21 +244,27 @@ const SalesOrderTable = ({
         </Typography>
       ),
     },
-    {
-      field: "",
-      headerName: "",
-      headerStyles: {
-        textAlign: "center",
-        fontSize: 14,
-      },
-      styles: {
-        textAlign: "center",
-      },
-      width: 100,
-      renderCell: ({ row }: { row: SalesOrder["line_items"][number] }) => (
-        <SalesOrderActions row={row} />
-      ),
-    },
+    ...(salesOrder?.status !== "CANCELLED"
+      ? [
+          {
+            field: "",
+            headerName: "",
+            headerStyles: {
+              textAlign: "center" as const,
+              fontSize: 14,
+            },
+            styles: {
+              textAlign: "center" as const,
+            },
+            width: 100,
+            renderCell: ({
+              row,
+            }: {
+              row: SalesOrder["line_items"][number];
+            }) => <SalesOrderActions row={row} />,
+          },
+        ]
+      : []),
   ];
 
   const minHeaders = maxHeaders?.filter(

@@ -21,7 +21,7 @@ const iconsMeta = {
   ORDER_CANCELLED: { icon: "/images/activity/cancelled.png" },
   ORDER_REPROCESSED: { icon: "/images/activity/reprocessed.png" },
   CUSTOMER_UPDATED: { icon: "/images/activity/customer_changed.png" },
-  SHIPPING_ADDRESS_UPDATED: { icon: "/images/activity/address_changed.png" },
+  SHIPPING_ADDRESS_UPDATED: { icon: "/images/activity/delivery.png" },
   CUSTOMER_VALIDATED: { icon: "/images/activity/validation.png" },
   ITEM_VALIDATED: { icon: "/images/activity/validation.png" },
   ITEM_ADDED: { icon: "/images/activity/add.png" },
@@ -29,7 +29,7 @@ const iconsMeta = {
   ITEM_REPLACED: { icon: "/images/activity/replaced.png" },
   ITEM_QUANTITY_UPDATED: { icon: "/images/activity/updated.png" },
   ITEM_CONFIRMED: { icon: "/images/activity/confirmed.png" },
-  DELIVERY_DATE_UPDATED: { icon: "/images/activity/delivery.png" },
+  DELIVERY_DATE_UPDATED: { icon: "/images/activity/delivery_date.png" },
   ORDER_FAILED: { icon: "/images/activity/failed.png" },
   CUSTOMER_VALIDATION_REQUIRED: {
     icon: "/images/activity/customer_validation.png",

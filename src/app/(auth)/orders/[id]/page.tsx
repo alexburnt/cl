@@ -120,21 +120,23 @@ const OrderPage = () => {
           sx={{ my: 2 }}
         >
           <DocCompareToggle checked={docCompare} onChange={setDocCompare} />
-          <Stack direction={"row"} gap={1} alignItems={"center"}>
-            <Typography variant="body2">Add Item</Typography>
-            <IconButton
-              size="small"
-              sx={{
-                backgroundColor: (theme) => theme.palette.primary.light,
-              }}
-              onClick={handleAddNewItem}
-            >
-              <Add
-                fontSize="small"
-                sx={{ color: (theme) => theme.palette.primary.dark }}
-              />
-            </IconButton>
-          </Stack>
+          {salesOrder?.status !== "CANCELLED" && (
+            <Stack direction={"row"} gap={1} alignItems={"center"}>
+              <Typography variant="body2">Add Item</Typography>
+              <IconButton
+                size="small"
+                sx={{
+                  backgroundColor: (theme) => theme.palette.primary.light,
+                }}
+                onClick={handleAddNewItem}
+              >
+                <Add
+                  fontSize="small"
+                  sx={{ color: (theme) => theme.palette.primary.dark }}
+                />
+              </IconButton>
+            </Stack>
+          )}
         </Stack>
         <Stack direction={"row"}>
           <Box
