@@ -271,8 +271,8 @@ const SalesOrderTable = ({
     (v) => v.field !== "total" && v.field !== "price"
   );
   useEffect(() => {
-    setTableHeaders(isCompact ? minHeaders : maxHeaders);
-  }, [isCompact]);
+    if (!!salesOrder?.id) setTableHeaders(isCompact ? minHeaders : maxHeaders);
+  }, [isCompact, salesOrder]);
 
   return (
     <>
