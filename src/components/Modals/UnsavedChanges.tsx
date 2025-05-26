@@ -19,7 +19,7 @@ const UnsavedChanges = ({ onAction }: { onAction: () => void }) => {
           <ModalBody className="py-0">
             <Typography>
               You have unsaved changes which will be discarded by this action.
-              You want to continue?
+              Do you want to continue?
             </Typography>
           </ModalBody>
           <ModalFooter>
