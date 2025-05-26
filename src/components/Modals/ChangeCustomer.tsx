@@ -98,25 +98,27 @@ const ChangeCustomerDetails = ({
             delivery_date: date,
           }
         : { purchase_order_number: purchaseOrderNumber };
-    type === "name"
-      ? changeCustomer(
-          {
-            salesOrderId: salesOrder.id || "",
-            data,
+    if (type === "name") {
+      changeCustomer(
+        {
+          salesOrderId: salesOrder.id || "",
+          data,
+        },
+        {
+          onSuccess: ({ display_message }) => {
+            toast.success(display_message);
+            router.push("/orders?" + params.toString());
+            onClose();
           },
-          {
-            onSuccess: ({ display_message }) => {
-              toast.success(display_message);
-              router.push("/orders?" + params.toString());
-              onClose();
-            },
-          }
-        )
-      : dispatch({
-          type: "UPDATE_SALES_ORDER",
-          payload: data,
-        });
-    onClose();
+        }
+      );
+    } else {
+      dispatch({
+        type: "UPDATE_SALES_ORDER",
+        payload: data,
+      });
+      onClose();
+    }
   };
 
   useEffect(() => {
