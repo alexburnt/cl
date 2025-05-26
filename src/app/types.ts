@@ -69,6 +69,9 @@ export interface CustomerItems {
   price: number;
   score: number;
   uom: string;
+  weight: string;
+  quantity: string;
+  total: string;
 }
 export interface Country {
   key: string;
@@ -146,9 +149,9 @@ export interface FilterData {
   status: keyof typeof Status;
 }
 export interface PriceDetails {
-  sub_total: string;
-  tax: string;
-  total: string;
+  sub_total: number;
+  tax: number;
+  total: number;
 }
 export interface SalesOrderItem {
   line_item_id: string;
@@ -159,7 +162,7 @@ export interface SalesOrderItem {
   price: string;
   quantity: string;
   weight: string;
-  total: string;
+  total: number;
 }
 export interface SalesOrder {
   id: string;
@@ -174,12 +177,14 @@ export interface SalesOrder {
   customer_name: string;
   delivery_date: string;
   delivery_notes: string;
-  total: string;
+  total: number;
   status: keyof typeof Status;
   price_details: PriceDetails;
   validated: boolean;
   reviewed: boolean;
   reviewed_by: string;
+  updated_by: string;
+  updated_at: string;
   show_review_icon: boolean;
   line_items: (SalesOrderItem & {
     line_item_suggestions: SalesOrderItem[];

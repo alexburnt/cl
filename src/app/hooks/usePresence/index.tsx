@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { getDatabase, onValue, ref, runTransaction } from "firebase/database";
 import { useAppContext } from "@/app/hooks/useAppContext";
-import { useParams } from "next/navigation";
 
 export const usePresence = ({
   tenantId,
@@ -53,9 +52,7 @@ export const usePresence = ({
       if (presenceRef)
         return onValue(presenceRef, (snapshot) => {
           const users = snapshot.val();
-          if (users) {
-            callback(users);
-          }
+          callback(users || []);
         });
     },
     [presenceRef]

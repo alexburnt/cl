@@ -2,18 +2,26 @@ import React, { useState } from "react";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { COLORS } from "@/app/Theme";
-import { SalesOrder } from "@/app/types";
 import { Button } from "@heroui/button";
 import { useDisclosure } from "@heroui/modal";
 import { ChangeCustomerDetails } from "../Modals/ChangeCustomer";
 import { ModalDialog } from "../Modals/ModalDialog";
 import { Edit } from "@mui/icons-material";
+import { useAppContext } from "@/app/hooks/useAppContext";
+import UnsavedChanges from "../Modals/UnsavedChanges";
 
-const Details = ({ order }: { order?: SalesOrder }) => {
+const Details = () => {
+  const [{ salesOrder, isSalesOrderPristine }] = useAppContext();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [editType, setEditType] = useState<
-    "name" | "address" | "deliverydate"
+    "name" | "address" | "deliverydate" | "purchaseorder"
   >();
+  const [proceedToChangeCustomer, setProceedToChangeCustomer] = useState(false);
+
+  const handleDiscardChanges = () => {
+    setProceedToChangeCustomer(true);
+    // discard state changes and reset sales order
+  };
   return (
     <Stack overflow="hidden">
       <Typography
@@ -35,13 +43,13 @@ const Details = ({ order }: { order?: SalesOrder }) => {
             variant="body2"
             sx={{ color: (theme) => theme.palette.text.primary }}
           >
-            {order?.customer_name}
+            {salesOrder?.customer_name}
           </Typography>
           <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-            {order?.customer_email?.[0]}
+            {salesOrder?.customer_email?.[0]}
           </Typography>
           <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-            {order?.customer_phone?.[0]}
+            {salesOrder?.customer_phone?.[0]}
           </Typography>
         </Stack>
         <Stack gap={0.5} my={2}>
@@ -50,19 +58,50 @@ const Details = ({ order }: { order?: SalesOrder }) => {
           </Typography>
 
           <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-            {order?.customer_account_number}
+            {salesOrder?.customer_account_number}
           </Typography>
-          <Stack alignItems="flex-end">
-            <Button
-              variant="bordered"
-              className="border"
-              onPress={() => {
-                setEditType("name");
-                onOpen();
-              }}
+          <Stack gap={0.5}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
             >
-              Change Customer
-            </Button>
+              <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
+                Purchase Order Number
+              </Typography>
+              {salesOrder?.status !== "CANCELLED" && (
+                <Button
+                  className="bg-white"
+                  isIconOnly
+                  size="sm"
+                  radius="full"
+                  onPress={() => {
+                    setEditType("purchaseorder");
+                    onOpen();
+                  }}
+                >
+                  <Edit className="text-primary-main" fontSize="small" />
+                </Button>
+              )}
+            </Stack>
+
+            <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
+              {salesOrder?.purchase_order_number || "-"}
+            </Typography>
+          </Stack>
+          <Stack alignItems="flex-end">
+            {salesOrder?.status !== "CANCELLED" && (
+              <Button
+                variant="bordered"
+                className="border"
+                onPress={() => {
+                  setEditType("name");
+                  onOpen();
+                }}
+              >
+                Change Customer
+              </Button>
+            )}
           </Stack>
         </Stack>
         <hr />
@@ -76,25 +115,27 @@ const Details = ({ order }: { order?: SalesOrder }) => {
             <Typography variant="body2" sx={{ color: COLORS.LIGHT_BLUE_COLOR }}>
               Shipping Address
             </Typography>
-            <Button
-              className="bg-white"
-              isIconOnly
-              size="sm"
-              radius="full"
-              onClick={() => {
-                setEditType("address");
-                onOpen();
-              }}
-            >
-              <Edit className="text-primary-main" fontSize="small" />
-            </Button>
+            {salesOrder?.status !== "CANCELLED" && (
+              <Button
+                className="bg-white"
+                isIconOnly
+                size="sm"
+                radius="full"
+                onPress={() => {
+                  setEditType("address");
+                  onOpen();
+                }}
+              >
+                <Edit className="text-primary-main" fontSize="small" />
+              </Button>
+            )}
           </Stack>
           <Typography
             variant="body2"
             sx={{ color: COLORS.DARK_GREY, whiteSpace: "normal" }}
             maxWidth={200}
           >
-            {order?.shipping_address}
+            {salesOrder?.shipping_address}
           </Typography>
         </Stack>
         <hr />
@@ -109,7 +150,7 @@ const Details = ({ order }: { order?: SalesOrder }) => {
             </Typography>
 
             <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-              {order?.sales_order_date?.split(" ")?.[0]}
+              {salesOrder?.sales_order_date?.split("T")?.[0]}
             </Typography>
           </Stack>
           <Stack gap={0.5}>
@@ -121,22 +162,24 @@ const Details = ({ order }: { order?: SalesOrder }) => {
               <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
                 Delivery Date
               </Typography>
-              <Button
-                className="bg-white"
-                isIconOnly
-                size="sm"
-                radius="full"
-                onClick={() => {
-                  setEditType("deliverydate");
-                  onOpen();
-                }}
-              >
-                <Edit className="text-primary-main" fontSize="small" />
-              </Button>
+              {salesOrder?.status !== "CANCELLED" && (
+                <Button
+                  className="bg-white"
+                  isIconOnly
+                  size="sm"
+                  radius="full"
+                  onPress={() => {
+                    setEditType("deliverydate");
+                    onOpen();
+                  }}
+                >
+                  <Edit className="text-primary-main" fontSize="small" />
+                </Button>
+              )}
             </Stack>
 
             <Typography variant="body2" sx={{ color: COLORS.DARK_GREY }}>
-              {order?.delivery_date}
+              {salesOrder?.delivery_date}
             </Typography>
           </Stack>
         </Stack>
@@ -146,13 +189,18 @@ const Details = ({ order }: { order?: SalesOrder }) => {
         onClose={onClose}
         classNames={{ wrapper: "z-[1201]" }}
       >
-        <ChangeCustomerDetails
-          {...{
-            onClose,
-            order,
-            type: editType || "address",
-          }}
-        />
+        {editType === "name" &&
+        !isSalesOrderPristine &&
+        !proceedToChangeCustomer ? (
+          <UnsavedChanges onAction={handleDiscardChanges} />
+        ) : (
+          <ChangeCustomerDetails
+            {...{
+              onClose,
+              type: editType || "address",
+            }}
+          />
+        )}
       </ModalDialog>
     </Stack>
   );

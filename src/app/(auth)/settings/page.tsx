@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Stack } from "@mui/material";
 import SettingsTabs from "@/components/SettingsTabs";
 import Profile from "./profile";
@@ -9,8 +9,15 @@ import Team from "./team";
 import OrderEmails from "./orderEmails";
 import Integrations from "./integrations";
 import { settingsTabs } from "@/app/utils/constants";
+import { useAppContext } from "@/app/hooks/useAppContext";
 const Page = () => {
+  const [, dispatch] = useAppContext();
   const [selectedTab, setSelectedTab] = useState(settingsTabs[0].value);
+  useEffect(() => {
+    dispatch({
+      type: "CLEAR_SALES_ORDER",
+    });
+  }, []);
   return (
     <Stack my={3} mx={6} flex={1}>
       <SettingsTabs

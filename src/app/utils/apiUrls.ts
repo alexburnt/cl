@@ -41,5 +41,6 @@ export const SHIPPING_ADDRESS = "/shipping-address";
 export const DELIVERY_DETAILS = "/delivery-details";
 export const MARK_AS_VALIDATED = "/mark-as-validated";
 export const CHANGE_PASSWORD = "/change-temp-password";
+export const UPDATE_AND_CONFIRM = "/update-and-confirm";
 export const RECENT_SALES_ORDERS = "/recent-sales-orders";
 export const CUSTOMER_VALIDATION = "/customer-validation";

@@ -1,4 +1,3 @@
-import { Mic } from "@mui/icons-material";
 import { useTheme } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -8,10 +7,6 @@ const AudioViewer = ({ url, text }: { url: string; text: string }) => {
   const theme = useTheme();
   return (
     <>
-      <Stack direction={"row"} gap={1} alignItems={"center"} mb={2}>
-        <Mic />
-        <Typography variant="body1">Audio</Typography>
-      </Stack>
       <Stack gap={2}>
         <Stack
           sx={{

@@ -46,6 +46,7 @@ export default function Orders() {
     {
       activeCompany: { currency, tenant_id },
     },
+    dispatch,
   ] = useAppContext();
   const [filters, setFilters] = useState<Filters>({
     page: "0",
@@ -295,6 +296,11 @@ export default function Orders() {
       ...queryFilters,
     }));
   }, [searchParams]);
+  useEffect(() => {
+    dispatch({
+      type: "CLEAR_SALES_ORDER",
+    });
+  }, []);
 
   return (
     <>
@@ -356,7 +362,7 @@ export default function Orders() {
               )}
               <Typography variant="body2">Average Order Value</Typography>
               <Typography variant="body2" textAlign="center" lineHeight={1}>
-                (Last 7 days)
+                (Last 7 Days)
               </Typography>
             </Stack>
             <Divider orientation="vertical" />
@@ -414,7 +420,7 @@ export default function Orders() {
                   lineHeight: 1,
                 }}
               >
-                (Last 7 days)
+                (Last 7 Days)
               </Typography>
             </Stack>
           </Stack>

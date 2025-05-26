@@ -85,7 +85,10 @@ const OrderEntry: React.FC = () => {
           },
         },
         {
-          onSuccess: ({ display_message }) => toast.success(display_message),
+          onSuccess: ({ display_message }) => {
+            toast.success(display_message);
+            router.push("/");
+          },
           onError: (error) => {
             toast.error(
               (error as any).display_message || (error as any).internal_message
@@ -97,11 +100,6 @@ const OrderEntry: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (createdOrder) {
-      router.push("/");
-    }
-  }, [createdOrder]);
   useEffect(() => {
     if (customer) {
       setAddress("");

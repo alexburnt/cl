@@ -18,14 +18,14 @@ export default function Layout({
   const { isAuthenticated, isLoading, storeRedirectPath } = useAuth();
   const [
     {
-      activeCompany: { currency, tenant_id, company_name },
+      activeCompany: { tenant_id, company_name },
       user: { full_name, id },
     },
   ] = useAppContext();
   const { boot, shutdown, update } = useIntercom();
   useEffect(() => {
     if (!!tenant_id && !!company_name && !!full_name && !!id) {
-      boot();
+      // boot();
       update({
         name: full_name,
         userId: id,

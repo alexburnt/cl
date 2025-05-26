@@ -9,7 +9,7 @@ import { useParams } from "next/navigation";
 import Activity from "./Activity";
 import History from "./History";
 import Details from "./Details";
-import { SalesOrder } from "@/app/types";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 const DrawerContainer = styled(Drawer)(({ theme }) => ({
   flexShrink: 0,
@@ -25,18 +25,15 @@ const DrawerContainer = styled(Drawer)(({ theme }) => ({
   },
 }));
 const OrderDetailsPanel = ({
-  customerId,
   open,
   onClose,
-  order,
 }: {
-  customerId?: string;
-  order?: SalesOrder;
   open: boolean;
   onClose: () => void;
 }) => {
   const params = useParams();
-  const [activeTab, setActiveTab] = useState(!!customerId ? 1 : 2);
+  const [{ salesOrder }] = useAppContext();
+  const [activeTab, setActiveTab] = useState(!!salesOrder?.customer_id ? 1 : 2);
   const changeActiveTab = (value: number) => setActiveTab(value);
   const handleClose = () => {
     setActiveTab(1);
@@ -51,7 +48,7 @@ const OrderDetailsPanel = ({
           justifyContent="space-between"
         >
           <Typography sx={{ whiteSpace: "normal" }}>
-            {order?.customer_name}
+            {salesOrder?.customer_name}
           </Typography>
           <Button
             size="sm"
@@ -71,7 +68,7 @@ const OrderDetailsPanel = ({
           gap={2}
           mb={1}
         >
-          {!!customerId && (
+          {!!salesOrder?.customer_id && (
             <Button
               size="md"
               radius="full"
@@ -109,7 +106,7 @@ const OrderDetailsPanel = ({
               priority={true}
             />
           </Button>
-          {!!customerId && (
+          {!!salesOrder?.customer_id && (
             <Button
               size="md"
               radius="full"
@@ -126,15 +123,15 @@ const OrderDetailsPanel = ({
             </Button>
           )}
         </Stack>
-        {activeTab === 1 && !!customerId ? (
-          <Details order={order} />
+        {activeTab === 1 && !!salesOrder?.customer_id ? (
+          <Details />
         ) : activeTab === 2 ? (
           <Activity salesOrderId={params.id as string} />
         ) : (
-          !!customerId && (
+          !!salesOrder?.customer_id && (
             <History
               open={open}
-              customerId={customerId}
+              customerId={salesOrder?.customer_id}
               salesOrderId={params.id as string}
             />
           )

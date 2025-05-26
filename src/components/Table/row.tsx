@@ -1,3 +1,4 @@
+import { useAppContext } from "@/app/hooks/useAppContext";
 import { COLORS } from "@/app/Theme";
 import { alpha } from "@mui/material";
 import TableCell from "@mui/material/TableCell";
@@ -9,7 +10,7 @@ type IRow = {
   headers: any[];
   row: any;
   rowIndex: number;
-  classes: string;
+  classes?: string;
   lastItem: boolean;
   fontVariant:
     | "button"
@@ -27,7 +28,7 @@ type IRow = {
     | "body2"
     | "overline"
     | undefined;
-  onClick: () => void;
+  onClick?: () => void;
 };
 
 const Row = ({
@@ -39,6 +40,7 @@ const Row = ({
   rowIndex,
   fontVariant,
 }: IRow) => {
+  const [{ salesOrder }, dispatch] = useAppContext();
   const [mounted, setMounted] = useState(false);
   const animate = {
     initial: {
@@ -51,6 +53,15 @@ const Row = ({
       y: { delay: 0.4, duration: 0.5 },
       opacity: { delay: 0.4, duration: 0.5 },
       backgroundColor: { delay: 5, duration: 5, ease: ["easeIn", "easeOut"] },
+    },
+  };
+  const updatedAnimate = {
+    initial: {
+      backgroundColor: alpha(COLORS.GREEN_COLOR, 0.1),
+    },
+    animate: { backgroundColor: "white" },
+    transition: {
+      backgroundColor: { delay: 0.9, duration: 5, ease: ["easeIn", "easeOut"] },
     },
   };
   useEffect(() => {
@@ -105,6 +116,30 @@ const Row = ({
         className={classes}
         onClick={onClick}
         {...animate}
+      >
+        <Cell />
+      </motion.tr>
+    </AnimatePresence>
+  ) : row?.updated ? (
+    <AnimatePresence>
+      <motion.tr
+        layout
+        key={row.item_id}
+        className={classes}
+        onClick={onClick}
+        onAnimationComplete={() => {
+          dispatch({
+            type: "UPDATE_SALES_ORDER",
+            payload: {
+              line_items: salesOrder.line_items?.map((order) =>
+                order.item_id === row.item_id
+                  ? { ...order, updated: false }
+                  : order
+              ),
+            },
+          });
+        }}
+        {...updatedAnimate}
       >
         <Cell />
       </motion.tr>

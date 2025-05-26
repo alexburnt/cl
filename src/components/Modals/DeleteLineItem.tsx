@@ -13,11 +13,13 @@ interface DeleteItemProps {
   onClose: () => void;
   line_item_id: string;
   salesOrderId: string;
+  onAction?: (line_item_id: string) => void;
 }
 
 const DeleteLineItem = ({
   line_item_id,
   salesOrderId,
+  onAction,
   onClose,
 }: DeleteItemProps) => {
   const { refetch } = useSalesOrder(salesOrderId, false);
@@ -27,21 +29,24 @@ const DeleteLineItem = ({
     isSuccess: deletedLineItem,
   } = useDeleteSalesOrderItem();
   const handleDelete = () => {
-    deleteLineItem(
-      { salesOrderId, line_item_id },
-      {
-        onSuccess: ({ display_message }) => {
-          toast.success(display_message);
-          refetch();
-        },
-        onError: (error) => {
-          toast.error(
-            (error as any).display_message || (error as any).internal_message
-          );
-          console.error("Failed to delete item", error);
-        },
-      }
-    );
+    onAction
+      ? onAction(line_item_id)
+      : deleteLineItem(
+          { salesOrderId, line_item_id },
+          {
+            onSuccess: ({ display_message }) => {
+              toast.success(display_message);
+              refetch();
+            },
+            onError: (error) => {
+              toast.error(
+                (error as any).display_message ||
+                  (error as any).internal_message
+              );
+              console.error("Failed to delete item", error);
+            },
+          }
+        );
   };
   useEffect(() => {
     if (deletedLineItem) {

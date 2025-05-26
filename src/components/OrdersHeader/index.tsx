@@ -1,6 +1,6 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import StatusChip from "../StatusChip";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import IconButton from "@mui/material/IconButton";
@@ -15,18 +15,20 @@ import { motion } from "framer-motion";
 import { Tooltip, alpha } from "@mui/material";
 import { useOrderVerify } from "@/app/api";
 import { toast } from "sonner";
-import { SalesOrder, User } from "@/app/types";
+import { User } from "@/app/types";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import Avatar from "../Avatar";
 import { usePresence } from "@/app/hooks/usePresence";
 import MultiOrderTabs from "../MultiOrderTabs";
+import { ModalDialog } from "../Modals/ModalDialog";
+import UnsavedChanges from "../Modals/UnsavedChanges";
+import { useDisclosure } from "@heroui/modal";
 
 interface OrdersHeader {
   back?: boolean;
   label: string;
   hasDelete?: boolean;
   handleDelete?: () => void;
-  order?: SalesOrder;
 }
 
 const OrdersHeader = ({
@@ -34,7 +36,6 @@ const OrdersHeader = ({
   label,
   hasDelete,
   handleDelete,
-  order,
 }: OrdersHeader) => {
   const router = useRouter();
   const URLparams = useParams();
@@ -43,8 +44,11 @@ const OrdersHeader = ({
   const [
     {
       activeCompany: { tenant_id },
+      salesOrder,
+      isSalesOrderPristine,
     },
   ] = useAppContext();
+  const { isOpen, onOpen, onClose } = useDisclosure();
   const params = new URLSearchParams(searchParams.toString());
   const { mutate: verify, isPending: verifying } = useOrderVerify();
   const [userAvatars, setUserAvatars] = useState<any[]>([]);
@@ -54,9 +58,9 @@ const OrdersHeader = ({
   });
 
   const handleVerify = () => {
-    if (!!order?.id && !order?.reviewed)
+    if (!!salesOrder?.id && !salesOrder?.reviewed)
       verify(
-        { salesOrderId: order?.id },
+        { salesOrderId: salesOrder?.id },
         {
           onSuccess: ({ display_message }) => {
             toast.success(display_message);
@@ -70,7 +74,13 @@ const OrdersHeader = ({
         }
       );
   };
+  const handleBack = () => {
+    router.push(`/orders?${params}`);
+  };
 
+  const handleDiscardChanges = () => {
+    handleBack();
+  };
   useEffect(() => {
     if (URLparams?.id) {
       addUserPresence();
@@ -101,140 +111,161 @@ const OrdersHeader = ({
   }, []);
 
   return (
-    <Stack>
-      <Stack direction={"row"} alignItems={"center"} gap={1}>
-        {back && (
-          <IconButton
-            size="small"
-            onClick={() => router.push(`/orders?${params}`)}
-            sx={{
-              backgroundColor: (theme) =>
-                alpha(theme.palette.common.black, 0.04),
-              "&:hover": {
-                backgroundColor: (theme) => theme.palette.secondary.light,
-              },
-            }}
-          >
-            <ArrowBackIosNew
-              sx={{
-                color: (theme) => theme.palette.primary.dark,
-                fontSize: 14,
-              }}
-            />
-          </IconButton>
-        )}
+    <>
+      <Stack>
         <Stack direction={"row"} alignItems={"center"} gap={1}>
-          <Typography variant="h6">{label}</Typography>
-          {!!order?.status && <StatusChip status={order?.status} />}
-          {order?.show_review_icon && !!order?.id && (
-            <Tooltip
-              title={
-                order?.reviewed_by ? `Reviewed by ${order?.reviewed_by}` : ""
-              }
+          {back && (
+            <IconButton
+              size="small"
+              onClick={isSalesOrderPristine ? handleDiscardChanges : onOpen}
+              sx={{
+                backgroundColor: (theme) =>
+                  alpha(theme.palette.common.black, 0.04),
+                "&:hover": {
+                  backgroundColor: (theme) => theme.palette.secondary.light,
+                },
+              }}
             >
+              <ArrowBackIosNew
+                sx={{
+                  color: (theme) => theme.palette.primary.dark,
+                  fontSize: 14,
+                }}
+              />
+            </IconButton>
+          )}
+          <Stack direction={"row"} alignItems={"center"} gap={1}>
+            <Typography variant="h6">{label}</Typography>
+            {!!salesOrder?.status && <StatusChip status={salesOrder?.status} />}
+            {salesOrder?.show_review_icon && !!salesOrder?.id && (
+              <Tooltip
+                title={
+                  salesOrder?.reviewed_by
+                    ? `Reviewed by ${salesOrder?.reviewed_by}`
+                    : ""
+                }
+              >
+                <Button
+                  className={`bg-white min-w-7 w-7 min-h-7 h-7 ${
+                    salesOrder?.reviewed_by
+                      ? ""
+                      : "hover:scale-110 hover:shadow-md"
+                  }`}
+                  style={{ opacity: salesOrder?.reviewed ? 0.8 : 1 }}
+                  size="sm"
+                  radius="full"
+                  isIconOnly
+                  onPress={handleVerify}
+                  isLoading={verifying}
+                >
+                  <Box
+                    component="img"
+                    src={`/icons/${
+                      salesOrder?.reviewed ? "success" : "verify"
+                    }.png`}
+                    sx={{ objectFit: "contain" }}
+                  />
+                </Button>
+              </Tooltip>
+            )}
+          </Stack>
+          <Stack
+            flex={1}
+            direction={"row"}
+            justifyContent="flex-end"
+            alignItems="center"
+            gap={1}
+          >
+            <AvatarGroup isBordered size="sm">
+              {userAvatars.map((user: User) => (
+                <Avatar key={user.id} fullName={user.full_name} />
+              ))}
+            </AvatarGroup>
+            {hasDelete && (
+              <>
+                <motion.div
+                  className="bg-primary-light max-w-full rounded-full shadow-sm flex overflow-hidden border"
+                  initial={{ width: 26 }}
+                  whileHover={{ width: 115 }}
+                  transition={{ duration: 0.3 }}
+                  style={{
+                    borderColor: COLORS.ORANGE_COLOR,
+                    height: 26,
+                    boxSizing: "border-box",
+                  }}
+                >
+                  <motion.div whileHover="hover" className="flex-1">
+                    <Button
+                      size="sm"
+                      className="bg-white border-none w-full min-w-8 rounded-full shadow-sm"
+                      onPress={handleDelete}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "flex-start",
+                        gap: "4px",
+                        padding: "0 4px",
+                        color: COLORS.ORANGE_COLOR,
+                        height: 24,
+                      }}
+                    >
+                      <Close
+                        sx={{
+                          color: COLORS.ORANGE_COLOR,
+                          width: 16,
+                          height: 16,
+                        }}
+                      />
+                      <motion.p
+                        variants={{
+                          hover: {
+                            opacity: 1,
+                          },
+                        }}
+                        initial={{ opacity: 0 }}
+                        transition={{ duration: 0.1 }}
+                        style={{
+                          whiteSpace: "nowrap",
+                          margin: 0,
+                          fontSize: 14,
+                        }}
+                      >
+                        Cancel Order
+                      </motion.p>
+                    </Button>
+                  </motion.div>
+                </motion.div>
+              </>
+            )}
+            {!!salesOrder?.status && (
               <Button
-                className={`bg-white min-w-7 w-7 min-h-7 h-7 ${
-                  order?.reviewed_by ? "" : "hover:scale-110 hover:shadow-md"
-                }`}
-                style={{ opacity: order?.reviewed ? 0.8 : 1 }}
+                className="bg-white border-none opacity-50 hover:opacity:100"
+                isIconOnly
                 size="sm"
                 radius="full"
-                isIconOnly
-                onPress={handleVerify}
-                isLoading={verifying}
+                onPress={() => setPanelOpen(true)}
               >
-                <Box
-                  component="img"
-                  src={`/icons/${order?.reviewed ? "success" : "verify"}.png`}
-                  sx={{ objectFit: "contain" }}
-                />
+                <MoreVert />
               </Button>
-            </Tooltip>
+            )}
+          </Stack>
+          {!!salesOrder?.status && (
+            <OrderDetailsPanel
+              open={panelOpen}
+              onClose={() => setPanelOpen(false)}
+            />
           )}
         </Stack>
-        <Stack
-          flex={1}
-          direction={"row"}
-          justifyContent="flex-end"
-          alignItems="center"
-          gap={1}
-        >
-          <AvatarGroup isBordered size="sm">
-            {userAvatars.map((user: User) => (
-              <Avatar key={user.id} fullName={user.full_name} />
-            ))}
-          </AvatarGroup>
-          {hasDelete && (
-            <>
-              <motion.div
-                className="bg-primary-light max-w-full rounded-full shadow-sm flex overflow-hidden border"
-                initial={{ width: 26 }}
-                whileHover={{ width: 115 }}
-                transition={{ duration: 0.3 }}
-                style={{
-                  borderColor: COLORS.ORANGE_COLOR,
-                  height: 26,
-                  boxSizing: "border-box",
-                }}
-              >
-                <motion.div whileHover="hover" className="flex-1">
-                  <Button
-                    size="sm"
-                    className="bg-white border-none w-full min-w-8 rounded-full shadow-sm"
-                    onPress={handleDelete}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "flex-start",
-                      gap: "4px",
-                      padding: "0 4px",
-                      color: COLORS.ORANGE_COLOR,
-                      height: 24,
-                    }}
-                  >
-                    <Close
-                      sx={{ color: COLORS.ORANGE_COLOR, width: 16, height: 16 }}
-                    />
-                    <motion.p
-                      variants={{
-                        hover: {
-                          opacity: 1,
-                        },
-                      }}
-                      initial={{ opacity: 0 }}
-                      transition={{ duration: 0.1 }}
-                      style={{ whiteSpace: "nowrap", margin: 0, fontSize: 14 }}
-                    >
-                      Cancel Order
-                    </motion.p>
-                  </Button>
-                </motion.div>
-              </motion.div>
-            </>
-          )}
-          {!!order?.status && (
-            <Button
-              className="bg-white border-none opacity-50 hover:opacity:100"
-              isIconOnly
-              size="sm"
-              radius="full"
-              onPress={() => setPanelOpen(true)}
-            >
-              <MoreVert />
-            </Button>
-          )}
-        </Stack>
-        {!!order?.status && (
-          <OrderDetailsPanel
-            open={panelOpen}
-            order={order}
-            customerId={order?.customer_id}
-            onClose={() => setPanelOpen(false)}
-          />
-        )}
+        <MultiOrderTabs data={salesOrder?.siblings} />
       </Stack>
-      <MultiOrderTabs data={order?.siblings} />
-    </Stack>
+      <ModalDialog
+        open={isOpen}
+        onClose={onClose}
+        classNames={{ wrapper: "z-[1201]" }}
+      >
+        <UnsavedChanges onAction={handleDiscardChanges} />
+      </ModalDialog>
+    </>
   );
 };
 

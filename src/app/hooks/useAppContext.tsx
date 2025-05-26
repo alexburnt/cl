@@ -1,15 +1,32 @@
 import React, { createContext, useContext, useReducer } from "react";
-import { User } from "../types";
+import { SalesOrder, SalesOrderItem, User } from "../types";
 
 type Action = {
-  type: "METADATA" | "ACTIVE_COMPANY" | "SWITCHING_COMPANY";
-  payload?: { access_token: string; user: User } | User["tenants"][number];
+  type:
+    | "METADATA"
+    | "ACTIVE_COMPANY"
+    | "SWITCHING_COMPANY"
+    | "SET_SALES_ORDER"
+    | "UPDATE_SALES_ORDER"
+    | "UPDATE_SALES_ORDER_LINE_ITEMS"
+    | "CLEAR_SALES_ORDER";
+  payload?:
+    | { access_token: string; user: User }
+    | User["tenants"][number]
+    | Partial<SalesOrder>
+    | (SalesOrderItem & {
+        new: boolean;
+        newly_added: boolean;
+        updated?: boolean;
+      });
 };
 type State = {
   access_token: string;
   user: User;
   activeCompany: User["tenants"][number];
   isSwitchingCompany: boolean;
+  salesOrder: Partial<SalesOrder>;
+  isSalesOrderPristine: boolean;
 };
 // initial state
 const initialState: State = {
@@ -48,6 +65,8 @@ const initialState: State = {
     locale: "",
   },
   isSwitchingCompany: false,
+  salesOrder: {},
+  isSalesOrderPristine: true,
 };
 
 // Define a reducer function
@@ -80,6 +99,26 @@ const reducer = (state: State, action: Action): State => {
       return {
         ...state,
         isSwitchingCompany: !state.isSwitchingCompany,
+      };
+    case "SET_SALES_ORDER":
+      return {
+        ...state,
+        salesOrder: action.payload as Partial<SalesOrder>,
+      };
+    case "UPDATE_SALES_ORDER":
+      return {
+        ...state,
+        salesOrder: {
+          ...state.salesOrder,
+          ...(action.payload as Partial<SalesOrder>),
+        },
+        isSalesOrderPristine: false,
+      };
+    case "CLEAR_SALES_ORDER":
+      return {
+        ...state,
+        salesOrder: {},
+        isSalesOrderPristine: true,
       };
     default:
       return state;

@@ -6,16 +6,17 @@ import { useSalesOrder } from "@/app/api";
 import { useParams } from "next/navigation";
 import { SalesOrder } from "@/app/types";
 import OrdersHeader from "@/components/OrdersHeader";
-import { Status } from "@/app/utils/constants";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import { useDisclosure } from "@heroui/modal";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
 import { DeleteSalesOrder } from "@/components/Modals/DeleteSalesOrder";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 const CustomerValidationPage = () => {
   const params = useParams();
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
+  const [{ salesOrder }, dispatch] = useAppContext();
   const { data: order, isSuccess: orderSuccess } = useSalesOrder(
     params.id as string
   );
@@ -24,18 +25,18 @@ const CustomerValidationPage = () => {
   useEffect(() => {
     if (orderSuccess) {
       setInputDetails(order?.data?.input_details);
+      dispatch({ type: "SET_SALES_ORDER", payload: order?.data });
     }
   }, [orderSuccess]);
   return (
     <>
       <OrdersHeader
-        label="Sales Order Details"
+        label="Order details"
         back
         hasDelete
         handleDelete={() => {
           onOpen();
         }}
-        order={order?.data}
       />
       <Stack flex={1}>
         <Box
@@ -53,11 +54,11 @@ const CustomerValidationPage = () => {
             <AttachmentViewer
               inputDetails={inputDetails}
               docCompare={true}
-              createdBy={order?.data?.created_by}
+              createdBy={salesOrder?.created_by}
             />
           </Stack>
           <CustomerUnavailable
-            salesOrder_id={order?.data?.id || ""}
+            salesOrder_id={salesOrder?.id || ""}
             style={{ flex: 2 }}
           />
         </Box>
@@ -66,7 +67,7 @@ const CustomerValidationPage = () => {
         <DeleteSalesOrder
           {...{
             onClose,
-            salesOrderId: order?.data?.id || "",
+            salesOrderId: salesOrder?.id || "",
           }}
         />
       </ModalDialog>

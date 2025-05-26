@@ -27,12 +27,16 @@ interface EditItemProps {
   salesOrderId: string;
   data?: SalesOrder["line_items"][number];
   onClose: () => void;
+  onAction?: (
+    props: Partial<SalesOrder["line_items"][number]> & { updated: boolean }
+  ) => void;
 }
 
 const EditLineItem = ({
   customerId,
   salesOrderId,
   data,
+  onAction,
   onClose,
 }: EditItemProps) => {
   const [search, setSearch] = useState("");
@@ -43,6 +47,7 @@ const EditLineItem = ({
     },
   ] = useAppContext();
   const [salesOrder, setSalesOrder] = useState<{
+    code: string;
     line_item_id: string;
     id: string;
     name: string;
@@ -51,7 +56,10 @@ const EditLineItem = ({
     quantity: string;
     weight: string;
     price: string;
+    total: number;
+    updated?: number;
   }>({
+    code: "",
     line_item_id: "",
     id: "",
     name: "",
@@ -60,6 +68,7 @@ const EditLineItem = ({
     weight: "",
     price: "",
     uom: "",
+    total: 0,
   });
   const { refetch } = useSalesOrder(salesOrderId, false);
   const {
@@ -71,7 +80,7 @@ const EditLineItem = ({
     data: items,
     isFetching: itemsLoading,
     refetch: itemsRefetch,
-  } = useCustomerItems(customerId, debouncedValue);
+  } = useCustomerItems(customerId, encodeURIComponent(debouncedValue));
   let timer: NodeJS.Timeout | undefined;
 
   useEffect(() => {
@@ -90,31 +99,44 @@ const EditLineItem = ({
     if (debouncedValue) itemsRefetch();
   }, [debouncedValue]);
   const handleUpdate = () => {
+    const payload = {
+      line_item_id: salesOrder.line_item_id,
+      item_id: salesOrder.id,
+      code: salesOrder.code,
+      uom: salesOrder.uom,
+      quantity: salesOrder?.quantity,
+      weight: salesOrder?.weight,
+    };
     if (salesOrderId)
-      updateSalesOrderItem(
-        {
-          data: {
-            line_item_id: salesOrder.line_item_id,
+      onAction
+        ? onAction({
+            ...salesOrder,
             item_id: salesOrder.id,
-            uom: salesOrder.uom,
-            quantity: salesOrder?.quantity,
-            weight: salesOrder?.weight,
-          },
-          salesOrderId,
-        },
-        {
-          onSuccess: ({ display_message }) => {
-            toast.success(display_message);
-            refetch();
-          },
-          onError: (error) => {
-            toast.error(
-              (error as any).display_message || (error as any).internal_message
-            );
-            console.error("Failed to update sales order item", error);
-          },
-        }
-      );
+            total:
+              (Number(salesOrder?.quantity) ||
+                Number(salesOrder?.weight) ||
+                0) * (Number(salesOrder?.price) || 0),
+            updated: true,
+          })
+        : updateSalesOrderItem(
+            {
+              data: payload,
+              salesOrderId,
+            },
+            {
+              onSuccess: ({ display_message }) => {
+                toast.success(display_message);
+                refetch();
+              },
+              onError: (error) => {
+                toast.error(
+                  (error as any).display_message ||
+                    (error as any).internal_message
+                );
+                console.error("Failed to update sales order item", error);
+              },
+            }
+          );
   };
   useEffect(() => {
     if (updatedSalesOrderItem) {
@@ -194,10 +216,11 @@ const EditLineItem = ({
                     setSalesOrder((prev) => ({
                       ...prev,
                       name: newValue.name,
-                      description: newValue.description,
+                      description: newValue.name,
                       id: newValue.id,
-                      price: newValue?.price.toString(),
+                      price: newValue?.price,
                       uom: newValue.uom,
+                      code: newValue.code,
                     }));
                   }
                 }}
@@ -229,6 +252,7 @@ const EditLineItem = ({
                     inputProps={{
                       style: { fontSize: 14 },
                       pattern: "^d*.?d*$",
+                      min: 0,
                     }}
                     InputProps={{
                       startAdornment: (
@@ -243,9 +267,9 @@ const EditLineItem = ({
                     }}
                     value={salesOrder?.quantity}
                     onChange={(e) => {
-                      const val = e.target.value;
-                      if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
-                        handleValueChange(e);
+                      // const val = e.target.value;
+                      // if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
+                      handleValueChange(e);
                     }}
                     disabled={Number(salesOrder?.weight) > 0}
                   />
@@ -268,6 +292,7 @@ const EditLineItem = ({
                     inputProps={{
                       style: { fontSize: 14 },
                       pattern: "^d*.?d*$",
+                      min: 0,
                     }}
                     InputProps={{
                       startAdornment: (
@@ -282,9 +307,9 @@ const EditLineItem = ({
                     }}
                     value={salesOrder?.weight}
                     onChange={(e) => {
-                      const val = e.target.value;
-                      if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
-                        handleValueChange(e);
+                      // const val = e.target.value;
+                      // if (/^\d*\.?\d{0,3}$/.test(val) && !!val)
+                      handleValueChange(e);
                     }}
                     disabled={Number(salesOrder?.quantity) > 0}
                   />
@@ -350,8 +375,8 @@ const EditLineItem = ({
                 onPress={handleUpdate}
                 isLoading={updatingSalesOrderItem}
                 isDisabled={
-                  Number(salesOrder?.quantity) > 0 &&
-                  Number(salesOrder?.weight) > 0
+                  Number(salesOrder?.quantity) <= 0 &&
+                  Number(salesOrder?.weight) <= 0
                 }
               >
                 Update

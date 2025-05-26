@@ -7,20 +7,11 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import React from "react";
 
-const PriceDetails = ({
-  sub_total,
-  tax,
-  total,
-  isLoading,
-}: {
-  sub_total: string;
-  tax: string;
-  total: string;
-  isLoading: boolean;
-}) => {
+const PriceDetails = ({ isLoading }: { isLoading: boolean }) => {
   const { formatDecimal } = useHelpers();
   const [
     {
+      salesOrder,
       activeCompany: { currency },
     },
   ] = useAppContext();
@@ -53,7 +44,7 @@ const PriceDetails = ({
               {isLoading ? (
                 <Skeleton variant="text" width={30} />
               ) : (
-                formatDecimal(Number(sub_total))
+                formatDecimal(Number(salesOrder?.price_details?.sub_total))
               )}
             </Typography>
           </Stack>
@@ -84,7 +75,7 @@ const PriceDetails = ({
               {isLoading ? (
                 <Skeleton variant="text" width={30} />
               ) : (
-                formatDecimal(Number(tax))
+                formatDecimal(Number(salesOrder?.price_details?.tax))
               )}
             </Typography>
           </Stack>
@@ -114,7 +105,7 @@ const PriceDetails = ({
               {isLoading ? (
                 <Skeleton variant="text" width={30} />
               ) : (
-                formatDecimal(Number(total))
+                formatDecimal(Number(salesOrder?.price_details?.total))
               )}
             </Typography>
           </Stack>

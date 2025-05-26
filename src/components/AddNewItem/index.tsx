@@ -6,14 +6,8 @@ import TextField from "@mui/material/TextField";
 import { SelectChangeEvent } from "@mui/material/Select";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
-import {
-  useCustomerItems,
-  useDeleteSalesOrderMissingItem,
-  useUpdateSalesOrderItem,
-} from "@/app/api";
+import { useCustomerItems, useDeleteSalesOrderMissingItem } from "@/app/api";
 import { Button } from "@heroui/button";
-import { toast } from "sonner";
-import { useParams } from "next/navigation";
 import { COLORS } from "@/app/Theme";
 import {
   Box,
@@ -21,41 +15,36 @@ import {
   InputAdornment,
   Typography,
 } from "@mui/material";
+import { SalesOrderItem } from "@/app/types";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 interface AddNewItemProps {
-  customerId: string;
   handleClose: () => void;
   missingItemId?: string;
   inputItem?: string;
   validateReason?: string;
   handleNewItem?: (item: any) => void;
-  orderRefetch?: () => void;
 }
-type Item = {
-  item_id: string;
-  quantity: string;
-  weight: string;
-  uom: string;
-};
 const AddNewItem = ({
-  customerId,
   handleClose,
   missingItemId,
   inputItem,
   validateReason,
   handleNewItem,
-  orderRefetch,
 }: AddNewItemProps) => {
-  const params = useParams();
   const ref = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
   const [debouncedValue, setDebouncedValue] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [{ salesOrder }, dispatch] = useAppContext();
   const {
     data: items,
     isFetching: itemsLoading,
     refetch: itemsRefetch,
-  } = useCustomerItems(customerId, encodeURIComponent(debouncedValue));
+  } = useCustomerItems(
+    salesOrder.customer_id || "",
+    encodeURIComponent(debouncedValue)
+  );
   let timer: NodeJS.Timeout | undefined;
 
   useEffect(() => {
@@ -76,80 +65,42 @@ const AddNewItem = ({
 
   const { mutate: deleteMissingItem, isPending: deletingMissingItem } =
     useDeleteSalesOrderMissingItem();
-  const [product, setProduct] = useState<Item>({
-    item_id: "",
-    uom: "",
-    quantity: "0",
-    weight: "0",
-  });
-  const {
-    mutate: addSalesOrderItem,
-    isPending: addItemLoading,
-    isSuccess: addItemSuccess,
-  } = useUpdateSalesOrderItem();
+  const [product, setProduct] = useState<SalesOrderItem>();
   const handleValueChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent
   ) => {
     const value = e.target.value;
     const name = e.target.name;
-    setProduct((prev) => ({ ...(prev as Item), [name]: value }));
+    setProduct((prev) => ({ ...(prev as SalesOrderItem), [name]: value }));
   };
   const handleSubmit = () => {
     setSubmitted(true);
     if (
-      !product.item_id ||
-      !(product.quantity || product.weight) ||
-      !product.uom
+      !product?.item_id ||
+      !(product?.quantity || product?.weight) ||
+      !product?.uom
     )
       return;
-    addSalesOrderItem(
-      {
-        salesOrderId: params.id as string,
-        data: {
-          ...product,
-          ...(!!missingItemId && { missing_item_id: missingItemId }),
-        },
-      },
-      {
-        onSuccess: ({ display_message, data }) => {
-          toast.success(display_message);
-          if (!!missingItemId) {
-            orderRefetch?.();
-          } else handleNewItem?.({ ...data, new: true, newly_added: true });
-        },
-        onError: (error) => {
-          toast.error(
-            (error as any).display_message || (error as any).internal_message
-          );
-          console.error("Failed to add sales order item", error);
-        },
-      }
-    );
+    handleNewItem?.({
+      ...product,
+      new: true,
+      newly_added: true,
+      total:
+        (Number(product?.quantity) || Number(product?.weight) || 0) *
+        (Number(product?.price) || 0),
+    });
+    handleClose();
   };
   const handleDeleteMissingItem = () => {
-    deleteMissingItem(
-      {
-        salesOrderId: params.id as string,
-        missing_item_id: missingItemId || "",
+    dispatch({
+      type: "UPDATE_SALES_ORDER",
+      payload: {
+        missingItems: salesOrder.missingItems?.filter(
+          (item) => item.id !== missingItemId
+        ),
       },
-      {
-        onSuccess: ({ display_message }) => {
-          toast.success(display_message);
-        },
-        onError: (error) => {
-          toast.error(
-            (error as any).display_message || (error as any).internal_message
-          );
-          console.error("Failed to delete item", error);
-        },
-      }
-    );
+    });
   };
-  useEffect(() => {
-    if (addItemSuccess) {
-      handleClose();
-    }
-  }, [addItemSuccess]);
   useEffect(() => {
     if (ref.current && !missingItemId)
       ref.current.scrollIntoView({ behavior: "smooth" });
@@ -231,7 +182,7 @@ const AddNewItem = ({
                 },
               }}
               size="small"
-              error={submitted && !product.item_id}
+              error={submitted && !product?.item_id}
             />
           )}
           loading={itemsLoading}
@@ -239,12 +190,17 @@ const AddNewItem = ({
           onInputChange={(_, newValue) => setSearch(newValue)}
           onChange={(_, product) => {
             if (product)
-              setProduct((prev) => ({
-                ...(prev as Item),
+              setProduct({
+                description: product.name,
                 item_id: product.id,
-                uom: product.uom,
-              }));
-            else setProduct({ item_id: "", uom: "", quantity: "", weight: "" });
+                code: product?.code,
+                uom: product?.uom,
+                price: product?.price,
+                weight: product?.weight,
+                quantity: product?.quantity,
+                total: product?.total,
+              } as unknown as SalesOrderItem);
+            else setProduct(undefined);
           }}
         />
         <TextField
@@ -285,7 +241,7 @@ const AddNewItem = ({
               const val = e.target.value;
               if (/^\d*\.?\d{0,3}$/.test(val)) handleValueChange(e);
             }}
-            error={submitted && !product.quantity && !product.weight}
+            error={submitted && !product?.quantity && !product?.weight}
             disabled={Number(product?.weight) > 0}
           />
           <Typography
@@ -322,7 +278,7 @@ const AddNewItem = ({
               const val = e.target.value;
               if (/^\d*\.?\d{0,3}$/.test(val)) handleValueChange(e);
             }}
-            error={submitted && !product.weight && !product.quantity}
+            error={submitted && !product?.weight && !product?.quantity}
             disabled={Number(product?.quantity) > 0}
           />
         </Stack>
@@ -334,7 +290,6 @@ const AddNewItem = ({
             radius="full"
             isIconOnly
             onPress={handleSubmit}
-            isLoading={addItemLoading}
             isDisabled={
               Number(product?.quantity) > 0 && Number(product?.weight) > 0
             }
