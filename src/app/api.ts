@@ -551,6 +551,7 @@ export const useActivities = (id: string) => {
     queryFn: () =>
       getData(VERSION1 + COMPANY + SALES_ORDERS + `/${id}` + ACTIVITIES),
     refetchOnWindowFocus: false,
+    gcTime: 0,
   });
 };
 // customer history
