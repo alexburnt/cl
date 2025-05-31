@@ -150,6 +150,63 @@ const VerificationPage = () => {
               </Typography>
             )}
             <PriceDetails isLoading={orderLoading} />
+
+            {orderLoading || orderFetching ? null : salesOrder?.line_items
+                ?.length && salesOrder?.line_items?.length > 0 ? (
+              !isSalesOrderPristine ? (
+                <Stack
+                  direction={"row"}
+                  justifyContent={"flex-end"}
+                  gap={1}
+                  alignItems={"center"}
+                  className="shadow-md rounded-lg border border-gray-100"
+                  sx={{
+                    position: "sticky",
+                    bottom: 0,
+                    backgroundColor: "white",
+                    width: "100%",
+                    p: 1,
+                  }}
+                >
+                  <Button
+                    variant="solid"
+                    size="md"
+                    className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+                    onPress={handleConfirm}
+                    isLoading={confirmingOrder}
+                    isDisabled={orderLoading || !salesOrder?.validated}
+                  >
+                    Confirm
+                  </Button>
+                </Stack>
+              ) : null
+            ) : (
+              <Stack
+                direction={"row"}
+                justifyContent={"flex-end"}
+                gap={1}
+                alignItems={"center"}
+                className="shadow-md rounded-lg border border-gray-100"
+                sx={{
+                  position: "sticky",
+                  bottom: 0,
+                  backgroundColor: "white",
+                  width: "100%",
+                  p: 1,
+                }}
+              >
+                <Button
+                  variant="solid"
+                  size="md"
+                  className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+                  onPress={handleConfirm}
+                  isLoading={confirmingOrder}
+                  isDisabled={orderLoading || !salesOrder?.validated}
+                >
+                  Reprocess order
+                </Button>
+              </Stack>
+            )}
           </Stack>
         </Stack>
         <ModalDialog open={isOpen} onClose={onClose}>
@@ -160,31 +217,6 @@ const VerificationPage = () => {
             }}
           />
         </ModalDialog>
-      </Stack>
-      <Stack
-        direction={"row"}
-        justifyContent={"flex-end"}
-        gap={1}
-        alignItems={"center"}
-        className="shadow-md rounded-lg border border-gray-100"
-        sx={{
-          position: "sticky",
-          bottom: 0,
-          backgroundColor: "white",
-          width: "100%",
-          p: 1,
-        }}
-      >
-        <Button
-          variant="solid"
-          size="md"
-          className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-          onPress={handleConfirm}
-          isLoading={confirmingOrder}
-          isDisabled={orderLoading || !salesOrder?.validated}
-        >
-          {isSalesOrderPristine ? "Reprocess Order" : "Confirm"}
-        </Button>
       </Stack>
     </>
   );
