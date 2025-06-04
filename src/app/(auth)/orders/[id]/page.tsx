@@ -55,6 +55,7 @@ const OrderPage = () => {
       {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
+          dispatch({ type: "SET_SALES_ORDER_PRISTINE", payload: true });
         },
         onError: (error) => {
           toast.error(

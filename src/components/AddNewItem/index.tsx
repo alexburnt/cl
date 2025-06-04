@@ -114,9 +114,7 @@ const AddNewItem = ({
         alignItems={"center"}
         gap={2}
       >
-        <span
-          className={`relative flex ${!!missingItemId ? "h-2 w-2" : "h-3 w-3"}`}
-        >
+        <span className={`relative flex h-2 w-2`}>
           <span
             className={`animate-ping absolute inline-flex h-full w-full rounded-full ${
               missingItemId ? "" : "bg-green-700"
@@ -126,8 +124,8 @@ const AddNewItem = ({
             }}
           ></span>
           <span
-            className={`relative inline-flex rounded-full ${
-              !!missingItemId ? "h-2 w-2" : "h-3 w-3 bg-green-700"
+            className={`relative inline-flex rounded-full h-2 w-2 ${
+              !!missingItemId ? "" : "bg-green-700"
             }`}
             style={{
               backgroundColor: !!missingItemId ? COLORS.ORANGE_COLOR : "",

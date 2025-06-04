@@ -42,7 +42,9 @@ const VerificationPage = () => {
       {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
-          router.push("/");
+          isSalesOrderPristine
+            ? router.push("/")
+            : dispatch({ type: "SET_SALES_ORDER_PRISTINE", payload: true });
         },
         onError: (error) => {
           toast.error(

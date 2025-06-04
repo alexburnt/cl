@@ -9,7 +9,8 @@ type Action = {
     | "SET_SALES_ORDER"
     | "UPDATE_SALES_ORDER"
     | "UPDATE_SALES_ORDER_LINE_ITEMS"
-    | "CLEAR_SALES_ORDER";
+    | "CLEAR_SALES_ORDER"
+    | "SET_SALES_ORDER_PRISTINE";
   payload?:
     | { access_token: string; user: User }
     | User["tenants"][number]
@@ -18,7 +19,8 @@ type Action = {
         new: boolean;
         newly_added: boolean;
         updated?: boolean;
-      });
+      })
+    | boolean;
 };
 type State = {
   access_token: string;
@@ -119,6 +121,11 @@ const reducer = (state: State, action: Action): State => {
         ...state,
         salesOrder: {},
         isSalesOrderPristine: true,
+      };
+    case "SET_SALES_ORDER_PRISTINE":
+      return {
+        ...state,
+        isSalesOrderPristine: action.payload as boolean,
       };
     default:
       return state;

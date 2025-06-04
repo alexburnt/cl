@@ -120,6 +120,8 @@ export interface Activity {
     newQuantity: number;
     quantity: number;
     type: string;
+    weight: number;
+    newWeight: number;
   }[];
 }
 export interface InputDetails {
