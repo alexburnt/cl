@@ -605,6 +605,15 @@ export const useCompany = () => {
     refetchOnWindowFocus: false,
   });
 };
+// get logo
+export const useLogo = () => {
+  return useQuery<{ data: string }>({
+    queryKey: ["logo"],
+    queryFn: () => getData(VERSION1 + COMPANY + LOGO),
+    refetchOnWindowFocus: false,
+    enabled: false,
+  });
+};
 // update logo
 export const useUpdateLogo = () => {
   const queryClient = useQueryClient();

@@ -10,7 +10,8 @@ type Action = {
     | "UPDATE_SALES_ORDER"
     | "UPDATE_SALES_ORDER_LINE_ITEMS"
     | "CLEAR_SALES_ORDER"
-    | "SET_SALES_ORDER_PRISTINE";
+    | "SET_SALES_ORDER_PRISTINE"
+    | "UPDATE_LOGO";
   payload?:
     | { access_token: string; user: User }
     | User["tenants"][number]
@@ -20,7 +21,8 @@ type Action = {
         newly_added: boolean;
         updated?: boolean;
       })
-    | boolean;
+    | boolean
+    | string;
 };
 type State = {
   access_token: string;
@@ -29,6 +31,7 @@ type State = {
   isSwitchingCompany: boolean;
   salesOrder: Partial<SalesOrder>;
   isSalesOrderPristine: boolean;
+  logo: string;
 };
 // initial state
 const initialState: State = {
@@ -69,6 +72,7 @@ const initialState: State = {
   isSwitchingCompany: false,
   salesOrder: {},
   isSalesOrderPristine: true,
+  logo: "",
 };
 
 // Define a reducer function
@@ -127,6 +131,11 @@ const reducer = (state: State, action: Action): State => {
         ...state,
         isSalesOrderPristine: action.payload as boolean,
       };
+    case "UPDATE_LOGO":
+      return {
+        ...state,
+        logo: action.payload as string,
+      };
     default:
       return state;
   }
@@ -152,5 +161,3 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 export const useAppContext = () => {
   return useContext(AppContext);
 };
-
-// ... existing code ...

@@ -25,8 +25,10 @@ import { Company } from "@/app/types";
 import { Button } from "@heroui/button";
 import { toast } from "sonner";
 import { Loader } from "@/components/Loader";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 const CompanyInfo = () => {
+  const [, dispatch] = useAppContext();
   const [info, setInfo] = useState<Partial<Company>>({
     annual_revenue: "",
     employee_range: "",
@@ -154,8 +156,9 @@ const CompanyInfo = () => {
         const formData = new FormData();
         formData.append("file", file);
         updateLogo(formData, {
-          onSuccess: ({ display_message }) => {
+          onSuccess: ({ display_message, data: logo }) => {
             toast.success(display_message);
+            dispatch({ type: "UPDATE_LOGO", payload: logo });
           },
           onError: (error) => {
             console.error("Failed to update logo company", error);
@@ -172,6 +175,7 @@ const CompanyInfo = () => {
     deleteLogo(undefined, {
       onSuccess: ({ display_message }) => {
         toast.success(display_message);
+        dispatch({ type: "UPDATE_LOGO", payload: "" });
       },
       onError: (error) => {
         console.error("Failed to delete logo company", error);
