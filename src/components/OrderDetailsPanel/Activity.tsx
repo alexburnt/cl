@@ -30,6 +30,9 @@ const iconsMeta = {
   ITEM_QUANTITY_UPDATED: { icon: "/images/activity/updated.png" },
   ITEM_CONFIRMED: { icon: "/images/activity/confirmed.png" },
   DELIVERY_DATE_UPDATED: { icon: "/images/activity/delivery_date.png" },
+  DELIVERY_NOTES_ADDED: { icon: "/images/activity/delivery_date.png" },
+  DELIVERY_NOTES_UPDATED: { icon: "/images/activity/delivery_date.png" },
+  DELIVERY_NOTES_REMOVED: { icon: "/images/activity/delivery_notes.png" },
   ORDER_FAILED: { icon: "/images/activity/failed.png" },
   CUSTOMER_VALIDATION_REQUIRED: {
     icon: "/images/activity/customer_validation.png",

@@ -305,7 +305,7 @@ const Sidebar: React.FC = () => {
             <Box
               component="img"
               src={logo || `/images/company.png`}
-              className="m-2"
+              className="m-2 rounded-full"
               sx={{ objectFit: "contain", width: 32, height: 32 }}
             />
           </Box>

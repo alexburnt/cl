@@ -18,6 +18,7 @@ import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import SalesOrderTable from "@/components/SalesOrderTable";
 import { useAppContext } from "@/app/hooks/useAppContext";
+import DeliveryNotes from "@/components/DeliveryNotes";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -143,15 +144,7 @@ const VerificationPage = () => {
                   isLoading={orderLoading || orderFetching}
                 />
 
-                {!!salesOrder?.delivery_notes && (
-                  <Typography
-                    variant="body2"
-                    fontStyle="italic"
-                    sx={{ mt: 2, color: (theme) => theme.palette.success.main }}
-                  >
-                    Delivery Notes: {salesOrder?.delivery_notes}
-                  </Typography>
-                )}
+                <DeliveryNotes />
                 <PriceDetails isLoading={orderLoading} />
                 {!disableConfirmButton && (
                   <Stack

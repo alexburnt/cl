@@ -1,6 +1,6 @@
 "use client";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import React, { useEffect, useState, useMemo } from "react";
 import PriceDetails from "@/components/PriceDetails";
 import { useConfirmSalesOrder, useSalesOrder } from "@/app/api";
@@ -17,12 +17,9 @@ import { Add } from "@mui/icons-material";
 import SalesOrderTable from "@/components/SalesOrderTable";
 import { Button } from "@heroui/button";
 import { toast } from "sonner";
-
+import DeliveryNotes from "@/components/DeliveryNotes";
 const OrderPage = () => {
   const params = useParams();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const queryParams = new URLSearchParams(searchParams.toString());
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [{ salesOrder, isSalesOrderPristine }, dispatch] = useAppContext();
   const [docCompare, setDocCompare] = useState<boolean>(true);
@@ -164,15 +161,7 @@ const OrderPage = () => {
               isCompact={docCompare}
               isLoading={isLoading || isFetching}
             />
-            {!!salesOrder?.delivery_notes && (
-              <Typography
-                variant="body2"
-                fontStyle="italic"
-                sx={{ mt: 2, color: (theme) => theme.palette.success.main }}
-              >
-                Delivery Notes: {salesOrder?.delivery_notes}
-              </Typography>
-            )}
+            <DeliveryNotes />
             {/* Price details */}
             <PriceDetails isLoading={isLoading} />
             {!isSalesOrderPristine && (
