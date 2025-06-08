@@ -94,6 +94,7 @@ const DeliveryNotes = () => {
         <Box
           sx={{
             position: "relative",
+            gap: 1,
             display: "flex",
             alignItems: "center",
             borderRadius: 2,
@@ -101,34 +102,30 @@ const DeliveryNotes = () => {
             ml: 1,
           }}
         >
+          <Box
+            sx={{
+              cursor: "pointer",
+            }}
+            title="Edit delivery notes"
+            className="min-w-6 w-6 min-h-6 h-6"
+            onClick={() => setEditDeliveryNotes(true)}
+          >
+            <Box
+              component="img"
+              className="min-w-6 w-6 min-h-6 h-6 transition-all duration-100"
+              src={`/images/activity/delivery_notes.png`}
+              sx={{ objectFit: "contain" }}
+            />
+          </Box>
           <Typography
             variant="body2"
             fontStyle="italic"
             sx={{
               color: (theme) => theme.palette.success.main,
-              pl: 3,
             }}
           >
             Delivery Notes: {deliveryNotes}
           </Typography>
-          <Box
-            sx={{
-              position: "absolute",
-              top: 1,
-              left: 0,
-              cursor: "pointer",
-            }}
-            title="Edit delivery notes"
-            className="min-w-5 w-5 min-h-5 h-5"
-            onClick={() => setEditDeliveryNotes(true)}
-          >
-            <Box
-              component="img"
-              className="min-w-4 w-4 min-h-4 h-4 hover:min-w-5 hover:w-5 hover:min-h-5 hover:h-5 transition-all duration-100"
-              src={`/images/activity/delivery_notes.png`}
-              sx={{ objectFit: "contain" }}
-            />
-          </Box>
         </Box>
       ) : (
         <Stack

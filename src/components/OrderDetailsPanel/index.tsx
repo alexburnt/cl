@@ -41,7 +41,7 @@ const OrderDetailsPanel = ({
   };
   return (
     <DrawerContainer anchor="right" open={open}>
-      <Stack py={2} px={1} gap={2} overflow="hidden">
+      <Stack py={2} px={1} gap={2} overflow="hidden" flex={1}>
         <Stack
           direction="row"
           alignItems="flex-start"
@@ -51,9 +51,8 @@ const OrderDetailsPanel = ({
             {salesOrder?.customer_name}
           </Typography>
           <Button
-            size="sm"
             radius="full"
-            className="bg-slate-100 -mt-1.5"
+            className="bg-slate-100 -mt-1.5 min-w-6 w-6 min-h-6 h-6"
             isIconOnly
             onPress={handleClose}
           >

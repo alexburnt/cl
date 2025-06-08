@@ -92,7 +92,7 @@ const Details = () => {
     }
   }, [addressFetching, addressSuccess]);
   return (
-    <Stack overflow="hidden">
+    <Stack overflow="hidden" flex={1}>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Typography
           variant="body1"
@@ -107,7 +107,7 @@ const Details = () => {
       >
         Customer
       </Typography>
-      <Stack gap={1} sx={{ overflowY: "scroll" }}>
+      <Stack gap={1} flex={1} sx={{ overflowY: "scroll" }}>
         {/* customer details */}
         <Stack gap={0.5}>
           <Typography
@@ -161,7 +161,11 @@ const Details = () => {
                   setIsEdit(true);
                 }}
               >
-                <Edit className="text-primary-main" fontSize="small" />
+                <Edit
+                  className="text-primary-main"
+                  fontSize="small"
+                  sx={{ width: 14, height: 14 }}
+                />
               </Button>
             ) : null}
           </Stack>
@@ -294,7 +298,6 @@ const Details = () => {
               size="md"
               radius="md"
               onPress={() => setIsEdit(false)}
-              // isLoading={deletingMissingItem}
             >
               Cancel
             </Button>
@@ -303,31 +306,28 @@ const Details = () => {
               size="md"
               radius="md"
               onPress={handleSubmit}
-              // isDisabled={
-              //   Number(product?.quantity) > 0 && Number(product?.weight) > 0
-              // }
             >
               Save
             </Button>
           </Stack>
         )}
-        {!isEdit && (
-          <Stack alignItems="flex-end">
-            {salesOrder?.status !== "CANCELLED" && (
-              <Button
-                variant="bordered"
-                className="border"
-                onPress={() => {
-                  setEditType("name");
-                  onOpen();
-                }}
-              >
-                Change Customer
-              </Button>
-            )}
-          </Stack>
-        )}
       </Stack>
+      {!isEdit && (
+        <Stack alignItems="flex-end">
+          {salesOrder?.status !== "CANCELLED" && (
+            <Button
+              variant="bordered"
+              className="border"
+              onPress={() => {
+                setEditType("name");
+                onOpen();
+              }}
+            >
+              Change Customer
+            </Button>
+          )}
+        </Stack>
+      )}
       <ModalDialog
         open={isOpen}
         onClose={onClose}
