@@ -52,7 +52,7 @@ const OrderDetailsPanel = ({
           </Typography>
           <Button
             radius="full"
-            className="bg-slate-100 -mt-1.5 min-w-6 w-6 min-h-6 h-6"
+            className="bg-slate-100 min-w-6 w-6 min-h-6 h-6"
             isIconOnly
             onPress={handleClose}
           >
@@ -65,7 +65,6 @@ const OrderDetailsPanel = ({
           alignItems="center"
           justifyContent="space-evenly"
           gap={2}
-          mb={1}
         >
           {!!salesOrder?.customer_id && (
             <Button

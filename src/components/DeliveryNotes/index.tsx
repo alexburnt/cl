@@ -151,7 +151,7 @@ const DeliveryNotes = () => {
           >
             <Box
               component="img"
-              className="min-w-3.5 w-3.5 min-h-3.5 h-3.5"
+              className="min-w-6 w-6 min-h-6 h-6"
               src={`/images/activity/delivery_notes.png`}
               sx={{ objectFit: "contain" }}
             />
