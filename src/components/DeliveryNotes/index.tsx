@@ -9,15 +9,6 @@ import {
 } from "@mui/material";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { Check, Close } from "@mui/icons-material";
-import { Button } from "@heroui/button";
-import { ModalDialog } from "../Modals/ModalDialog";
-import {
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  useDisclosure,
-} from "@heroui/modal";
 
 const DeliveryNotes = () => {
   const [{ salesOrder }, dispatch] = useAppContext();
@@ -25,7 +16,6 @@ const DeliveryNotes = () => {
   const [deliveryNotes, setDeliveryNotes] = useState(
     salesOrder?.delivery_notes
   );
-  const { isOpen, onOpen, onClose } = useDisclosure();
 
   useEffect(() => {
     setDeliveryNotes(salesOrder?.delivery_notes);
@@ -128,6 +118,7 @@ const DeliveryNotes = () => {
               left: 0,
               cursor: "pointer",
             }}
+            title="Edit delivery notes"
             className="min-w-5 w-5 min-h-5 h-5"
             onClick={() => setEditDeliveryNotes(true)}
           >
@@ -164,7 +155,7 @@ const DeliveryNotes = () => {
             <Box
               component="img"
               className="min-w-3.5 w-3.5 min-h-3.5 h-3.5"
-              src={`/icons/delivery_notes.png`}
+              src={`/images/activity/delivery_notes.png`}
               sx={{ objectFit: "contain" }}
             />
             <Typography variant="body2" fontStyle="italic">
@@ -173,44 +164,6 @@ const DeliveryNotes = () => {
           </Box>
         </Stack>
       )}
-      {/* Delete Confirmation Modal */}
-      <ModalDialog open={isOpen} onClose={onClose} isDismissable={true}>
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex items-center gap-1">
-                Delete Confirmation
-              </ModalHeader>
-              <ModalBody>
-                <Typography>
-                  Are you sure you want to delete this delivery note?
-                </Typography>
-              </ModalBody>
-              <ModalFooter className="pt-0 gap-2">
-                <Button
-                  variant="bordered"
-                  className="bg-transparent"
-                  onPress={onClose}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  className="bg-red-400 text-white"
-                  onPress={() => {
-                    dispatch({
-                      type: "UPDATE_SALES_ORDER",
-                      payload: { delivery_notes: "" },
-                    });
-                    onClose();
-                  }}
-                >
-                  Yes, Delete
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </ModalDialog>
     </>
   );
 };
