@@ -126,9 +126,7 @@ const DeliveryNotes = () => {
               position: "absolute",
               top: 1,
               left: 0,
-              background: (theme) => theme.palette.primary.light,
               cursor: "pointer",
-              borderRadius: "50%",
             }}
             className="min-w-5 w-5 min-h-5 h-5"
             onClick={() => setEditDeliveryNotes(true)}
@@ -136,7 +134,7 @@ const DeliveryNotes = () => {
             <Box
               component="img"
               className="min-w-4 w-4 min-h-4 h-4 hover:min-w-5 hover:w-5 hover:min-h-5 hover:h-5 transition-all duration-100"
-              src={`/icons/delivery_notes.png`}
+              src={`/images/activity/delivery_notes.png`}
               sx={{ objectFit: "contain" }}
             />
           </Box>
