@@ -36,6 +36,7 @@ const VerificationPage = () => {
     isLoading: orderLoading,
     isFetching: orderFetching,
     isSuccess: orderSuccess,
+    refetch: refetchOrder,
   } = useSalesOrder(params.id as string);
 
   const disableConfirmButton = useMemo(
@@ -53,6 +54,7 @@ const VerificationPage = () => {
       {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
+          refetchOrder();
         },
         onError: (error) => {
           toast.error(
@@ -85,7 +87,7 @@ const VerificationPage = () => {
           dispatch({ type: "SET_SALES_ORDER", payload: order?.data });
       }
     }
-  }, [orderSuccess]);
+  }, [orderSuccess, order]);
   return (
     <>
       <OrdersHeader

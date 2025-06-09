@@ -1,6 +1,6 @@
 "use client";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState, useMemo } from "react";
 import PriceDetails from "@/components/PriceDetails";
 import { useConfirmSalesOrder, useSalesOrder } from "@/app/api";
@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import DeliveryNotes from "@/components/DeliveryNotes";
 const OrderPage = () => {
   const params = useParams();
+  const router = useRouter();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [{ salesOrder, isSalesOrderPristine }, dispatch] = useAppContext();
   const [docCompare, setDocCompare] = useState<boolean>(true);
@@ -29,7 +30,7 @@ const OrderPage = () => {
 
   // Memoize the sales order data to prevent rerendering on order ID change
   const salesOrderId = useMemo(() => params.id as string, [params.id]);
-  const { data, isLoading, isFetching, isSuccess } =
+  const { data, isLoading, isFetching, isSuccess, refetch } =
     useSalesOrder(salesOrderId);
 
   const handleAddNewItem = () => {
@@ -40,8 +41,17 @@ const OrderPage = () => {
   };
   useEffect(() => {
     if (isSuccess) {
-      setInputDetails(data?.data?.input_details);
-      dispatch({ type: "SET_SALES_ORDER", payload: data?.data });
+      if (
+        data?.data?.status === "LOGGED" ||
+        data?.data?.status === "CANCELLED"
+      ) {
+        setInputDetails(data?.data?.input_details);
+        dispatch({ type: "SET_SALES_ORDER", payload: data?.data });
+      } else if (data?.data?.status === "VALIDATION_NEEDED") {
+        router.push(`/orders/${data?.data?.id}/validate`);
+      } else if (data?.data?.status === "FAILED") {
+        router.push(`/orders/${data?.data?.id}/failed`);
+      }
     }
   }, [isSuccess, data]);
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
@@ -53,6 +63,7 @@ const OrderPage = () => {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
           dispatch({ type: "SET_SALES_ORDER_PRISTINE", payload: true });
+          refetch();
         },
         onError: (error) => {
           toast.error(

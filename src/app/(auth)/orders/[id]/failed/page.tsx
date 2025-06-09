@@ -33,6 +33,7 @@ const VerificationPage = () => {
     isLoading: orderLoading,
     isFetching: orderFetching,
     isSuccess: orderSuccess,
+    refetch: refetchOrder,
   } = useSalesOrder(params.id as string);
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
     useConfirmSalesOrder();
@@ -43,9 +44,12 @@ const VerificationPage = () => {
       {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
-          isSalesOrderPristine
-            ? router.push("/")
-            : dispatch({ type: "SET_SALES_ORDER_PRISTINE", payload: true });
+          if (isSalesOrderPristine) {
+            router.push("/");
+          } else {
+            dispatch({ type: "SET_SALES_ORDER_PRISTINE", payload: true });
+            refetchOrder();
+          }
         },
         onError: (error) => {
           toast.error(
@@ -64,10 +68,20 @@ const VerificationPage = () => {
   };
   useEffect(() => {
     if (orderSuccess) {
-      setInputDetails(order?.data?.input_details);
-      dispatch({ type: "SET_SALES_ORDER", payload: order?.data });
+      // check status of order and navigate to the correct page
+      if (
+        order?.data?.status === "LOGGED" ||
+        order?.data?.status === "CANCELLED"
+      ) {
+        router.push(`/orders/${order?.data?.id}`);
+      } else if (order?.data?.status === "VALIDATION_NEEDED") {
+        router.push(`/orders/${order?.data?.id}/validate`);
+      } else if (order?.data?.status === "FAILED") {
+        setInputDetails(order?.data?.input_details);
+        dispatch({ type: "SET_SALES_ORDER", payload: order?.data });
+      }
     }
-  }, [orderSuccess]);
+  }, [orderSuccess, order]);
   return (
     <>
       <OrdersHeader
