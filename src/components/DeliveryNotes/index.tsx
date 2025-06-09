@@ -108,7 +108,9 @@ const DeliveryNotes = () => {
             }}
             title="Edit delivery notes"
             className="min-w-6 w-6 min-h-6 h-6"
-            onClick={() => setEditDeliveryNotes(true)}
+            onClick={() =>
+              salesOrder?.status !== "CANCELLED" && setEditDeliveryNotes(true)
+            }
           >
             <Box
               component="img"
@@ -127,7 +129,7 @@ const DeliveryNotes = () => {
             Delivery Notes: {deliveryNotes}
           </Typography>
         </Box>
-      ) : (
+      ) : salesOrder?.status !== "CANCELLED" ? (
         <Stack
           direction={"row"}
           gap={1}
@@ -160,7 +162,7 @@ const DeliveryNotes = () => {
             </Typography>
           </Box>
         </Stack>
-      )}
+      ) : null}
     </>
   );
 };

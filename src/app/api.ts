@@ -306,7 +306,6 @@ export const useSalesOrder = (id: string, enabled?: boolean) => {
     queryFn: () => getData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}`),
     refetchOnWindowFocus: false,
     enabled: enabled ?? true,
-    placeholderData: (previousData) => previousData,
   });
 };
 // get single sales order detail for processing status

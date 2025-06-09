@@ -53,6 +53,7 @@ const VerificationPage = () => {
       { id: params.id as string, body: salesOrder },
       {
         onSuccess: ({ display_message }) => {
+          dispatch({ type: "SET_SALES_ORDER_PRISTINE", payload: true });
           toast.success(display_message);
           refetchOrder();
         },
