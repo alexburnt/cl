@@ -306,7 +306,6 @@ export const useSalesOrder = (id: string, enabled?: boolean) => {
     queryFn: () => getData(`${VERSION1 + COMPANY + SALES_ORDERS}/${id}`),
     refetchOnWindowFocus: false,
     enabled: enabled ?? true,
-    placeholderData: (previousData) => previousData,
   });
 };
 // get single sales order detail for processing status
@@ -551,6 +550,7 @@ export const useActivities = (id: string) => {
     queryFn: () =>
       getData(VERSION1 + COMPANY + SALES_ORDERS + `/${id}` + ACTIVITIES),
     refetchOnWindowFocus: false,
+    gcTime: 0,
   });
 };
 // customer history
@@ -602,6 +602,15 @@ export const useCompany = () => {
     queryKey: ["company"],
     queryFn: () => getData(VERSION1 + COMPANY),
     refetchOnWindowFocus: false,
+  });
+};
+// get logo
+export const useLogo = () => {
+  return useQuery<{ data: string }>({
+    queryKey: ["logo"],
+    queryFn: () => getData(VERSION1 + COMPANY + LOGO),
+    refetchOnWindowFocus: false,
+    enabled: false,
   });
 };
 // update logo

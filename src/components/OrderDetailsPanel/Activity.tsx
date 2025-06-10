@@ -30,6 +30,9 @@ const iconsMeta = {
   ITEM_QUANTITY_UPDATED: { icon: "/images/activity/updated.png" },
   ITEM_CONFIRMED: { icon: "/images/activity/confirmed.png" },
   DELIVERY_DATE_UPDATED: { icon: "/images/activity/delivery_date.png" },
+  DELIVERY_NOTES_ADDED: { icon: "/images/activity/delivery_notes.png" },
+  DELIVERY_NOTES_UPDATED: { icon: "/images/activity/delivery_notes.png" },
+  DELIVERY_NOTES_REMOVED: { icon: "/images/activity/delivery_notes.png" },
   ORDER_FAILED: { icon: "/images/activity/failed.png" },
   CUSTOMER_VALIDATION_REQUIRED: {
     icon: "/images/activity/customer_validation.png",
@@ -151,50 +154,144 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
                     >
                       {item.code}
                     </Typography>
-                    <Stack direction="row" alignItems="center" gap={1}>
-                      <Typography
-                        variant="caption"
-                        lineHeight={1.15}
-                        className="text-slate-400"
-                      >
-                        Qt: {item.quantity}
-                      </Typography>
-                      {activity.type === "ITEM_QUANTITY_UPDATED" ? (
-                        <>
-                          <Typography
-                            variant="caption"
-                            lineHeight={1.15}
-                            sx={{
-                              color: COLORS.DARK_GREY,
-                              fontWeight: 300,
-                            }}
-                            display="flex"
-                            alignItems="center"
-                          >
-                            <Straight
-                              fontSize="small"
+                    {(item.quantity !== 0 &&
+                      item.newQuantity === 0 &&
+                      item.newWeight !== 0) ||
+                    (item.weight !== 0 &&
+                      item.newWeight === 0 &&
+                      item.newQuantity !== 0) ? (
+                      <Stack direction="row" alignItems="center" gap={1}>
+                        <Typography
+                          variant="caption"
+                          lineHeight={1.15}
+                          className="text-slate-400"
+                        >
+                          {item.quantity ? "Qt: " : "Wt: "}{" "}
+                          {item.quantity ? item.quantity : item.weight}
+                        </Typography>
+                        {activity.type === "ITEM_QUANTITY_UPDATED" ? (
+                          <>
+                            <Typography
+                              variant="caption"
+                              lineHeight={1.15}
                               sx={{
-                                color: COLORS.LIGHT_BLUE_COLOR,
-                                transform:
-                                  item.quantity <= item.newQuantity
-                                    ? "rotate(0deg)"
-                                    : "rotate(180deg)",
+                                color: COLORS.DARK_GREY,
+                                fontWeight: 300,
                               }}
-                            />
-                            {item.quantity <= item.newQuantity ? "In" : "De"}
-                            creased to
-                          </Typography>
+                              display="flex"
+                              alignItems="center"
+                            >
+                              changed to
+                            </Typography>
 
-                          <Typography
-                            variant="caption"
-                            lineHeight={1.15}
-                            sx={{ color: COLORS.DARK_GREY }}
-                          >
-                            Qt: {item.newQuantity}
-                          </Typography>
-                        </>
-                      ) : null}
-                    </Stack>
+                            <Typography
+                              variant="caption"
+                              lineHeight={1.15}
+                              sx={{ color: COLORS.DARK_GREY }}
+                            >
+                              {item.newQuantity ? "Qt: " : "Wt: "}{" "}
+                              {item.newQuantity
+                                ? item.newQuantity
+                                : item.newWeight}
+                            </Typography>
+                          </>
+                        ) : null}
+                      </Stack>
+                    ) : item.quantity !== item.newQuantity &&
+                      item.weight === item.newWeight &&
+                      item.weight === 0 ? (
+                      <Stack direction="row" alignItems="center" gap={1}>
+                        <Typography
+                          variant="caption"
+                          lineHeight={1.15}
+                          className="text-slate-400"
+                        >
+                          Qt: {item.quantity}
+                        </Typography>
+                        {activity.type === "ITEM_QUANTITY_UPDATED" ? (
+                          <>
+                            <Typography
+                              variant="caption"
+                              lineHeight={1.15}
+                              sx={{
+                                color: COLORS.DARK_GREY,
+                                fontWeight: 300,
+                              }}
+                              display="flex"
+                              alignItems="center"
+                            >
+                              <Straight
+                                fontSize="small"
+                                sx={{
+                                  color: COLORS.LIGHT_BLUE_COLOR,
+                                  transform:
+                                    item.quantity <= item.newQuantity
+                                      ? "rotate(0deg)"
+                                      : "rotate(180deg)",
+                                }}
+                              />
+                              {item.quantity <= item.newQuantity ? "In" : "De"}
+                              creased to
+                            </Typography>
+
+                            <Typography
+                              variant="caption"
+                              lineHeight={1.15}
+                              sx={{ color: COLORS.DARK_GREY }}
+                            >
+                              Qt: {item.newQuantity}
+                            </Typography>
+                          </>
+                        ) : null}
+                      </Stack>
+                    ) : item.weight !== item.newWeight &&
+                      item.quantity === item.newQuantity &&
+                      item.quantity === 0 ? (
+                      <Stack direction="row" alignItems="center" gap={1}>
+                        <Typography
+                          variant="caption"
+                          lineHeight={1.15}
+                          className="text-slate-400"
+                        >
+                          Wt: {item.weight}
+                        </Typography>
+                        {activity.type === "ITEM_QUANTITY_UPDATED" ? (
+                          <>
+                            <Typography
+                              variant="caption"
+                              lineHeight={1.15}
+                              sx={{
+                                color: COLORS.DARK_GREY,
+                                fontWeight: 300,
+                              }}
+                              display="flex"
+                              alignItems="center"
+                            >
+                              <Straight
+                                fontSize="small"
+                                sx={{
+                                  color: COLORS.LIGHT_BLUE_COLOR,
+                                  transform:
+                                    item.weight <= item.newWeight
+                                      ? "rotate(0deg)"
+                                      : "rotate(180deg)",
+                                }}
+                              />
+                              {item.weight <= item.newWeight ? "In" : "De"}
+                              creased to
+                            </Typography>
+
+                            <Typography
+                              variant="caption"
+                              lineHeight={1.15}
+                              sx={{ color: COLORS.DARK_GREY }}
+                            >
+                              Wt: {item.newWeight}
+                            </Typography>
+                          </>
+                        ) : null}
+                      </Stack>
+                    ) : null}
                   </Stack>
                 ))}
                 {activity?.general_message && (

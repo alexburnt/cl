@@ -18,6 +18,7 @@ import OrderDetails from "@/components/OrderDetails";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import SalesOrderTable from "@/components/SalesOrderTable";
 import { useAppContext } from "@/app/hooks/useAppContext";
+import DeliveryNotes from "@/components/DeliveryNotes";
 
 const VerificationPage = () => {
   const router = useRouter();
@@ -35,6 +36,7 @@ const VerificationPage = () => {
     isLoading: orderLoading,
     isFetching: orderFetching,
     isSuccess: orderSuccess,
+    refetch: refetchOrder,
   } = useSalesOrder(params.id as string);
 
   const disableConfirmButton = useMemo(
@@ -51,8 +53,9 @@ const VerificationPage = () => {
       { id: params.id as string, body: salesOrder },
       {
         onSuccess: ({ display_message }) => {
+          dispatch({ type: "SET_SALES_ORDER_PRISTINE", payload: true });
           toast.success(display_message);
-          router.push(`/orders?${queryParams}`);
+          refetchOrder();
         },
         onError: (error) => {
           toast.error(
@@ -85,7 +88,7 @@ const VerificationPage = () => {
           dispatch({ type: "SET_SALES_ORDER", payload: order?.data });
       }
     }
-  }, [orderSuccess]);
+  }, [orderSuccess, order]);
   return (
     <>
       <OrdersHeader
@@ -144,16 +147,34 @@ const VerificationPage = () => {
                   isLoading={orderLoading || orderFetching}
                 />
 
-                {!!salesOrder?.delivery_notes && (
-                  <Typography
-                    variant="body2"
-                    fontStyle="italic"
-                    sx={{ mt: 2, color: (theme) => theme.palette.success.main }}
-                  >
-                    Delivery Notes: {salesOrder?.delivery_notes}
-                  </Typography>
-                )}
+                <DeliveryNotes />
                 <PriceDetails isLoading={orderLoading} />
+                {!disableConfirmButton && (
+                  <Stack
+                    direction={"row"}
+                    justifyContent={"flex-end"}
+                    gap={1}
+                    alignItems={"center"}
+                    className="shadow-md rounded-lg border border-gray-100"
+                    sx={{
+                      position: "sticky",
+                      bottom: 0,
+                      backgroundColor: "white",
+                      width: "100%",
+                      p: 1,
+                    }}
+                  >
+                    <Button
+                      variant="solid"
+                      size="md"
+                      className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+                      onPress={handleConfirm}
+                      isLoading={confirmingOrder}
+                    >
+                      Confirm Order
+                    </Button>
+                  </Stack>
+                )}
               </Stack>
             </Stack>
             <ModalDialog open={isOpen} onClose={onClose}>
@@ -166,32 +187,6 @@ const VerificationPage = () => {
             </ModalDialog>
           </Stack>
         )}
-      {!disableConfirmButton && (
-        <Stack
-          direction={"row"}
-          justifyContent={"flex-end"}
-          gap={1}
-          alignItems={"center"}
-          className="shadow-md rounded-lg border border-gray-100"
-          sx={{
-            position: "sticky",
-            bottom: 0,
-            backgroundColor: "white",
-            width: "100%",
-            p: 1,
-          }}
-        >
-          <Button
-            variant="solid"
-            size="md"
-            className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-            onPress={handleConfirm}
-            isLoading={confirmingOrder}
-          >
-            Confirm Order
-          </Button>
-        </Stack>
-      )}
     </>
   );
 };

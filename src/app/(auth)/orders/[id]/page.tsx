@@ -1,6 +1,6 @@
 "use client";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState, useMemo } from "react";
 import PriceDetails from "@/components/PriceDetails";
 import { useConfirmSalesOrder, useSalesOrder } from "@/app/api";
@@ -17,12 +17,10 @@ import { Add } from "@mui/icons-material";
 import SalesOrderTable from "@/components/SalesOrderTable";
 import { Button } from "@heroui/button";
 import { toast } from "sonner";
-
+import DeliveryNotes from "@/components/DeliveryNotes";
 const OrderPage = () => {
   const params = useParams();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const queryParams = new URLSearchParams(searchParams.toString());
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [{ salesOrder, isSalesOrderPristine }, dispatch] = useAppContext();
   const [docCompare, setDocCompare] = useState<boolean>(true);
@@ -32,7 +30,7 @@ const OrderPage = () => {
 
   // Memoize the sales order data to prevent rerendering on order ID change
   const salesOrderId = useMemo(() => params.id as string, [params.id]);
-  const { data, isLoading, isFetching, isSuccess } =
+  const { data, isLoading, isFetching, isSuccess, refetch } =
     useSalesOrder(salesOrderId);
 
   const handleAddNewItem = () => {
@@ -43,8 +41,17 @@ const OrderPage = () => {
   };
   useEffect(() => {
     if (isSuccess) {
-      setInputDetails(data?.data?.input_details);
-      dispatch({ type: "SET_SALES_ORDER", payload: data?.data });
+      if (
+        data?.data?.status === "LOGGED" ||
+        data?.data?.status === "CANCELLED"
+      ) {
+        setInputDetails(data?.data?.input_details);
+        dispatch({ type: "SET_SALES_ORDER", payload: data?.data });
+      } else if (data?.data?.status === "VALIDATION_NEEDED") {
+        router.push(`/orders/${data?.data?.id}/validate`);
+      } else if (data?.data?.status === "FAILED") {
+        router.push(`/orders/${data?.data?.id}/failed`);
+      }
     }
   }, [isSuccess, data]);
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =
@@ -55,7 +62,8 @@ const OrderPage = () => {
       {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
-          router.push(`/orders?${queryParams}`);
+          dispatch({ type: "SET_SALES_ORDER_PRISTINE", payload: true });
+          refetch();
         },
         onError: (error) => {
           toast.error(
@@ -164,17 +172,35 @@ const OrderPage = () => {
               isCompact={docCompare}
               isLoading={isLoading || isFetching}
             />
-            {!!salesOrder?.delivery_notes && (
-              <Typography
-                variant="body2"
-                fontStyle="italic"
-                sx={{ mt: 2, color: (theme) => theme.palette.success.main }}
-              >
-                Delivery Notes: {salesOrder?.delivery_notes}
-              </Typography>
-            )}
+            <DeliveryNotes />
             {/* Price details */}
             <PriceDetails isLoading={isLoading} />
+            {!isSalesOrderPristine && (
+              <Stack
+                direction={"row"}
+                justifyContent={"flex-end"}
+                gap={1}
+                alignItems={"center"}
+                className="shadow-md rounded-lg border border-gray-100"
+                sx={{
+                  position: "sticky",
+                  bottom: 0,
+                  backgroundColor: "white",
+                  width: "100%",
+                  p: 1,
+                }}
+              >
+                <Button
+                  variant="solid"
+                  size="md"
+                  className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+                  onPress={handleConfirm}
+                  isLoading={confirmingOrder}
+                >
+                  Save & update
+                </Button>
+              </Stack>
+            )}
           </Stack>
         </Stack>
         <ModalDialog open={isOpen} onClose={onClose}>
@@ -186,32 +212,6 @@ const OrderPage = () => {
           />
         </ModalDialog>
       </Stack>
-      {!isSalesOrderPristine && (
-        <Stack
-          direction={"row"}
-          justifyContent={"flex-end"}
-          gap={1}
-          alignItems={"center"}
-          className="shadow-md rounded-lg border border-gray-100"
-          sx={{
-            position: "sticky",
-            bottom: 0,
-            backgroundColor: "white",
-            width: "100%",
-            p: 1,
-          }}
-        >
-          <Button
-            variant="solid"
-            size="md"
-            className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-            onPress={handleConfirm}
-            isLoading={confirmingOrder}
-          >
-            Save & update
-          </Button>
-        </Stack>
-      )}
     </>
   );
 };

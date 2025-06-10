@@ -216,6 +216,7 @@ const ChangeCustomerDetails = ({
                                 "data-[hover=true]:bg-secondary-light",
                                 "data-[selectable=true]:focus:bg-secondary-light",
                               ],
+                              title: "whitespace-normal",
                             }}
                           >
                             {customer_shipping_address}

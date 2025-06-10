@@ -33,6 +33,7 @@ import {
 import { ModalDialog } from "../Modals/ModalDialog";
 import Check from "@mui/icons-material/Check";
 import { motion } from "framer-motion";
+import { useLogo } from "@/app/api";
 
 const drawerWidth = 220;
 const openedMixin = (theme: Theme): CSSObject => ({
@@ -122,11 +123,13 @@ const Sidebar: React.FC = () => {
   const [
     {
       user: { first_name, tenants },
-      activeCompany: { user_role: role, tenant_id, company_name, company_logo },
+      activeCompany: { user_role: role, tenant_id, company_name },
+      logo,
     },
     dispatch,
   ] = useAppContext();
 
+  const { data: logoData, refetch: refetchLogo } = useLogo();
   const handleOptionClick = (path: string) => {
     router.push(path);
   };
@@ -155,6 +158,14 @@ const Sidebar: React.FC = () => {
       dispatch({ type: "SWITCHING_COMPANY" });
     }
   };
+  useEffect(() => {
+    refetchLogo();
+  }, [tenant_id]);
+  useEffect(() => {
+    if (logoData) {
+      dispatch({ type: "UPDATE_LOGO", payload: logoData.data });
+    }
+  }, [logoData]);
 
   const renderMenuItem = (item: MenuItem) =>
     hover ? (
@@ -293,8 +304,8 @@ const Sidebar: React.FC = () => {
           >
             <Box
               component="img"
-              src={company_logo || `/images/company.png`}
-              className="m-2"
+              src={logo || `/images/company.png`}
+              className="m-2 rounded-full"
               sx={{ objectFit: "contain", width: 32, height: 32 }}
             />
           </Box>
