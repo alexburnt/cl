@@ -42,8 +42,9 @@ const VerificationPage = () => {
   const disableConfirmButton = useMemo(
     () =>
       !orderSuccess ||
-      salesOrder.line_items?.some((item) => item.validation_needed),
-    [salesOrder.line_items, orderSuccess]
+      salesOrder.line_items?.some((item) => item.validation_needed) ||
+      !!salesOrder?.missingItems?.length,
+    [salesOrder.line_items, orderSuccess, salesOrder?.missingItems]
   );
 
   const { mutate: confirmSalesOrder, isPending: confirmingOrder } =

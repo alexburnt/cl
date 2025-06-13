@@ -27,14 +27,24 @@ const useSalesOrderActions = () => {
     };
   };
 
-  const onAddSuccessAction = (item: any) => {
+  const onAddSuccessAction = (item: any, missingItemId?: string) => {
     const items = [
       ...(salesOrder?.line_items || []),
-      { ...item, item_index: (salesOrder?.line_items || []).length + 1 || 1 },
+      {
+        ...item,
+        item_index:
+          item?.item_index || (salesOrder?.line_items || []).length + 1 || 1,
+      },
     ];
     dispatch({
       type: "UPDATE_SALES_ORDER",
-      payload: { line_items: items, price_details: updatePriceDetails(items) },
+      payload: {
+        line_items: items,
+        price_details: updatePriceDetails(items),
+        missingItems: missingItemId
+          ? salesOrder?.missingItems?.filter((it) => it.id !== missingItemId)
+          : salesOrder?.missingItems,
+      },
     });
   };
 

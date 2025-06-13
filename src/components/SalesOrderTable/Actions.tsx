@@ -18,8 +18,12 @@ const SalesOrderActions = ({ row }: { row: any }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [modalMode, setModalMode] = useState<"edit" | "delete">();
   const [editItem, setEditItem] = useState<SalesOrder["line_items"][number]>();
-  const { markAsValidated, onEditSuccessAction, onDeleteSuccessAction } =
-    useSalesOrderActions();
+  const {
+    markAsValidated,
+    onEditSuccessAction,
+    onDeleteSuccessAction,
+    onAddSuccessAction,
+  } = useSalesOrderActions();
   return (
     <>
       <Stack
@@ -54,7 +58,7 @@ const SalesOrderActions = ({ row }: { row: any }) => {
           size="sm"
           radius="full"
           onPress={() => {
-            setEditItem(row);
+            setEditItem((row as any)?.missingItemId ? null : row);
             setModalMode("edit");
             onOpen();
           }}
@@ -94,7 +98,11 @@ const SalesOrderActions = ({ row }: { row: any }) => {
               customerId: salesOrder?.customer_id || "",
               salesOrderId: params.id as string,
             }}
-            onAction={onEditSuccessAction}
+            onAction={(result) =>
+              row.missingItemId
+                ? onAddSuccessAction(result, row.missingItemId)
+                : onEditSuccessAction(result)
+            }
           />
         ) : modalMode === "delete" ? (
           <DeleteLineItem

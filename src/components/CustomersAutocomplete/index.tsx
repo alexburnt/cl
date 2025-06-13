@@ -56,17 +56,17 @@ const CustomersAutocomplete = ({ props }: ICustomerAutocomplete) => {
       items={customers?.data || []}
       onInputChange={setSearch}
       isLoading={isFetching}
-      {...props}
       onSelectionChange={(e) => {
         props?.onChangeWithFullCustomerDetails?.(
           customers?.data?.find((cust) => cust.id === e)
         );
         props?.onSelectionChange?.(e);
       }}
+      itemHeight={52}
     >
       {(customer: Customer) => (
         <AutocompleteItem key={customer.id} textValue={customer.name}>
-          <Stack flex={1} alignItems="flex-start" minHeight={40}>
+          <Stack flex={1} alignItems="flex-start">
             <Typography variant="body2">{customer.name}</Typography>
             <Typography variant="caption" sx={{ color: COLORS.GREY_TEXT }}>
               {customer.name_with_account_number}

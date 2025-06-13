@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import Typography from "@mui/material/Typography";
 import { COLORS } from "@/app/Theme";
 import Stack from "@mui/material/Stack";
-import { SalesOrder } from "@/app/types";
+import { SalesOrder, SalesOrderItem } from "@/app/types";
 import { useHelpers } from "@/app/hooks/useHelpers";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { Circle } from "@mui/icons-material";
@@ -17,6 +17,7 @@ import TableHead from "@mui/material/TableHead";
 import Row from "../Table/row";
 import Table from "@mui/material/Table";
 import useSalesOrderActions from "@/app/hooks/useSalesOrderActions";
+import { Skeleton } from "@mui/material";
 
 interface ISalesOrderTable {
   isLoading: boolean;
@@ -92,9 +93,13 @@ const SalesOrderTable = ({
             ) : (
               ""
             )}
-            <Typography variant="body2" sx={{ wordBreak: "break-all" }}>
-              {row.description}
-            </Typography>
+            {(row as any)?.missingItemId ? (
+              <Skeleton variant="text" width="90%" />
+            ) : (
+              <Typography variant="body2" sx={{ wordBreak: "break-all" }}>
+                {row.description}
+              </Typography>
+            )}
           </Stack>
           {row?.input_text && (
             <Typography
@@ -127,7 +132,7 @@ const SalesOrderTable = ({
               Item prep: {row.special_notes}
             </Typography>
           )}
-          {row.validation_needed ? (
+          {row.validation_needed || (row as any)?.missingItemId ? (
             <Typography
               variant="caption"
               className="text-right pr-20"
@@ -160,12 +165,17 @@ const SalesOrderTable = ({
       styles: {
         textAlign: "center",
       },
-      renderCell: ({ row }: { row: any }) => (
-        <Typography variant="body2" fontWeight={500}>
-          {currency}
-          {formatDecimal(row.price)}
-        </Typography>
-      ),
+      renderCell: ({ row }: { row: any }) => {
+        const value = formatDecimal(row.price);
+        return value ? (
+          <Typography variant="body2" fontWeight={500}>
+            {currency}
+            {value}
+          </Typography>
+        ) : (
+          <></>
+        );
+      },
     },
     {
       field: "quantity",
@@ -229,20 +239,25 @@ const SalesOrderTable = ({
       styles: {
         textAlign: "center",
       },
-      renderCell: ({ row }: { row: any }) => (
-        <Typography
-          variant="body2"
-          fontWeight={500}
-          textTransform={"capitalize"}
-          display={"flex"}
-          alignItems={"center"}
-          justifyContent={"center"}
-          height={"100%"}
-        >
-          {currency}
-          {formatDecimal(row?.total)}
-        </Typography>
-      ),
+      renderCell: ({ row }: { row: any }) => {
+        const value = formatDecimal(row.total);
+        return value ? (
+          <Typography
+            variant="body2"
+            fontWeight={500}
+            textTransform={"capitalize"}
+            display={"flex"}
+            alignItems={"center"}
+            justifyContent={"center"}
+            height={"100%"}
+          >
+            {currency}
+            {formatDecimal(row?.total)}
+          </Typography>
+        ) : (
+          <></>
+        );
+      },
     },
     ...(salesOrder?.status !== "CANCELLED"
       ? [
@@ -342,16 +357,34 @@ const SalesOrderTable = ({
                   </TableCell>
                 </TableRow>
               ) : (
-                salesOrder?.line_items?.map((row, i, arr) => (
-                  <Row
-                    row={row}
-                    rowIndex={i}
-                    headers={tableHeaders}
-                    lastItem={i === arr.length - 1}
-                    fontVariant={"body2"}
-                    key={row?.item_id}
-                  />
-                ))
+                [
+                  ...salesOrder?.line_items,
+                  ...(salesOrder?.missingItems || []),
+                ]?.map((row, i, arr) =>
+                  (row as any)?.item_id ? (
+                    <Row
+                      row={row}
+                      rowIndex={i}
+                      headers={tableHeaders}
+                      lastItem={i === arr.length - 1}
+                      fontVariant={"body2"}
+                      key={(row as SalesOrderItem)?.item_id}
+                    />
+                  ) : (
+                    <Row
+                      row={{
+                        input_text: (row as any)?.name,
+                        missingItemId: (row as any)?.id,
+                        validation_reason: "Item not found",
+                      }}
+                      rowIndex={i}
+                      headers={tableHeaders}
+                      lastItem={i === arr.length - 1}
+                      fontVariant={"body2"}
+                      key={(row as any)?.id}
+                    />
+                  )
+                )
               )}
               <AnimatePresence>
                 {openAddNewItem && !!onCloseAddNewItem && (
@@ -374,22 +407,6 @@ const SalesOrderTable = ({
             </TableBody>
           </Table>
         </TableContainer>
-        {/* Items not found */}
-        {!!salesOrder?.missingItems?.length && (
-          <Stack gap={2} p={2} className="border rounded-large mt-5 shadow-lg">
-            <Typography variant="body1">Items not found</Typography>
-            {salesOrder?.missingItems?.map(({ id, name }) => (
-              <AddNewItem
-                key={id}
-                handleNewItem={(item) => onMissingItemsSuccessAction(id, item)}
-                handleClose={() => {}}
-                missingItemId={id}
-                inputItem={name}
-                validateReason="Item not found"
-              />
-            ))}
-          </Stack>
-        )}
       </Stack>
     </>
   );

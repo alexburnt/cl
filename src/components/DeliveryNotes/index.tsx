@@ -96,7 +96,7 @@ const DeliveryNotes = () => {
             position: "relative",
             gap: 1,
             display: "flex",
-            alignItems: "center",
+            alignItems: "flex-start",
             borderRadius: 2,
             mt: 2,
             ml: 1,
@@ -115,7 +115,7 @@ const DeliveryNotes = () => {
             <Box
               component="img"
               className="min-w-6 w-6 min-h-6 h-6 transition-all duration-100"
-              src={`/images/activity/delivery_notes.png`}
+              src={`/images/delivery_notes.png`}
               sx={{ objectFit: "contain" }}
             />
           </Box>
@@ -154,7 +154,7 @@ const DeliveryNotes = () => {
             <Box
               component="img"
               className="min-w-6 w-6 min-h-6 h-6"
-              src={`/images/activity/delivery_notes.png`}
+              src={`/images/delivery_notes.png`}
               sx={{ objectFit: "contain" }}
             />
             <Typography variant="body2" fontStyle="italic">
