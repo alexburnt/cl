@@ -44,6 +44,7 @@ const iconsMeta = {
   PURCHASE_ORDER_NUMBER_UPDATED: {
     icon: "/images/activity/purchase_order.png",
   },
+  ORDER_CONFIRMED: { icon: "/images/activity/order_confirmed.png" },
 };
 const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
   const { data, isFetching } = useActivities(salesOrderId);
@@ -56,7 +57,7 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
       >
         Activity Log
       </Typography>
-      <Stack sx={{ overflowY: "auto" }}>
+      <Stack sx={{ overflowY: "auto", paddingRight: 1.5 }}>
         <Timeline
           sx={{
             px: 0,
@@ -101,6 +102,7 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
                   alignItems="center"
                   justifyContent="space-between"
                   gap={1}
+                  whiteSpace="pre-wrap"
                 >
                   <Typography
                     variant="caption"

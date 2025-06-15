@@ -752,7 +752,11 @@ export const useCustomerConfirm = () => {
   });
 };
 // get customer items
-export const useCustomerItems = (customerId: string, search: string) => {
+export const useCustomerItems = (
+  customerId: string,
+  search: string,
+  pricing: boolean = false
+) => {
   return useQuery<IResponse<CustomerItems[]>>({
     queryKey: ["customerItems", customerId],
     queryFn: () =>
@@ -762,7 +766,7 @@ export const useCustomerItems = (customerId: string, search: string) => {
           CUSTOMERS +
           `/${customerId}` +
           ITEMS +
-          `?search=${search}`
+          `?search=${search}&pricing=${pricing}`
       ),
     refetchOnWindowFocus: false,
     enabled: false,
