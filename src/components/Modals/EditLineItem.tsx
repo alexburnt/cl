@@ -47,7 +47,7 @@ const EditLineItem = ({
   onClose,
 }: EditItemProps) => {
   const [search, setSearch] = useState("");
-  const [customerPriceBook, setCustomerPriceBook] = useState(false);
+  const [customerPriceBook, setCustomerPriceBook] = useState(true);
   const [debouncedValue, setDebouncedValue] = useState("");
   const [
     {
@@ -177,13 +177,13 @@ const EditLineItem = ({
     <ModalContent>
       {(onClose) => (
         <>
-          <ModalHeader className="flex items-center gap-1">
+          <ModalHeader className="flex items-center gap-1 pb-2">
             Update Item
           </ModalHeader>
           <ModalBody>
             <Stack gap={2}>
               <Stack>
-                <Box display="flex" justifyContent="flex-end">
+                <Box display="flex" justifyContent="flex-end" mb={1}>
                   <FormControlLabel
                     sx={{
                       mr: 0,
@@ -223,6 +223,9 @@ const EditLineItem = ({
                     option?.id === value?.id
                   }
                   value={salesOrder as any}
+                  onBlur={() => {
+                    setDebouncedValue(salesOrder ? salesOrder.name : "");
+                  }}
                   renderInput={(params) => (
                     <TextField
                       {...params}
@@ -244,9 +247,12 @@ const EditLineItem = ({
                   )}
                   renderOption={(props, option) => (
                     <Box component="li" {...props} key={option.id}>
-                      <Stack direction="row" gap={0.5}>
+                      <Stack direction="row" alignItems="flex-start" gap={0.5}>
                         {customerPriceBook && (
-                          <Bookmark fontSize="small" color="info" />
+                          <Bookmark
+                            sx={{ fontSize: 14, mt: 0.5 }}
+                            color="info"
+                          />
                         )}
                         <Stack flex={1} alignItems="flex-start">
                           <Typography variant="body2">{option.name}</Typography>
