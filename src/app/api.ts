@@ -26,7 +26,7 @@ const apiFetch = async (endpoint: string, options?: any) => {
     delete headers["Content-Type"];
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}${endpoint}`,
+      `http://localhost:8080${endpoint}`,
       {
         method,
         headers,
@@ -755,21 +755,19 @@ export const useCustomerConfirm = () => {
 export const useCustomerItems = (
   customerId: string,
   search: string,
-  pricing: boolean = false
+  pricing: boolean = false,
+  shippingAddressId: string
 ) => {
   return useQuery<IResponse<CustomerItems[]>>({
-    queryKey: ["customerItems", customerId],
-    queryFn: () =>
-      getData(
-        VERSION1 +
-          COMPANY +
-          CUSTOMERS +
-          `/${customerId}` +
-          ITEMS +
-          `?search=${search}&pricing=${pricing}`
-      ),
+    queryKey: ["customerItems", customerId, shippingAddressId],
+    queryFn: () => {
+      const baseUrl = VERSION1 + COMPANY + CUSTOMERS + `/${customerId}`;
+      const itemsUrl = `${baseUrl}/${shippingAddressId}${ITEMS}`;
+      
+      return getData(`${itemsUrl}?search=${search}&pricing=${pricing}`);
+    },
     refetchOnWindowFocus: false,
-    enabled: false,
+    enabled: !!shippingAddressId && shippingAddressId.length > 0,
   });
 };
 

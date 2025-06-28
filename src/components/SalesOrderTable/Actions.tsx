@@ -97,6 +97,7 @@ const SalesOrderActions = ({ row }: { row: any }) => {
               data: editItem,
               customerId: salesOrder?.customer_id || "",
               salesOrderId: params.id as string,
+              shippingAddressId: salesOrder?.shipping_address_id || "",
             }}
             onAction={(result) =>
               row.missingItemId

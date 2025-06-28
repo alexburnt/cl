@@ -48,7 +48,8 @@ const AddNewItem = ({
   } = useCustomerItems(
     salesOrder.customer_id || "",
     encodeURIComponent(debouncedValue),
-    customerPriceBook
+    customerPriceBook,
+    salesOrder.shipping_address_id || ""
   );
   let timer: NodeJS.Timeout | undefined;
 

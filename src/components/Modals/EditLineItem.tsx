@@ -32,6 +32,7 @@ import { Bookmark } from "@mui/icons-material";
 interface EditItemProps {
   customerId: string;
   salesOrderId: string;
+  shippingAddressId: string;
   data?: SalesOrder["line_items"][number];
   onClose: () => void;
   onAction?: (
@@ -42,6 +43,7 @@ interface EditItemProps {
 const EditLineItem = ({
   customerId,
   salesOrderId,
+  shippingAddressId,
   data,
   onAction,
   onClose,
@@ -91,7 +93,8 @@ const EditLineItem = ({
   } = useCustomerItems(
     customerId,
     encodeURIComponent(debouncedValue),
-    customerPriceBook
+    customerPriceBook,
+    shippingAddressId
   );
   let timer: NodeJS.Timeout | undefined;
 
