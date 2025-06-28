@@ -26,7 +26,7 @@ const apiFetch = async (endpoint: string, options?: any) => {
     delete headers["Content-Type"];
   try {
     const response = await fetch(
-      `http://localhost:8080${endpoint}`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}${endpoint}`,
       {
         method,
         headers,
