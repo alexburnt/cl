@@ -37,6 +37,9 @@ type MaxHeaderType = {
 };
 // Define the type for the array of headers
 type MaxHeadersType = MaxHeaderType[];
+type CombinedItem =
+  | SalesOrder["line_items"][number]
+  | SalesOrder["missingItems"][number];
 
 const SalesOrderTable = ({
   openAddNewItem,
@@ -44,6 +47,7 @@ const SalesOrderTable = ({
   isLoading,
   isCompact,
 }: ISalesOrderTable) => {
+  const [tableData, setTableData] = useState<CombinedItem[]>();
   const { formatDecimal } = useHelpers();
   const { onAddSuccessAction, onMissingItemsSuccessAction } =
     useSalesOrderActions();
@@ -286,7 +290,13 @@ const SalesOrderTable = ({
     (v) => v.field !== "total" && v.field !== "price"
   );
   useEffect(() => {
-    if (!!salesOrder?.id) setTableHeaders(isCompact ? minHeaders : maxHeaders);
+    if (!!salesOrder?.id) {
+      setTableHeaders(isCompact ? minHeaders : maxHeaders);
+      setTableData([
+        ...(salesOrder?.line_items || []),
+        ...(salesOrder?.missingItems || []),
+      ]);
+    }
   }, [isCompact, salesOrder]);
 
   return (
@@ -338,7 +348,7 @@ const SalesOrderTable = ({
               </TableRow>
             </TableHead>
             <TableBody>
-              {!salesOrder?.line_items?.length ? (
+              {!tableData?.length ? (
                 <TableRow>
                   <TableCell
                     colSpan={tableHeaders?.length}
@@ -357,10 +367,7 @@ const SalesOrderTable = ({
                   </TableCell>
                 </TableRow>
               ) : (
-                [
-                  ...salesOrder?.line_items,
-                  ...(salesOrder?.missingItems || []),
-                ]?.map((row, i, arr) =>
+                tableData?.map((row, i, arr) =>
                   (row as any)?.item_id ? (
                     <Row
                       row={row}
