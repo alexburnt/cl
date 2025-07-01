@@ -8,20 +8,24 @@ import {
 import { useEffect } from "react";
 import { useDeleteSalesOrderItem, useSalesOrder } from "@/app/api";
 import { toast } from "sonner";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 interface DeleteItemProps {
   onClose: () => void;
   line_item_id: string;
   salesOrderId: string;
+  missingItemId: string;
   onAction?: (line_item_id: string) => void;
 }
 
 const DeleteLineItem = ({
   line_item_id,
   salesOrderId,
+  missingItemId,
   onAction,
   onClose,
 }: DeleteItemProps) => {
+  const [{ salesOrder }, dispatch] = useAppContext();
   const { refetch } = useSalesOrder(salesOrderId, false);
   const {
     mutate: deleteLineItem,
@@ -48,6 +52,16 @@ const DeleteLineItem = ({
           }
         );
   };
+  const handleDeleteMissingItem = () => {
+    dispatch({
+      type: "UPDATE_SALES_ORDER",
+      payload: {
+        missingItems: salesOrder.missingItems?.filter(
+          (item) => item.id !== missingItemId
+        ),
+      },
+    });
+  };
   useEffect(() => {
     if (deletedLineItem) {
       onClose();
@@ -65,7 +79,7 @@ const DeleteLineItem = ({
             </Button>
             <Button
               className="bg-red-400 text-white"
-              onPress={handleDelete}
+              onPress={missingItemId ? handleDeleteMissingItem : handleDelete}
               isLoading={deletingLineItem}
             >
               Yes, Delete
