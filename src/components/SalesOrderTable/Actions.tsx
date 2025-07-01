@@ -111,6 +111,7 @@ const SalesOrderActions = ({ row }: { row: any }) => {
               onClose,
               salesOrderId: params.id as string,
               line_item_id: editItem?.item_id || "",
+              missingItemId: row.missingItemId || "",
             }}
             onAction={onDeleteSuccessAction}
           />
