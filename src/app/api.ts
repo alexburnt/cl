@@ -752,20 +752,22 @@ export const useCustomerConfirm = () => {
   });
 };
 // get customer items
-export const useCustomerItems = (customerId: string, search: string) => {
+export const useCustomerItems = (
+  customerId: string,
+  search: string,
+  pricing: boolean = false,
+  shippingAddressId: string
+) => {
   return useQuery<IResponse<CustomerItems[]>>({
-    queryKey: ["customerItems", customerId],
-    queryFn: () =>
-      getData(
-        VERSION1 +
-          COMPANY +
-          CUSTOMERS +
-          `/${customerId}` +
-          ITEMS +
-          `?search=${search}`
-      ),
+    queryKey: ["customerItems", customerId, shippingAddressId],
+    queryFn: () => {
+      const baseUrl = VERSION1 + COMPANY + CUSTOMERS + `/${customerId}`;
+      const itemsUrl = `${baseUrl}/${shippingAddressId}${ITEMS}`;
+      
+      return getData(`${itemsUrl}?search=${search}&pricing=${pricing}`);
+    },
     refetchOnWindowFocus: false,
-    enabled: false,
+    enabled: !!shippingAddressId && shippingAddressId.length > 0,
   });
 };
 

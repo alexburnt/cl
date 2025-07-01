@@ -12,6 +12,7 @@ import Box from "@mui/material/Box";
 import { Straight } from "@mui/icons-material";
 import { useActivities } from "@/app/api";
 import { Loader } from "../Loader";
+import { alpha } from "@mui/material";
 
 const iconsMeta = {
   ORDER_LOGGED: {
@@ -39,6 +40,11 @@ const iconsMeta = {
   },
   ORDER_VALIDATION_REQUIRED: { icon: "/images/activity/validation_needed.png" },
   ORDER_VERIFIED: { icon: "/icons/success.png" },
+  ORDER_SAVED_AND_UPDATED: { icon: "/images/activity/save_update.png" },
+  PURCHASE_ORDER_NUMBER_UPDATED: {
+    icon: "/images/activity/purchase_order.png",
+  },
+  ORDER_CONFIRMED: { icon: "/images/activity/order_confirmed.png" },
 };
 const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
   const { data, isFetching } = useActivities(salesOrderId);
@@ -51,7 +57,7 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
       >
         Activity Log
       </Typography>
-      <Stack sx={{ overflowY: "scroll" }}>
+      <Stack sx={{ overflowY: "auto", paddingRight: 1.5 }}>
         <Timeline
           sx={{
             px: 0,
@@ -89,22 +95,20 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
                   />
                 )}
               </TimelineSeparator>
-              <TimelineContent component={Stack} sx={{ py: 1.25, pr: 0 }}>
+              <TimelineContent component={Stack} sx={{ pr: 0, py: 1.25 }}>
                 {/* Activity type */}
-                <Stack direction="row" alignItems="center" gap={1}>
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  justifyContent="space-between"
+                  gap={1}
+                  whiteSpace="pre-wrap"
+                >
                   <Typography
                     variant="caption"
                     sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
                   >
                     {activity?.activity}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    fontWeight={300}
-                    fontStyle="italic"
-                    sx={{ color: COLORS.LIGHT_BLUE_COLOR }}
-                  >
-                    {activity?.user}
                   </Typography>
                   <Typography
                     variant="caption"
@@ -116,6 +120,16 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
                     }}
                   >
                     {activity?.activity_date_time}
+                  </Typography>
+                </Stack>
+                <Stack direction="row" alignItems="center" gap={1}>
+                  <Typography
+                    variant="caption"
+                    fontWeight={300}
+                    fontStyle="italic"
+                    sx={{ color: alpha(COLORS.BLUE_COLOR, 0.7) }}
+                  >
+                    {activity?.user}
                   </Typography>
                 </Stack>
                 {activity?.line_items?.map((item) => (
@@ -299,6 +313,7 @@ const Activity = ({ salesOrderId }: { salesOrderId: string }) => {
                     variant="caption"
                     fontWeight={300}
                     flex={1}
+                    my={1}
                     sx={{
                       color: COLORS.LIGHT_BLUE_COLOR,
                       whiteSpace: "normal",

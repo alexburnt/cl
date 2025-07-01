@@ -197,6 +197,7 @@ export interface SalesOrder {
     newly_added: boolean;
   })[];
   shipping_address: string;
+  shipping_address_id: string;
   input_details: InputDetails;
   failure_reason?: string;
   cancelled_reason?: string;

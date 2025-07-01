@@ -17,14 +17,22 @@ import {
   useUpdateSalesOrderItem,
 } from "@/app/api";
 import { useAppContext } from "@/app/hooks/useAppContext";
-import { Box, InputAdornment, Typography } from "@mui/material";
+import {
+  Box,
+  FormControlLabel,
+  InputAdornment,
+  Typography,
+} from "@mui/material";
 import { Spinner } from "@heroui/spinner";
 import { toast } from "sonner";
-import { COLORS } from "@/app/Theme";
+import { COLORS, theme } from "@/app/Theme";
+import Switch from "../Switch";
+import { Bookmark } from "@mui/icons-material";
 
 interface EditItemProps {
   customerId: string;
   salesOrderId: string;
+  shippingAddressId: string;
   data?: SalesOrder["line_items"][number];
   onClose: () => void;
   onAction?: (
@@ -35,11 +43,13 @@ interface EditItemProps {
 const EditLineItem = ({
   customerId,
   salesOrderId,
+  shippingAddressId,
   data,
   onAction,
   onClose,
 }: EditItemProps) => {
   const [search, setSearch] = useState("");
+  const [customerPriceBook, setCustomerPriceBook] = useState(true);
   const [debouncedValue, setDebouncedValue] = useState("");
   const [
     {
@@ -80,7 +90,12 @@ const EditLineItem = ({
     data: items,
     isFetching: itemsLoading,
     refetch: itemsRefetch,
-  } = useCustomerItems(customerId, encodeURIComponent(debouncedValue));
+  } = useCustomerItems(
+    customerId,
+    encodeURIComponent(debouncedValue),
+    customerPriceBook,
+    shippingAddressId
+  );
   let timer: NodeJS.Timeout | undefined;
 
   useEffect(() => {
@@ -165,68 +180,112 @@ const EditLineItem = ({
     <ModalContent>
       {(onClose) => (
         <>
-          <ModalHeader className="flex items-center gap-1">
+          <ModalHeader className="flex items-center gap-1 pb-2">
             Update Item
           </ModalHeader>
           <ModalBody>
             <Stack gap={2}>
-              <Autocomplete
-                size="small"
-                options={items?.data || []}
-                filterOptions={(x) => x}
-                getOptionLabel={(option) => option?.name}
-                isOptionEqualToValue={(option, value) =>
-                  option?.id === value?.id
-                }
-                value={salesOrder as any}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Item Description"
-                    size="small"
-                    onChange={(e) => setSearch(e.target.value)}
-                    InputProps={{
-                      ...params.InputProps,
-                      endAdornment: (
-                        <>
-                          {itemsLoading ? (
-                            <Spinner size="sm" color="current" />
-                          ) : null}
-                          {params.InputProps.endAdornment}
-                        </>
-                      ),
+              <Stack>
+                <Box display="flex" justifyContent="flex-end" mb={1}>
+                  <FormControlLabel
+                    sx={{
+                      mr: 0,
+                      gap: 1,
+                      "& .MuiTypography-root": {
+                        fontSize: 14,
+                        color: customerPriceBook
+                          ? COLORS.GREY_TEXT
+                          : COLORS.DARK_GREY,
+                      },
                     }}
+                    labelPlacement="start"
+                    control={
+                      <Switch
+                        size="small"
+                        checked={customerPriceBook}
+                        onChange={() => setCustomerPriceBook((prev) => !prev)}
+                        sx={{
+                          width: 24,
+                          height: 12,
+                          "& .MuiSwitch-thumb": {
+                            width: 8,
+                            height: 8,
+                          },
+                        }}
+                      />
+                    }
+                    label="Customer price book"
                   />
-                )}
-                renderOption={(props, option) => (
-                  <Box component="li" {...props} key={option.id}>
-                    <Stack flex={1} alignItems="flex-start">
-                      <Typography variant="body2">{option.name}</Typography>
-                      <Typography
-                        variant="caption"
-                        sx={{ color: COLORS.GREY_TEXT }}
-                      >
-                        {option.code}
-                      </Typography>
-                    </Stack>
-                  </Box>
-                )}
-                onChange={(_e, newValue) => {
-                  if (newValue) {
-                    setSalesOrder((prev) => ({
-                      ...prev,
-                      name: newValue.name,
-                      description: newValue.name,
-                      id: newValue.id,
-                      price: newValue?.price,
-                      uom: newValue.uom,
-                      code: newValue.code,
-                    }));
+                </Box>
+                <Autocomplete
+                  size="small"
+                  options={items?.data || []}
+                  filterOptions={(x) => x}
+                  getOptionLabel={(option) => option?.name}
+                  isOptionEqualToValue={(option, value) =>
+                    option?.id === value?.id
                   }
-                }}
-                disableClearable
-                loading={itemsLoading}
-              />
+                  value={salesOrder as any}
+                  onBlur={() => {
+                    setDebouncedValue(salesOrder ? salesOrder.name : "");
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Item Description"
+                      size="small"
+                      onChange={(e) => setSearch(e.target.value)}
+                      InputProps={{
+                        ...params.InputProps,
+                        endAdornment: (
+                          <>
+                            {itemsLoading ? (
+                              <Spinner size="sm" color="current" />
+                            ) : null}
+                            {params.InputProps.endAdornment}
+                          </>
+                        ),
+                      }}
+                    />
+                  )}
+                  renderOption={(props, option) => (
+                    <Box component="li" {...props} key={option.id}>
+                      <Stack direction="row" alignItems="flex-start" gap={0.5}>
+                        {customerPriceBook && (
+                          <Bookmark
+                            sx={{ fontSize: 14, mt: 0.5 }}
+                            color="info"
+                          />
+                        )}
+                        <Stack flex={1} alignItems="flex-start">
+                          <Typography variant="body2">{option.name}</Typography>
+                          <Typography
+                            variant="caption"
+                            sx={{ color: COLORS.GREY_TEXT }}
+                          >
+                            {option.code}
+                          </Typography>
+                        </Stack>
+                      </Stack>
+                    </Box>
+                  )}
+                  onChange={(_e, newValue) => {
+                    if (newValue) {
+                      setSalesOrder((prev) => ({
+                        ...prev,
+                        name: newValue.name,
+                        description: newValue.name,
+                        id: newValue.id,
+                        price: newValue?.price,
+                        uom: newValue.uom,
+                        code: newValue.code,
+                      }));
+                    }
+                  }}
+                  disableClearable
+                  loading={itemsLoading}
+                />
+              </Stack>
               <TextField
                 variant="outlined"
                 size="small"

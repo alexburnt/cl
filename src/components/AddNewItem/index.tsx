@@ -12,11 +12,14 @@ import { COLORS } from "@/app/Theme";
 import {
   Box,
   CircularProgress,
+  FormControlLabel,
   InputAdornment,
   Typography,
 } from "@mui/material";
 import { SalesOrderItem } from "@/app/types";
 import { useAppContext } from "@/app/hooks/useAppContext";
+import Switch from "../Switch";
+import { Bookmark } from "@mui/icons-material";
 
 interface AddNewItemProps {
   handleClose: () => void;
@@ -36,6 +39,7 @@ const AddNewItem = ({
   const [search, setSearch] = useState("");
   const [debouncedValue, setDebouncedValue] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [customerPriceBook, setCustomerPriceBook] = useState(true);
   const [{ salesOrder }, dispatch] = useAppContext();
   const {
     data: items,
@@ -43,7 +47,9 @@ const AddNewItem = ({
     refetch: itemsRefetch,
   } = useCustomerItems(
     salesOrder.customer_id || "",
-    encodeURIComponent(debouncedValue)
+    encodeURIComponent(debouncedValue),
+    customerPriceBook,
+    salesOrder.shipping_address_id || ""
   );
   let timer: NodeJS.Timeout | undefined;
 
@@ -60,7 +66,7 @@ const AddNewItem = ({
   }, [search]);
 
   useEffect(() => {
-    if (debouncedValue) itemsRefetch();
+    itemsRefetch();
   }, [debouncedValue]);
 
   const { mutate: deleteMissingItem, isPending: deletingMissingItem } =
@@ -108,6 +114,43 @@ const AddNewItem = ({
   return (
     <Stack>
       <Stack
+        direction={"row"}
+        justifyContent={"flex-start"}
+        alignItems={"center"}
+        gap={2}
+      >
+        <span className={`relative flex h-2 w-2`}></span>
+        <Box display="flex" justifyContent="flex-end" mb={2}>
+          <FormControlLabel
+            sx={{
+              mx: 0,
+              gap: 1,
+              "& .MuiTypography-root": {
+                fontSize: 12,
+                color: customerPriceBook ? COLORS.GREY_TEXT : COLORS.DARK_GREY,
+              },
+            }}
+            labelPlacement="start"
+            control={
+              <Switch
+                size="small"
+                checked={customerPriceBook}
+                onChange={() => setCustomerPriceBook((prev) => !prev)}
+                sx={{
+                  width: 24,
+                  height: 12,
+                  "& .MuiSwitch-thumb": {
+                    width: 8,
+                    height: 8,
+                  },
+                }}
+              />
+            }
+            label="Customer price book"
+          />
+        </Box>
+      </Stack>
+      <Stack
         ref={ref}
         direction={"row"}
         justifyContent={"space-between"}
@@ -142,13 +185,24 @@ const AddNewItem = ({
             flex: 1,
             fontSize: 12,
           }}
+          onBlur={() => {
+            setDebouncedValue(product ? product.description : "");
+          }}
           renderOption={(props, option) => (
             <Box component="li" {...props} key={option.id}>
-              <Stack flex={1} alignItems="flex-start">
-                <Typography variant="body2">{option.name}</Typography>
-                <Typography variant="caption" sx={{ color: COLORS.GREY_TEXT }}>
-                  {option.code}
-                </Typography>
+              <Stack direction="row" gap={0.5}>
+                {customerPriceBook && (
+                  <Bookmark sx={{ fontSize: 14, mt: 0.5 }} color="info" />
+                )}
+                <Stack flex={1} alignItems="flex-start">
+                  <Typography variant="body2">{option.name}</Typography>
+                  <Typography
+                    variant="caption"
+                    sx={{ color: COLORS.GREY_TEXT }}
+                  >
+                    {option.code}
+                  </Typography>
+                </Stack>
               </Stack>
             </Box>
           )}
