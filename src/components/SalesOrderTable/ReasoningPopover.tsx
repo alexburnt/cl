@@ -25,7 +25,7 @@ export const ReasoningPopover = ({
     if (anchorEl && reasoning) {
       let i = 0;
       const interval = setInterval(() => {
-        if (i < reasoning.length) {
+        if (i < reasoning?.length) {
           setTextIndex(i);
         } else {
           clearInterval(interval);
@@ -40,7 +40,7 @@ export const ReasoningPopover = ({
     }
   }, [anchorEl, reasoning]);
   useEffect(() => {
-    if (textIndex < reasoning.length) {
+    if (textIndex < reasoning?.length) {
       setDisplayedText((prev) => prev + reasoning[textIndex]);
     }
   }, [textIndex]);

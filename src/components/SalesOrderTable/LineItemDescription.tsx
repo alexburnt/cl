@@ -69,7 +69,7 @@ export const LineItemDescription = ({
             </IconButton>
           </motion.div>
         )}
-        <Stack direction="row" gap={1} alignItems="center">
+        <Stack direction="row" gap={1} flex={1} alignItems="center">
           {row.validation_needed && (
             <span className="relative flex h-2 w-2">
               <span
