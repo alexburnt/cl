@@ -17,7 +17,7 @@ import TableHead from "@mui/material/TableHead";
 import Row from "../Table/row";
 import Table from "@mui/material/Table";
 import useSalesOrderActions from "@/app/hooks/useSalesOrderActions";
-import { Skeleton } from "@mui/material";
+import { LineItemDescription } from "./LineItemDescription";
 
 interface ISalesOrderTable {
   isLoading: boolean;
@@ -81,73 +81,7 @@ const SalesOrderTable = ({
         fontSize: 14,
       },
       renderCell: ({ row }: { row: SalesOrder["line_items"][number] }) => (
-        <Stack>
-          <Stack direction="row" gap={1} alignItems="center">
-            {row.validation_needed ? (
-              <span className="relative flex h-2 w-2">
-                <span
-                  className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"
-                  style={{ backgroundColor: COLORS.ORANGE_COLOR }}
-                ></span>
-                <span
-                  className="relative inline-flex rounded-full h-2 w-2 bg-red-500"
-                  style={{ backgroundColor: COLORS.ORANGE_COLOR }}
-                ></span>
-              </span>
-            ) : (
-              ""
-            )}
-            {(row as any)?.missingItemId ? (
-              <Skeleton variant="text" width="90%" />
-            ) : (
-              <Typography variant="body2" sx={{ wordBreak: "break-all" }}>
-                {row.description}
-              </Typography>
-            )}
-          </Stack>
-          {row?.input_text && (
-            <Typography
-              variant="caption"
-              className="italic"
-              fontWeight={400}
-              color="GrayText"
-            >
-              Ordered: {row.input_text}
-            </Typography>
-          )}
-          {row?.newly_added && (
-            <Typography
-              variant="caption"
-              className="italic"
-              fontWeight={400}
-              color="GrayText"
-            >
-              Item added
-            </Typography>
-          )}
-
-          {!!row.special_notes && (
-            <Typography
-              variant="caption"
-              className="italic"
-              fontWeight={400}
-              sx={{ color: (theme) => theme.palette.success.main }}
-            >
-              Item prep: {row.special_notes}
-            </Typography>
-          )}
-          {row.validation_needed || (row as any)?.missingItemId ? (
-            <Typography
-              variant="caption"
-              className="text-right pr-20"
-              sx={{ color: COLORS.ORANGE_COLOR }}
-            >
-              {row.validation_reason}
-            </Typography>
-          ) : (
-            ""
-          )}
-        </Stack>
+        <LineItemDescription row={row} />
       ),
     },
     {

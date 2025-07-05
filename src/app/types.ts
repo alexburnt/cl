@@ -195,6 +195,7 @@ export interface SalesOrder {
     input_text: string;
     special_notes: string;
     newly_added: boolean;
+    reasoning: string;
   })[];
   shipping_address: string;
   shipping_address_id: string;
