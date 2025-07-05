@@ -4,6 +4,8 @@ import Typography from "@mui/material/Typography";
 import React from "react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import Box from "@mui/material/Box";
+import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
 export const ReasoningPopover = ({
   reasoning,
@@ -16,27 +18,32 @@ export const ReasoningPopover = ({
   anchorEl: HTMLButtonElement | null;
   handlePopoverClose: () => void;
 }) => {
-  const [displayedText, setDisplayedText] = useState(reasoning);
+  const [displayedText, setDisplayedText] = useState("");
+  const [textIndex, setTextIndex] = useState(0);
 
-  //   useEffect(() => {
-  //     if (anchorEl && reasoning) {
-  //       let i = 0;
-  //       const interval = setInterval(() => {
-  //         // console.log("Interval running", i, reasoning[i]);
-  //         setDisplayedText((prev) => {
-  //           console.log("Updating displayed text", prev, i, reasoning[i]);
-  //           return prev + reasoning[i];
-  //         });
-  //         i++;
-  //         if (i >= reasoning.length) clearInterval(interval);
-  //       }, 2000);
+  useEffect(() => {
+    if (anchorEl && reasoning) {
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i < reasoning.length) {
+          setTextIndex(i);
+        } else {
+          clearInterval(interval);
+        }
+        i++;
+      }, 20);
 
-  //       return () => {
-  //         clearInterval(interval);
-  //         setDisplayedText("");
-  //       };
-  //     }
-  //   }, [anchorEl, reasoning]);
+      return () => {
+        clearInterval(interval);
+        setDisplayedText("");
+      };
+    }
+  }, [anchorEl, reasoning]);
+  useEffect(() => {
+    if (textIndex < reasoning.length) {
+      setDisplayedText((prev) => prev + reasoning[textIndex]);
+    }
+  }, [textIndex]);
   return (
     <Popover
       open={isOpen}
@@ -67,14 +74,38 @@ export const ReasoningPopover = ({
         gap={1}
         sx={{ marginBottom: 1 }}
       >
-        <Image
-          src="/images/reason.png"
-          alt="Reason Logo"
-          width={16}
-          height={16}
-          style={{ objectFit: "contain" }}
-          priority
-        />
+        <Stack sx={{ position: "relative", width: 16, height: 16 }}>
+          <Image
+            src="/images/reason.png"
+            alt="Reason Logo"
+            width={16}
+            height={16}
+            style={{
+              display: "block",
+              objectFit: "contain",
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+            }}
+            priority
+          />
+          <Box>
+            <DotLottieReact
+              src="/lottie/glitter"
+              style={{
+                height: 24,
+                width: 24,
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+              }}
+              autoplay
+              loop
+            />
+          </Box>
+        </Stack>
         <Typography
           variant="body2"
           sx={{
