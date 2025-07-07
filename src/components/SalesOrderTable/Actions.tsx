@@ -11,6 +11,7 @@ import { EditLineItem } from "../Modals/EditLineItem";
 import { DeleteLineItem } from "../Modals/DeleteLineItem";
 import { useParams } from "next/navigation";
 import { useAppContext } from "@/app/hooks/useAppContext";
+import { Add } from "@mui/icons-material";
 
 const SalesOrderActions = ({ row }: { row: any }) => {
   const params = useParams();
@@ -63,7 +64,11 @@ const SalesOrderActions = ({ row }: { row: any }) => {
             onOpen();
           }}
         >
-          <Edit className="text-primary-main" fontSize="small" />
+          {(row as any)?.missingItemId ? (
+            <Add className="text-primary-main" fontSize="small" />
+          ) : (
+            <Edit className="text-primary-main" fontSize="small" />
+          )}
         </Button>
         <Button
           size="sm"
