@@ -1,6 +1,6 @@
 import React from "react";
-import Waves from "../waves";
-import styles from "../waves/styles.module.css";
+import Waves from "../../waves";
+import styles from "../../waves/styles.module.css";
 import Box from "@mui/material/Box";
 
 const RequestWhatsApp = () => {
