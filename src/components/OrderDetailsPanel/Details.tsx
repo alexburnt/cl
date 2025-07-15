@@ -23,12 +23,14 @@ const Details = () => {
   const [editedValue, setEditedValue] = useState({
     purchase_order_number: salesOrder.purchase_order_number || "",
     shipping_address: salesOrder.shipping_address,
-    delivery_date: parseDate(
-      format(
-        parse(salesOrder?.delivery_date || "", "dd/MM/yy", new Date()),
-        "yyyy-MM-dd"
-      )
-    ),
+    delivery_date: !!salesOrder?.delivery_date
+      ? parseDate(
+          format(
+            parse(salesOrder?.delivery_date, "dd/MM/yy", new Date()),
+            "yyyy-MM-dd"
+          )
+        )
+      : null,
   });
   const [editType, setEditType] = useState<
     "name" | "address" | "deliverydate" | "purchaseorder"
@@ -45,10 +47,9 @@ const Details = () => {
     setEditedValue((prevValue) => ({ ...prevValue, [name]: value }));
   };
   const handleSubmit = () => {
-    const date = format(
-      editedValue.delivery_date.toDate(getLocalTimeZone()),
-      "dd/MM/yy"
-    );
+    const date = !!editedValue.delivery_date
+      ? format(editedValue.delivery_date.toDate(getLocalTimeZone()), "dd/MM/yy")
+      : "";
     const shipping_address = customerAddress?.data?.find(
       (addr) =>
         addr.customer_shipping_address_id === editedValue.shipping_address

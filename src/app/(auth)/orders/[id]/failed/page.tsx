@@ -1,8 +1,8 @@
 "use client";
 import { Add } from "@mui/icons-material";
 import { Box, Collapse, IconButton, Stack, Typography } from "@mui/material";
-import { useParams, useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import React, { useEffect, useMemo, useState } from "react";
 import PriceDetails from "@/components/PriceDetails";
 import { useConfirmSalesOrder, useSalesOrder } from "@/app/api";
 import { Button } from "@heroui/button";
@@ -22,6 +22,8 @@ import DeliveryNotes from "@/components/DeliveryNotes";
 const VerificationPage = () => {
   const router = useRouter();
   const params = useParams();
+  const searchParams = useSearchParams();
+  const queryParams = new URLSearchParams(searchParams.toString());
   const [{ salesOrder, isSalesOrderPristine }, dispatch] = useAppContext();
   const [inputDetails, setInputDetails] =
     useState<SalesOrder["input_details"]>();
@@ -45,7 +47,7 @@ const VerificationPage = () => {
         onSuccess: ({ display_message }) => {
           toast.success(display_message);
           if (isSalesOrderPristine) {
-            router.push("/");
+            router.push("/orders?" + queryParams);
           } else {
             dispatch({ type: "SET_SALES_ORDER_PRISTINE", payload: true });
             refetchOrder();
@@ -82,6 +84,13 @@ const VerificationPage = () => {
       }
     }
   }, [orderSuccess, order]);
+  const disableConfirmButton = useMemo(
+    () =>
+      !orderSuccess ||
+      salesOrder.line_items?.some((item) => item.validation_needed) ||
+      !!salesOrder?.missingItems?.length,
+    [salesOrder.line_items, orderSuccess, salesOrder?.missingItems]
+  );
   return (
     <>
       <OrdersHeader
@@ -183,7 +192,7 @@ const VerificationPage = () => {
                     className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
                     onPress={handleConfirm}
                     isLoading={confirmingOrder}
-                    isDisabled={orderLoading || !salesOrder?.validated}
+                    isDisabled={orderLoading || disableConfirmButton}
                   >
                     Confirm
                   </Button>
@@ -210,7 +219,7 @@ const VerificationPage = () => {
                   className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
                   onPress={handleConfirm}
                   isLoading={confirmingOrder}
-                  isDisabled={orderLoading || !salesOrder?.validated}
+                  isDisabled={orderLoading || disableConfirmButton}
                 >
                   Reprocess order
                 </Button>
