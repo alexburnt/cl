@@ -7,6 +7,7 @@ import DeliveryDetails from "./deliveryDetails";
 import Team from "./team";
 import OrderEmails from "./orderEmails";
 import Integrations from "./integrations";
+import Profile from "./profile";
 import { settingsTabs } from "@/app/utils/constants";
 import { useAppContext } from "@/app/hooks/useAppContext";
 const Page = () => {
