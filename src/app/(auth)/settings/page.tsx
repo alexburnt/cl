@@ -1,8 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { Stack } from "@mui/material";
-import SettingsTabs from "@/components/SettingsTabs";
-import Profile from "./profile";
+import SettingsTabs from "@/components/Settings/SettingsTabs";
 import CompanyInfo from "./companyInfo";
 import DeliveryDetails from "./deliveryDetails";
 import Team from "./team";

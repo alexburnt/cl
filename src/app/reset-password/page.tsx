@@ -10,7 +10,7 @@ import React, { useState } from "react";
 import { COLORS } from "../Theme";
 import { useRouter } from "next/navigation";
 
-const page = () => {
+const Page = () => {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState(0);
   const [tabs] = useState(["Verify Email", "Enter Code", "New Password"]);
@@ -89,4 +89,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;
