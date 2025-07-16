@@ -4,6 +4,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Skeleton from "@mui/material/Skeleton";
 import React from "react";
+import Image from "next/image";
 
 interface UsageCardProps {
   ordersProcessed?: number;
@@ -26,9 +27,27 @@ const UsageCard = ({ ordersProcessed, tierLimit }: UsageCardProps) => {
       elevation={0}
     >
       <Stack gap={2}>
-        <Typography variant="body1" fontWeight={500}>
-          Usage
-        </Typography>
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="center"
+          gap={1}
+        >
+          <Typography variant="body1" fontWeight={500}>
+            Usage
+          </Typography>
+          <Image
+            src="/images/usage.png"
+            alt="Usage Logo"
+            width={16}
+            height={16}
+            style={{
+              objectFit: "contain",
+              margin: "4px 0",
+            }}
+            priority
+          />
+        </Stack>
         <Stack>
           <Stack direction="row" justifyContent="space-between" gap={3}>
             <Typography variant="caption">Tier Capacity</Typography>

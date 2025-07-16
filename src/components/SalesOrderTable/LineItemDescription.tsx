@@ -7,7 +7,7 @@ import Image from "next/image";
 import { COLORS } from "@/app/Theme";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
-import { ReasoningPopover } from "./ReasoningPopover";
+import { ReasoningPopover } from "../ReasoningPopover";
 
 export const LineItemDescription = ({
   row,

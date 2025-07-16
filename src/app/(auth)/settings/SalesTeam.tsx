@@ -66,7 +66,7 @@ const SalesTeamMember = ({
             size="sm"
             radius="full"
             className="border p-1 bg-transparent mr-2"
-            onClick={() => onOpen()}
+            onPress={() => onOpen()}
             isIconOnly
           >
             <Box

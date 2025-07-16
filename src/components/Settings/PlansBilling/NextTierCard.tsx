@@ -4,6 +4,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Skeleton from "@mui/material/Skeleton";
 import React from "react";
+import Image from "next/image";
 
 interface NextTierCardProps {
   name?: string;
@@ -35,7 +36,27 @@ const NextTierCard = ({ name, orders, price }: NextTierCardProps) => {
       }}
       elevation={0}
     >
-      <Typography variant="h6">Next Tier</Typography>
+      <Stack
+        direction="row"
+        justifyContent="space-between"
+        alignItems="center"
+        gap={1}
+      >
+        <Typography variant="body1" sx={{ color: "#FF5A5F" }}>
+          Next Tier
+        </Typography>
+        <Image
+          src="/images/next_tier.png"
+          alt="Next tier Logo"
+          width={18}
+          height={18}
+          style={{
+            objectFit: "contain",
+            margin: "4px 0",
+          }}
+          priority
+        />
+      </Stack>
       <Stack
         px={2}
         py={4}

@@ -233,3 +233,24 @@ export interface OrderDesk {
   order_desk_emails: { id: string; email: string }[];
   order_desk_phone: { id: string; type: string; phone: string }[];
 }
+export interface IPlansBilling {
+  ordersProcessed?: number;
+  tierLimit?: number;
+  currentTier?: {
+    name: string;
+    description?: string;
+    orders: number;
+    price: number;
+  };
+  nextTier?: {
+    name: string;
+    orders: number;
+    price: number;
+  };
+  baseTier?: {
+    name: string;
+    description?: string;
+    orders: number;
+    price: number;
+  };
+}

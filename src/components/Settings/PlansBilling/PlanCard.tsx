@@ -14,6 +14,7 @@ interface PlanCardProps {
   planDescription?: string;
   ordersProcessed?: number;
   totalCost?: number;
+  isBase?: boolean;
 }
 
 const PlanCard = ({
@@ -21,6 +22,7 @@ const PlanCard = ({
   planDescription,
   ordersProcessed,
   totalCost,
+  isBase = false,
 }: PlanCardProps) => {
   const { formatDecimal } = useHelpers();
   const [
@@ -34,7 +36,12 @@ const PlanCard = ({
 
   return (
     <Card
-      sx={{ height: 128, borderTop: "15px solid #F3F2FE", borderRadius: 4 }}
+      sx={{
+        height: 128,
+        borderTop: (theme) =>
+          `15px solid ${isBase ? theme.palette.primary.light : "#F3F2FE"}`,
+        borderRadius: 4,
+      }}
     >
       <Stack direction="row" p={2} alignItems="center" height="100%" gap={2}>
         <Box height="100%">
@@ -54,7 +61,7 @@ const PlanCard = ({
           <Stack gap={0.5} alignItems="flex-start">
             {planName ? (
               <Typography variant="body1" fontWeight={500}>
-                {planName}
+                {isBase ? "Base Plan" : "Current Plan"}
               </Typography>
             ) : (
               <Skeleton variant="text" width={120} height={24} />
@@ -66,7 +73,7 @@ const PlanCard = ({
             )}
             <Chip
               size="small"
-              label="Current Plan"
+              label={planName}
               sx={{ fontSize: 12, color: "#3A0BA7", fontWeight: 600 }}
             />
           </Stack>
@@ -83,7 +90,10 @@ const PlanCard = ({
         </Stack>
         <Stack sx={{ flex: 1, alignItems: "flex-end" }}>
           {totalCost !== undefined ? (
-            <Typography variant="h5" sx={{ color: "#390AA7", fontWeight: 600 }}>
+            <Typography
+              variant="h5"
+              sx={{ color: isBase ? "#333" : "#390AA7", fontWeight: 600 }}
+            >
               {currency}
               {formatDecimal(totalCost)}
             </Typography>

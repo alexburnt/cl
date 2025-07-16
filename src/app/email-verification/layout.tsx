@@ -33,7 +33,7 @@ export default function Layout({
           priority={true}
         />
       </Stack>
-      <Stack flex={1} alignItems={"center"} justifyContent={"center"}>
+      <Stack flex={1} justifyContent={"center"}>
         {children}
       </Stack>
       <Toaster position="top-right" />

@@ -18,6 +18,12 @@ const dummyData = {
     orders: 5000,
     price: 49,
   },
+  baseTier: {
+    name: "Starter",
+    description: "For individuals and freelancers",
+    orders: 1000,
+    price: 0,
+  },
 };
 
 const Account = () => {
@@ -38,12 +44,7 @@ const Account = () => {
       {activeTab === 0 ? (
         <Profile />
       ) : activeTab === 1 ? (
-        <PlansBilling
-          ordersProcessed={dummyData.ordersProcessed}
-          tierLimit={dummyData.tierLimit}
-          currentTier={dummyData.currentTier}
-          nextTier={dummyData.nextTier}
-        />
+        <PlansBilling />
       ) : null}
     </Stack>
   );
