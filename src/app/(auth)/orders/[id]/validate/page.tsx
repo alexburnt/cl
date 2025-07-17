@@ -101,7 +101,7 @@ const VerificationPage = () => {
       {!!salesOrder?.status &&
         Status[salesOrder?.status] === Status.VALIDATION_NEEDED && (
           <Stack>
-            {!salesOrder?.erp_reason && (
+            {!!salesOrder?.erp_reason && (
               <Typography
                 px={4}
                 color="error"

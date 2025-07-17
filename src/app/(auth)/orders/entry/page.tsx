@@ -1,10 +1,10 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Box, TextField, Typography, Stack, Divider } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { COLORS } from "@/app/Theme";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
-import { useCreateSalesOrder, useCustomersAddress } from "@/app/api";
+import { useCreateSalesOrder } from "@/app/api";
 import { Tabs, Tab } from "@heroui/tabs";
 import File from "@mui/icons-material/InsertDriveFile";
 import TextFields from "@mui/icons-material/Segment";
@@ -15,8 +15,8 @@ import { toast } from "sonner";
 import { getLocalTimeZone, parseDate } from "@internationalized/date";
 import { addDays, format } from "date-fns";
 import CustomersAutocomplete from "@/components/CustomersAutocomplete";
-import { Select, SelectItem } from "@heroui/select";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
+import ShippingAddress from "@/components/ShippingAddress";
 
 const OrderEntry: React.FC = () => {
   const router = useRouter();
@@ -29,12 +29,6 @@ const OrderEntry: React.FC = () => {
   const [deliveryDate, setDeliveryDate] = useState(
     parseDate(format(addDays(new Date(), 1), "yyyy-MM-dd"))
   );
-  const {
-    data: customerAddress,
-    refetch: getCustomerAddress,
-    isSuccess: addressSuccess,
-    isFetching: addressFetching,
-  } = useCustomersAddress(customer || "");
   const {
     mutate: createOrder,
     isPending: isCreatingOrder,
@@ -100,19 +94,6 @@ const OrderEntry: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (customer) {
-      setAddress("");
-      getCustomerAddress();
-    }
-  }, [customer]);
-  useEffect(() => {
-    if (addressSuccess) {
-      const value = customerAddress?.data;
-      if (value?.length === 1 && !!customer)
-        setAddress(value[0]?.customer_shipping_address_id);
-    }
-  }, [addressFetching, addressSuccess]);
   return (
     <>
       <Stack gap={2} sx={{ width: "600px", margin: "auto", mt: 5 }}>
@@ -138,32 +119,11 @@ const OrderEntry: React.FC = () => {
             />
           </Stack>
           {/* address */}
-          <Select
-            aria-label="status"
-            classNames={{ trigger: "bg-transparent border" }}
-            className="w-full flex-1"
-            placeholder="Address"
-            selectedKeys={[address || ""]}
-            onChange={(e) => setAddress(e.target.value)}
-            isLoading={addressFetching}
-          >
-            {customerAddress?.data?.map(
-              ({ customer_shipping_address, customer_shipping_address_id }) => (
-                <SelectItem
-                  key={customer_shipping_address_id}
-                  className="capitalize"
-                  classNames={{
-                    base: [
-                      "data-[hover=true]:bg-secondary-light",
-                      "data-[selectable=true]:focus:bg-secondary-light",
-                    ],
-                  }}
-                >
-                  {customer_shipping_address}
-                </SelectItem>
-              )
-            ) ?? []}
-          </Select>
+          <ShippingAddress
+            customerId={customer}
+            selectedKey={address}
+            onSelectionChange={(e: string) => setAddress(e)}
+          />
           <Tabs selectedKey={option} onSelectionChange={handleOptionChange}>
             <Tab
               value="file"
