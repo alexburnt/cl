@@ -120,6 +120,7 @@ const OrderEntry: React.FC = () => {
           </Stack>
           {/* address */}
           <ShippingAddress
+            label="Shipping Address"
             customerId={customer}
             selectedKey={address}
             onSelectionChange={(e: string) => setAddress(e)}

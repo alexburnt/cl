@@ -176,6 +176,7 @@ const ChangeCustomerDetails = ({
                         }))
                       }
                       selectedKey={address?.shipping_address_id}
+                      label="Shipping Address"
                     />
                   </>
                 )}

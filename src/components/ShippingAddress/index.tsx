@@ -15,6 +15,7 @@ const ShippingAddress = ({
     customer_shipping_address: string;
   }) => void;
   selectedKey?: string;
+  label?: string;
 }) => {
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [isSetDefaultValue, setIsSetDefaultValue] = useState<boolean>(false);
@@ -66,6 +67,7 @@ const ShippingAddress = ({
       listboxProps={{
         emptyContent: "No results found. Try different keyword.",
       }}
+      label={props?.label}
       aria-label="customer address autocomplete"
       items={addresses}
       isLoading={addressFetching}

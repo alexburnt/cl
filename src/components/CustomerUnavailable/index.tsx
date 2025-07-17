@@ -106,6 +106,7 @@ const CustomerUnavailable = ({
         customerId={customer}
         onSelectionChange={(e: string) => setAddress(e)}
         selectedKey={address}
+        label="Shipping Address"
       />
       <Stack
         direction={"row"}
