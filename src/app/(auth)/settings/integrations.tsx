@@ -1,4 +1,4 @@
-import IntegrationCards from "@/components/IntegrationCards";
+import IntegrationCards from "@/components/Settings/IntegrationCards";
 import {
   Stack,
   Typography,
@@ -282,7 +282,7 @@ const Integrations = () => {
 
   const ActiveIntegration = () => {
     return (
-      <Stack gap={2} maxWidth={"80%"} mx={"auto"}>
+      <Stack gap={2} maxWidth={"80%"} mx={"auto"} minWidth={760}>
         <Stack
           direction="row"
           justifyContent="flex-start"

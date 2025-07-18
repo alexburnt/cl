@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { COLORS } from "@/app/Theme";
@@ -13,8 +13,7 @@ import { TextField } from "@mui/material";
 import { DatePicker } from "@heroui/date-picker";
 import { getLocalTimeZone, parseDate } from "@internationalized/date";
 import { format, parse } from "date-fns";
-import { Select, SelectItem } from "@heroui/select";
-import { useCustomersAddress } from "@/app/api";
+import ShippingAddress from "../ShippingAddress";
 
 const Details = () => {
   const [{ salesOrder, isSalesOrderPristine }, dispatch] = useAppContext();
@@ -22,13 +21,16 @@ const Details = () => {
   const [isEdit, setIsEdit] = useState(false);
   const [editedValue, setEditedValue] = useState({
     purchase_order_number: salesOrder.purchase_order_number || "",
-    shipping_address: salesOrder.shipping_address,
-    delivery_date: parseDate(
-      format(
-        parse(salesOrder?.delivery_date || "", "dd/MM/yy", new Date()),
-        "yyyy-MM-dd"
-      )
-    ),
+    shipping_address_id: salesOrder.shipping_address_id,
+    shipping_address: salesOrder.shipping_address || "",
+    delivery_date: !!salesOrder?.delivery_date
+      ? parseDate(
+          format(
+            parse(salesOrder?.delivery_date, "dd/MM/yy", new Date()),
+            "yyyy-MM-dd"
+          )
+        )
+      : null,
   });
   const [editType, setEditType] = useState<
     "name" | "address" | "deliverydate" | "purchaseorder"
@@ -45,17 +47,12 @@ const Details = () => {
     setEditedValue((prevValue) => ({ ...prevValue, [name]: value }));
   };
   const handleSubmit = () => {
-    const date = format(
-      editedValue.delivery_date.toDate(getLocalTimeZone()),
-      "dd/MM/yy"
-    );
-    const shipping_address = customerAddress?.data?.find(
-      (addr) =>
-        addr.customer_shipping_address_id === editedValue.shipping_address
-    )?.customer_shipping_address;
+    const date = !!editedValue.delivery_date
+      ? format(editedValue.delivery_date.toDate(getLocalTimeZone()), "dd/MM/yy")
+      : "";
     const data = {
-      shipping_address_id: editedValue.shipping_address,
-      shipping_address,
+      shipping_address_id: editedValue.shipping_address_id,
+      shipping_address: editedValue.shipping_address,
       delivery_date: date,
       purchase_order_number: editedValue.purchase_order_number,
     };
@@ -66,31 +63,6 @@ const Details = () => {
     setIsEdit(false);
   };
 
-  const {
-    data: customerAddress,
-    refetch: getCustomerAddress,
-    isSuccess: addressSuccess,
-    isFetching: addressFetching,
-  } = useCustomersAddress(salesOrder.customer_id || "");
-
-  useEffect(() => {
-    if (salesOrder.customer_id) {
-      getCustomerAddress();
-    }
-  }, [salesOrder.customer_id]);
-  useEffect(() => {
-    if (addressSuccess) {
-      const value = customerAddress?.data;
-      if (!!salesOrder.customer_id)
-        setEditedValue((prevValue) => ({
-          ...prevValue,
-          shipping_address: value.find(
-            (val) =>
-              val.customer_shipping_address === salesOrder.shipping_address
-          )?.customer_shipping_address_id,
-        }));
-    }
-  }, [addressFetching, addressSuccess]);
   return (
     <Stack overflow="hidden" flex={1}>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
@@ -205,37 +177,17 @@ const Details = () => {
           </Stack>
           {isEdit ? (
             /* address */
-            <Select
-              aria-label="status"
-              classNames={{ trigger: "bg-transparent border" }}
-              className="w-full flex-1"
-              size="sm"
-              name="shipping_address"
-              selectedKeys={[editedValue.shipping_address || ""]}
-              onChange={handleEditChange}
-              isLoading={addressFetching}
-            >
-              {customerAddress?.data?.map(
-                ({
-                  customer_shipping_address,
-                  customer_shipping_address_id,
-                }) => (
-                  <SelectItem
-                    key={customer_shipping_address_id}
-                    className="capitalize"
-                    classNames={{
-                      base: [
-                        "data-[hover=true]:bg-secondary-light",
-                        "data-[selectable=true]:focus:bg-secondary-light",
-                      ],
-                      title: "whitespace-normal",
-                    }}
-                  >
-                    {customer_shipping_address}
-                  </SelectItem>
-                )
-              ) ?? []}
-            </Select>
+            <ShippingAddress
+              customerId={salesOrder.customer_id}
+              onSelectChangeWithFullObject={(e: any) =>
+                setEditedValue((prevValue) => ({
+                  ...prevValue,
+                  shipping_address: e.customer_shipping_address,
+                  shipping_address_id: e.customer_shipping_address_id,
+                }))
+              }
+              selectedKey={editedValue.shipping_address_id}
+            />
           ) : (
             <Typography
               variant="body2"

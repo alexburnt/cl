@@ -172,6 +172,17 @@ export const useLogin = () => {
     },
   });
 };
+// send code to email
+export const useSendCodeToEmail = () => {
+  return useMutation({
+    mutationFn: (email: string) =>
+      postData(VERSION1 + USERS, "POST", { email }),
+    onError: (error) => {
+      // Handle error
+      console.error("Failed to send code to email", error);
+    },
+  });
+};
 // change temp password
 export const useChangeTempPassword = () => {
   return useMutation({
@@ -763,11 +774,10 @@ export const useCustomerItems = (
     queryFn: () => {
       const baseUrl = VERSION1 + COMPANY + CUSTOMERS + `/${customerId}`;
       const itemsUrl = `${baseUrl}/${shippingAddressId}${ITEMS}`;
-      
       return getData(`${itemsUrl}?search=${search}&pricing=${pricing}`);
     },
     refetchOnWindowFocus: false,
-    enabled: !!shippingAddressId && shippingAddressId.length > 0,
+    enabled: false,
   });
 };
 

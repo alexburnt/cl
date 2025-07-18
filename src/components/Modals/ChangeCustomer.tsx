@@ -5,12 +5,11 @@ import {
   ModalFooter,
   ModalHeader,
 } from "@heroui/modal";
-import { useEffect, useMemo, useState } from "react";
-import { useChangeSalesOrderCustomer, useCustomersAddress } from "@/app/api";
+import { useMemo, useState } from "react";
+import { useChangeSalesOrderCustomer } from "@/app/api";
 import Stack from "@mui/material/Stack";
 import CustomersAutocomplete from "../CustomersAutocomplete";
 import { Customer } from "@/app/types";
-import { Select, SelectItem } from "@heroui/select";
 import { DatePicker } from "@heroui/date-picker";
 import {
   CalendarDate,
@@ -22,6 +21,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { toast } from "sonner";
 import TextField from "@mui/material/TextField";
+import ShippingAddress from "../ShippingAddress";
 
 interface ChangeCustomerDetailsProps {
   onClose: () => void;
@@ -45,7 +45,10 @@ const ChangeCustomerDetails = ({
     name: string;
     name_with_account_number: string;
   }>();
-  const [address, setAddress] = useState<string>();
+  const [address, setAddress] = useState({
+    shipping_address_id: salesOrder?.shipping_address_id || "",
+    shipping_address: salesOrder?.shipping_address || "",
+  });
   const [deliveryDate, setDeliveryDate] = useState<CalendarDate>(
     parseDate(
       format(
@@ -62,26 +65,17 @@ const ChangeCustomerDetails = ({
     isPending: changingCustomer,
     isSuccess: changedCustomer,
   } = useChangeSalesOrderCustomer();
-  const {
-    data: customerAddress,
-    refetch: getCustomerAddress,
-    isSuccess: addressSuccess,
-    isFetching: addressFetching,
-  } = useCustomersAddress(customer || "");
 
   const handleSubmit = () => {
     const date = format(deliveryDate.toDate(getLocalTimeZone()), "dd/MM/yy");
-    const shipping_address = customerAddress?.data?.find(
-      (addr) => addr.customer_shipping_address_id === address
-    )?.customer_shipping_address;
     const data =
       type === "name"
         ? {
             customer_id: customer,
             customer_account_number: fullCustomer?.customer_account_number,
             customer_name: fullCustomer?.name,
-            shipping_address_id: address,
-            shipping_address,
+            shipping_address_id: address.shipping_address_id,
+            shipping_address: address.shipping_address,
             delivery_date: format(
               deliveryDate.toDate(getLocalTimeZone()),
               "dd-MM-yyyy"
@@ -89,8 +83,8 @@ const ChangeCustomerDetails = ({
           }
         : type === "address"
         ? {
-            shipping_address_id: address,
-            shipping_address,
+            shipping_address_id: address.shipping_address_id,
+            shipping_address: address.shipping_address,
             delivery_date: date,
           }
         : type === "deliverydate"
@@ -120,27 +114,6 @@ const ChangeCustomerDetails = ({
       onClose();
     }
   };
-
-  useEffect(() => {
-    if (customer) {
-      setAddress("");
-      getCustomerAddress();
-    }
-  }, [customer]);
-  useEffect(() => {
-    if (addressSuccess) {
-      const value = customerAddress?.data;
-      if (!!customer)
-        setAddress(
-          salesOrder?.customer_id === customer && !!salesOrder?.shipping_address
-            ? value.find(
-                (val) =>
-                  val.customer_shipping_address === salesOrder.shipping_address
-              )?.customer_shipping_address_id
-            : value[0]?.customer_shipping_address_id
-        );
-    }
-  }, [addressFetching, addressSuccess]);
 
   const title = useMemo(
     () =>
@@ -193,37 +166,18 @@ const ChangeCustomerDetails = ({
                       }}
                     />
                     {/* address */}
-                    <Select
-                      aria-label="status"
-                      classNames={{ trigger: "bg-transparent border" }}
-                      className="w-full flex-1"
-                      label="Address"
-                      size="sm"
-                      selectedKeys={[address || ""]}
-                      onChange={(e) => setAddress(e.target.value)}
-                      isLoading={addressFetching}
-                    >
-                      {customerAddress?.data?.map(
-                        ({
-                          customer_shipping_address,
-                          customer_shipping_address_id,
-                        }) => (
-                          <SelectItem
-                            key={customer_shipping_address_id}
-                            className="capitalize"
-                            classNames={{
-                              base: [
-                                "data-[hover=true]:bg-secondary-light",
-                                "data-[selectable=true]:focus:bg-secondary-light",
-                              ],
-                              title: "whitespace-normal",
-                            }}
-                          >
-                            {customer_shipping_address}
-                          </SelectItem>
-                        )
-                      ) ?? []}
-                    </Select>
+                    <ShippingAddress
+                      customerId={customer}
+                      onSelectChangeWithFullObject={(e: any) =>
+                        setAddress((prevValue) => ({
+                          ...prevValue,
+                          shipping_address: e.customer_shipping_address,
+                          shipping_address_id: e.customer_shipping_address_id,
+                        }))
+                      }
+                      selectedKey={address?.shipping_address_id}
+                      label="Shipping Address"
+                    />
                   </>
                 )}
 

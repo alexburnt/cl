@@ -101,6 +101,17 @@ const VerificationPage = () => {
       {!!salesOrder?.status &&
         Status[salesOrder?.status] === Status.VALIDATION_NEEDED && (
           <Stack>
+            {!!salesOrder?.erp_reason && (
+              <Typography
+                px={4}
+                color="error"
+                variant="body2"
+                mb={2}
+                fontWeight={300}
+              >
+                Message from erp: {salesOrder?.erp_reason}
+              </Typography>
+            )}
             <OrderDetails loading={orderLoading} />
             <Stack
               direction={"row"}
