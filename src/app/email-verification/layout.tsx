@@ -36,7 +36,7 @@ export default function Layout({
       <Stack flex={1} justifyContent={"center"}>
         {children}
       </Stack>
-      <Toaster position="top-right" />
+      <Toaster position="top-right" richColors />
     </Stack>
   ) : null;
 }

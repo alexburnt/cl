@@ -4,12 +4,18 @@ import React, { KeyboardEvent, useCallback, useEffect, useState } from "react";
 import { Button } from "@heroui/button";
 import { toast } from "sonner";
 import { COLORS } from "@/app/Theme";
-import { useVerifyEmail } from "@/app/api";
+import { useVerifyEmail, useVerifyPasswordReset } from "@/app/api";
 import { useRouter } from "next/navigation";
 import { useAppContext } from "@/app/hooks/useAppContext";
 
 const OTPLength = 6;
-const EmailVerification = ({ onSuccess }: { onSuccess?: () => void }) => {
+const EmailVerification = ({
+  onSuccess,
+  isResetFlow,
+}: {
+  onSuccess?: () => void;
+  isResetFlow?: boolean;
+}) => {
   const router = useRouter();
   const [
     {
@@ -22,6 +28,8 @@ const EmailVerification = ({ onSuccess }: { onSuccess?: () => void }) => {
   );
   const [activeBox, setActiveBox] = useState(0);
   const { mutate: verifyEmail, isPending: verifyingEmail } = useVerifyEmail();
+  const { mutate: verifyOTP, isPending: verifyingOTP } =
+    useVerifyPasswordReset();
 
   const handleChange = (index: number, value: string) => {
     if (/^[0-9]$/.test(value) || value === "") {
@@ -36,6 +44,26 @@ const EmailVerification = ({ onSuccess }: { onSuccess?: () => void }) => {
     if (code.length === 6) {
       verifyEmail(
         { email, verificationCode: parseInt(code), tenantId: tenant_id },
+        {
+          onSuccess: ({ display_message }) => {
+            toast.success(display_message);
+            onSuccess ? onSuccess() : router.push("/");
+          },
+          onError: (error) => {
+            console.log(error);
+            toast.error((error as any)?.display_message);
+          },
+        }
+      );
+    } else {
+      toast.error("Please enter a valid 6-digit code.");
+    }
+  };
+  const handleOTPVerify = () => {
+    const code = verificationCode.join("");
+    if (code.length === 6) {
+      verifyOTP(
+        { email, code: parseInt(code) },
         {
           onSuccess: ({ display_message }) => {
             toast.success(display_message);
@@ -148,8 +176,8 @@ const EmailVerification = ({ onSuccess }: { onSuccess?: () => void }) => {
         </Typography>
         <Button
           className="bg-primary-dark text-white text-md my-4"
-          onPress={handleVerify}
-          isLoading={verifyingEmail}
+          onPress={isResetFlow ? handleOTPVerify : handleVerify}
+          isLoading={verifyingEmail || verifyingOTP}
         >
           {verifyingEmail ? "Verifying..." : "Verify email"}
         </Button>

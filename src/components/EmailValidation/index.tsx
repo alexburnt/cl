@@ -3,7 +3,7 @@ import { Button } from "@heroui/button";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import React, { useEffect } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
 import { useSendCodeToEmail } from "@/app/api";
 import { toast } from "sonner";
@@ -17,12 +17,28 @@ const EmailValidation = ({ onSuccess }: { onSuccess: () => void }) => {
     isSuccess: sentCode,
   } = useSendCodeToEmail();
 
-  useEffect(() => {
-    if (sentCode) {
-      toast.success("Code sent to your email successfully!");
-      onSuccess();
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!email) {
+      toast.error("Please enter your email address.");
+      return;
     }
-  }, [sentCode, router]);
+    sendCode(email, {
+      onSuccess: ({ display_message }) => {
+        toast.success(display_message || "Code sent to email successfully");
+        setEmail("");
+        onSuccess();
+      },
+      onError: (error) => {
+        toast.error(
+          (error as any).display_message ||
+            (error as any).internal_message ||
+            "Failed to send code"
+        );
+        console.error("Failed to send code to email", error);
+      },
+    });
+  };
   return (
     <Stack gap={1} maxWidth={"60%"} mx={"auto"}>
       <Stack mb={1}>
@@ -37,7 +53,14 @@ const EmailValidation = ({ onSuccess }: { onSuccess: () => void }) => {
         Enter the email associated with your account and check your inbox for a
         reset code.
       </Typography>
-      <Stack direction="row" alignItems="center" gap={2} sx={{ mt: 2 }}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        gap={2}
+        sx={{ mt: 2 }}
+        component={"form"}
+        onSubmit={handleSubmit}
+      >
         <TextField
           type="email"
           size="small"
@@ -56,15 +79,13 @@ const EmailValidation = ({ onSuccess }: { onSuccess: () => void }) => {
         />
 
         <Button
+          type="submit"
           size="md"
           radius="full"
           className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
           variant="solid"
           disabled={!email}
           isLoading={sendingCode}
-          onPress={() => {
-            sendCode(email);
-          }}
         >
           Send Code
         </Button>

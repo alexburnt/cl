@@ -92,6 +92,7 @@ import {
   DELIVERY_DETAILS,
   EMPLOYEE_RANGE,
   ERP,
+  FORGOT_PASSWORD,
   HIGHLIGHTS,
   ITEMS,
   LINE_ITEMS,
@@ -105,6 +106,7 @@ import {
   RECENT_SALES_ORDERS,
   REFRESH,
   REQUEST_CHANGE,
+  RESET_PASSWORD,
   ROLE,
   SALES_ORDERS,
   SHIPPING_ADDRESS,
@@ -116,6 +118,7 @@ import {
   USERS,
   VERIFY,
   VERIFY_EMAIL,
+  VERIFY_PASSWORD_RESET,
   VERSION1,
 } from "./utils/apiUrls";
 import {
@@ -167,7 +170,6 @@ export const useLogin = () => {
       }
     },
     onError: (error) => {
-      // Handle login error
       console.error("Login failed", error);
     },
   });
@@ -176,10 +178,29 @@ export const useLogin = () => {
 export const useSendCodeToEmail = () => {
   return useMutation({
     mutationFn: (email: string) =>
-      postData(VERSION1 + USERS, "POST", { email }),
+      postData(VERSION1 + AUTH + FORGOT_PASSWORD, "POST", { email }),
     onError: (error) => {
-      // Handle error
       console.error("Failed to send code to email", error);
+    },
+  });
+};
+// verify password reset
+export const useVerifyPasswordReset = () => {
+  return useMutation({
+    mutationFn: (data: { email: string; code: number }) =>
+      postData(VERSION1 + AUTH + VERIFY_PASSWORD_RESET, "POST", data),
+    onError: (error) => {
+      console.error("Failed to verify password reset", error);
+    },
+  });
+};
+// reset password
+export const useResetPassword = () => {
+  return useMutation({
+    mutationFn: (data: { email: string; newPassword: string }) =>
+      postData(VERSION1 + AUTH + RESET_PASSWORD, "PUT", data),
+    onError: (error) => {
+      console.error("Failed to reset password", error);
     },
   });
 };
@@ -192,7 +213,6 @@ export const useChangeTempPassword = () => {
       tenant_id: string;
     }) => postData(VERSION1 + USERS + CHANGE_PASSWORD, "PUT", data),
     onError: (error) => {
-      // Handle change temp password error
       console.error("Change temp password failed", error);
     },
   });

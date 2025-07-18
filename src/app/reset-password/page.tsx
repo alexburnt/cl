@@ -76,9 +76,10 @@ const Page = () => {
         {activeTab === 0 ? (
           <EmailValidation onSuccess={() => setActiveTab(1)} />
         ) : activeTab === 1 ? (
-          <OTPVerification onSuccess={() => setActiveTab(2)} />
+          <OTPVerification isResetFlow onSuccess={() => setActiveTab(2)} />
         ) : (
           <NewPassword
+            isResetFlow
             onSuccess={() => {
               router.push("/login");
             }}

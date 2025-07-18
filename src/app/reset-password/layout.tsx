@@ -33,7 +33,7 @@ export default function Layout({
         />
       </Stack>
       <Stack flex={1}>{children}</Stack>
-      <Toaster position="top-right" />
+      <Toaster position="top-right" richColors />
     </Stack>
   ) : null;
 }

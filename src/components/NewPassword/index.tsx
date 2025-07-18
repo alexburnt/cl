@@ -14,9 +14,15 @@ import { Button } from "@heroui/button";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useAppContext } from "@/app/hooks/useAppContext";
-import { useChangeTempPassword } from "@/app/api";
+import { useChangeTempPassword, useResetPassword } from "@/app/api";
 
-const ChangePassword = ({ onSuccess }: { onSuccess?: () => void }) => {
+const ChangePassword = ({
+  onSuccess,
+  isResetFlow,
+}: {
+  onSuccess?: () => void;
+  isResetFlow?: boolean;
+}) => {
   const router = useRouter();
   const [
     {
@@ -33,24 +39,35 @@ const ChangePassword = ({ onSuccess }: { onSuccess?: () => void }) => {
   });
   const { mutate: changePassword, isPending: changingPassword } =
     useChangeTempPassword();
+  const { mutate: resetPassword, isPending: resetingPassword } =
+    useResetPassword();
   const togglePasswordVisibility = (field: keyof typeof showPasswords) => {
     setShowPasswords((prev) => ({ ...prev, [field]: !prev[field] }));
   };
-  const handleSavePassword = () => {
-    let errorMessage = "";
+
+  const validatePassword = () => {
     if (newPassword !== confirmPassword) {
-      errorMessage = "Passwords do not match";
-    } else if (newPassword.length < 8) {
-      errorMessage = "Password must be at least 8 characters long";
-    } else if (!/[0-9]/.test(newPassword)) {
-      errorMessage = "Password must contain at least 1 number";
-    } else if (!/[a-z]/.test(newPassword)) {
-      errorMessage = "Password must contain at least 1 lowercase letter";
-    } else if (!/[A-Z]/.test(newPassword)) {
-      errorMessage = "Password must contain at least 1 uppercase letter";
-    } else if (!/[^a-zA-Z0-9]/.test(newPassword)) {
-      errorMessage = "Password must contain at least 1 special character";
+      return "Passwords do not match";
     }
+    if (newPassword.length < 8) {
+      return "Password must be at least 8 characters long";
+    }
+    if (!/[0-9]/.test(newPassword)) {
+      return "Password must contain at least 1 number";
+    }
+    if (!/[a-z]/.test(newPassword)) {
+      return "Password must contain at least 1 lowercase letter";
+    }
+    if (!/[A-Z]/.test(newPassword)) {
+      return "Password must contain at least 1 uppercase letter";
+    }
+    if (!/[^a-zA-Z0-9]/.test(newPassword)) {
+      return "Password must contain at least 1 special character";
+    }
+    return "";
+  };
+  const handleSavePassword = () => {
+    let errorMessage = validatePassword();
 
     if (errorMessage) {
       setError(errorMessage);
@@ -71,6 +88,30 @@ const ChangePassword = ({ onSuccess }: { onSuccess?: () => void }) => {
         onError: (error) => {
           toast.error((error as any)?.display_message);
           console.error("Failed to change user password", error);
+        },
+      }
+    );
+    setError("");
+  };
+  const handleResetPassword = () => {
+    let errorMessage = validatePassword();
+    if (errorMessage) {
+      setError(errorMessage);
+      return;
+    }
+    resetPassword(
+      {
+        email,
+        newPassword,
+      },
+      {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message);
+          onSuccess ? onSuccess() : router.push("/login");
+        },
+        onError: (error) => {
+          toast.error((error as any)?.display_message);
+          console.error("Failed to reset password", error);
         },
       }
     );
@@ -251,8 +292,8 @@ const ChangePassword = ({ onSuccess }: { onSuccess?: () => void }) => {
             <Button
               style={{ minWidth: 100 }}
               className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
-              onPress={handleSavePassword}
-              isLoading={changingPassword}
+              onPress={isResetFlow ? handleResetPassword : handleSavePassword}
+              isLoading={changingPassword || resetingPassword}
               isDisabled={!newPassword || !confirmPassword}
             >
               Change Password
