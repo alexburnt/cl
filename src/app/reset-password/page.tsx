@@ -19,9 +19,6 @@ const Page = () => {
       <Stack direction="row" justifyContent="center">
         <Tabs
           value={activeTab}
-          onChange={(event, newValue) => {
-            setActiveTab(newValue);
-          }}
           aria-label="three tabs for reset password"
           TabIndicatorProps={{ style: { display: "none" } }}
           sx={{ "& .MuiTabs-flexContainer": { gap: 3 } }}
@@ -59,7 +56,7 @@ const Page = () => {
                 "&.Mui-selected": {
                   color: (theme) => theme.palette.text.primary,
                 },
-                cursor: "pointer",
+                cursor: "default",
               }}
               disableRipple
             />

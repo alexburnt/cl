@@ -254,3 +254,15 @@ export interface IPlansBilling {
     price: number;
   };
 }
+export interface IWhatsapp {
+  requested: boolean;
+  cancelled: boolean;
+  id: string;
+  phoneNumber: string;
+  type: string;
+}
+export type IProvisionCard = IWhatsapp & {
+  icon: string;
+  label: string;
+  description: string;
+};

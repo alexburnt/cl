@@ -22,6 +22,7 @@ const VerticalTabs: React.FC<VerticalTabsProps> = ({
       textColor="inherit"
       TabIndicatorProps={{ style: { display: "none" } }}
       sx={{
+        width: 200,
         ...styles,
       }}
     >

@@ -47,3 +47,6 @@ export const UPDATE_AND_CONFIRM = "/update-and-confirm";
 export const RECENT_SALES_ORDERS = "/recent-sales-orders";
 export const CUSTOMER_VALIDATION = "/customer-validation";
 export const VERIFY_PASSWORD_RESET = "/verify-password-reset";
+export const CUSTOMER_AI_AGENT = "customer-ai-agent";
+export const SALES_REP_AI_AGENT = "sales-rep-ai-agent";
+export const REQUEST_STATUS = "request-status";

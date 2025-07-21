@@ -1,0 +1,77 @@
+import { useRequestAIAgent } from "@/app/apis/settings";
+import { IProvisionCard } from "@/app/types";
+import { Button } from "@heroui/button";
+import CheckCircle from "@mui/icons-material/CheckCircle";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import React from "react";
+
+const RequestCard = ({
+  icon,
+  label,
+  description,
+  requested,
+}: IProvisionCard) => {
+  const {
+    mutate: requestAgent,
+    isPending: requestingAgent,
+    isSuccess: requestedAgent,
+  } = useRequestAIAgent();
+  return (
+    <Card
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        borderRadius: 4,
+        px: 3,
+        py: 2,
+        flex: 1,
+      }}
+      elevation={2}
+    >
+      <Stack direction={"row"} alignItems="center" gap={1} mb={1}>
+        <Box
+          component="img"
+          src={icon}
+          sx={{
+            width: 20,
+            height: 20,
+            objectFit: "contain",
+          }}
+        />
+        <Typography variant="h6" fontWeight={500}>
+          {label}
+        </Typography>
+      </Stack>
+      <Typography variant="body2" color="text.secondary" flex={1}>
+        {description}
+      </Typography>
+      <Stack alignItems={"flex-end"} mt={2}>
+        {!requested && !requestedAgent ? (
+          <Button
+            size="lg"
+            className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20 h-10"
+            onPress={() => requestAgent()}
+            isLoading={requestingAgent}
+          >
+            Request
+          </Button>
+        ) : (
+          <Typography
+            variant="body1"
+            fontWeight={300}
+            display={"flex"}
+            alignItems={"center"}
+            gap={0.5}
+          >
+            <CheckCircle fontSize="small" color="success" /> Requested
+          </Typography>
+        )}
+      </Stack>
+    </Card>
+  );
+};
+
+export default RequestCard;
