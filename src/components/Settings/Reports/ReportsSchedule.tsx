@@ -76,7 +76,7 @@ const ReportsSchedule = () => {
                 fontStyle="italic"
                 sx={{ color: "text.secondary" }}
               >
-                (Sunday's)
+                (Sunday&apos;s)
               </Typography>
             </Typography>
           }
