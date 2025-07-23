@@ -4,6 +4,7 @@ import { Button } from "@heroui/button";
 import CheckCircle from "@mui/icons-material/CheckCircle";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
+import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import React from "react";
@@ -12,8 +13,9 @@ const RequestCard = ({
   icon,
   label,
   description,
-  requested,
-}: IProvisionCard) => {
+  enabled,
+  loading,
+}: IProvisionCard & { loading?: boolean }) => {
   const {
     mutate: requestAgent,
     isPending: requestingAgent,
@@ -41,15 +43,31 @@ const RequestCard = ({
             objectFit: "contain",
           }}
         />
-        <Typography variant="h6" fontWeight={500}>
-          {label}
-        </Typography>
+        {loading ? (
+          <Skeleton width={150} />
+        ) : (
+          <Typography variant="h6" fontWeight={500}>
+            {label}
+          </Typography>
+        )}
       </Stack>
-      <Typography variant="body2" color="text.secondary" flex={1}>
-        {description}
-      </Typography>
+      {loading ? (
+        <Stack>
+          <Skeleton width={365} />
+          <Skeleton width={365} />
+          <Skeleton width={365} />
+          <Skeleton width={100} />
+        </Stack>
+      ) : (
+        <Typography variant="body2" color="text.secondary" flex={1}>
+          {description}
+        </Typography>
+      )}
+
       <Stack alignItems={"flex-end"} mt={2}>
-        {!requested && !requestedAgent ? (
+        {loading ? (
+          <Skeleton variant="rounded" width={105} height={40} />
+        ) : !enabled && !requestedAgent ? (
           <Button
             size="lg"
             className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20 h-10"

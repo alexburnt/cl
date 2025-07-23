@@ -3,9 +3,6 @@ import React from "react";
 import "../globals.css";
 import { Stack } from "@mui/material";
 import Image from "next/image";
-import { useAuth } from "../hooks/useAuth";
-import { useEffect } from "react";
-import { redirect } from "next/navigation";
 import { Toaster } from "sonner";
 
 export default function Layout({
@@ -13,14 +10,7 @@ export default function Layout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { isAuthenticated, isLoading, storeRedirectPath } = useAuth();
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      storeRedirectPath();
-      redirect("/login");
-    }
-  }, [isLoading, isAuthenticated]);
-  return isAuthenticated && !isLoading ? (
+  return (
     <Stack direction="row" flex={1} p={2} overflow="hidden">
       <Stack>
         <Image
@@ -35,5 +25,5 @@ export default function Layout({
       <Stack flex={1}>{children}</Stack>
       <Toaster position="top-right" richColors />
     </Stack>
-  ) : null;
+  );
 }

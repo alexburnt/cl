@@ -15,7 +15,7 @@ const ProvisionCard = ({
   label,
   description,
   phoneNumber,
-  cancelled,
+  enabled,
 }: IProvisionCard) => {
   return (
     <Stack direction={"row"} gap={5}>
@@ -98,12 +98,12 @@ const ProvisionCard = ({
         <Button
           size="sm"
           className={`h-7 min-w-20 text-orange-600 bg-orange-600/10${
-            cancelled ? " italic" : ""
+            !enabled ? " italic" : ""
           }`}
           radius="full"
-          isDisabled={cancelled}
+          isDisabled={!enabled}
         >
-          {cancelled ? "Cancellation requested" : "Cancel"}
+          {!enabled ? "Cancellation requested" : "Cancel"}
         </Button>
       </Stack>
     </Stack>

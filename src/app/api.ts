@@ -178,7 +178,7 @@ export const useLogin = () => {
 export const useSendCodeToEmail = () => {
   return useMutation({
     mutationFn: (email: string) =>
-      postData(VERSION1 + AUTH + FORGOT_PASSWORD, "POST", { email }),
+      postData(VERSION1 + AUTH + FORGOT_PASSWORD + `?email=${email}`, "POST"),
     onError: (error) => {
       console.error("Failed to send code to email", error);
     },
@@ -188,7 +188,13 @@ export const useSendCodeToEmail = () => {
 export const useVerifyPasswordReset = () => {
   return useMutation({
     mutationFn: (data: { email: string; code: number }) =>
-      postData(VERSION1 + AUTH + VERIFY_PASSWORD_RESET, "POST", data),
+      postData(
+        VERSION1 +
+          AUTH +
+          VERIFY_PASSWORD_RESET +
+          `?email=${data.email}&code=${data.code}`,
+        "POST"
+      ),
     onError: (error) => {
       console.error("Failed to verify password reset", error);
     },
@@ -198,7 +204,13 @@ export const useVerifyPasswordReset = () => {
 export const useResetPassword = () => {
   return useMutation({
     mutationFn: (data: { email: string; newPassword: string }) =>
-      postData(VERSION1 + AUTH + RESET_PASSWORD, "PUT", data),
+      postData(
+        VERSION1 +
+          AUTH +
+          RESET_PASSWORD +
+          `?email=${data.email}&newPassword=${data.newPassword}`,
+        "PUT"
+      ),
     onError: (error) => {
       console.error("Failed to reset password", error);
     },
@@ -688,17 +700,6 @@ export const useUpdateCompany = () => {
     },
   });
 };
-// request change
-export const useRequestChange = () => {
-  return useMutation({
-    mutationFn: () =>
-      postData(`${VERSION1 + COMPANY + ORDER_DESK + REQUEST_CHANGE}`, "POST"),
-    onSuccess: () => {},
-    onError: (error) => {
-      console.error("Failed to request order email change", error);
-    },
-  });
-};
 // update delivery details
 export const useUpdateDeliveryDetails = () => {
   const queryClient = useQueryClient();
@@ -901,84 +902,6 @@ export const useUpdateUserRole = () => {
     },
     onError: (error) => {
       console.error("Failed to update user role", error);
-    },
-  });
-};
-
-// get order desk email
-export const useGetOrderDeskEmails = () => {
-  return useQuery<IResponse<OrderDesk>>({
-    queryKey: ["orderDeskEmails"],
-    queryFn: () => getData(VERSION1 + COMPANY + ORDER_DESK),
-  });
-};
-// update order desk email
-export const useAddOrderDeskEmail = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ data }: { data: { email: string } }) =>
-      postData(VERSION1 + COMPANY + ORDER_DESK, "POST", data),
-    onError: (error) => {
-      console.error("Failed to update order desk email", error);
-    },
-  });
-};
-// delete order desk email
-export const useDeleteOrderDeskEmail = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id }: { id: string }) =>
-      postData(VERSION1 + COMPANY + ORDER_DESK + `/${id}`, "DELETE"),
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["orderDeskEmails"] });
-    },
-    onError: (error) => {
-      console.error("Failed to delete order desk email", error);
-    },
-  });
-};
-// get restricted order desk email
-export const useGetRestrictedOrderDeskEmails = () => {
-  return useQuery<IResponse<{ blocked_emails: string[] }>>({
-    queryKey: ["restrictedOrderDeskEmails"],
-    queryFn: () => getData(VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS),
-  });
-};
-// restricted order desk email
-export const useRestrictedEmail = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ data }: { data: { email: string } }) =>
-      postData(
-        VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS + `?email=${data.email}`,
-        "POST"
-      ),
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({
-        queryKey: ["restrictedOrderDeskEmails"],
-      });
-    },
-    onError: (error) => {
-      console.error("Failed to add restricted order desk email", error);
-    },
-  });
-};
-// delete blocked order desk email
-export const useDeleteRestrictedOrderDeskEmail = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ email }: { email: string }) =>
-      postData(
-        VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS + `?email=${email}`,
-        "DELETE"
-      ),
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({
-        queryKey: ["restrictedOrderDeskEmails"],
-      });
-    },
-    onError: (error) => {
-      console.error("Failed to delete restricted order desk email", error);
     },
   });
 };

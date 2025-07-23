@@ -1,11 +1,12 @@
 "use client";
 import React, { FormEvent, useState } from "react";
 import Image from "next/image";
-import { Stack, TextField, useTheme, Typography } from "@mui/material";
+import { Stack, TextField, useTheme, Typography, alpha } from "@mui/material";
 import { useLogin } from "../api";
 import { useRouter } from "next/navigation";
 import { Button } from "@heroui/button";
 import { ActionNeeded } from "../utils/constants";
+import { COLORS } from "../Theme";
 
 const Login = () => {
   const theme = useTheme();
@@ -149,27 +150,31 @@ const Login = () => {
               {/* Remember me and Forgot password */}
               <Stack
                 direction="row"
-                justifyContent="space-between"
+                justifyContent="flex-end"
                 alignItems="center"
+                mt={1}
               >
                 {/* <FormControlLabel
                 control={<Checkbox size="small" />}
                 label="Remember me"
               /> */}
-                {/* <Button
-                sx={{
-                  color: COLORS.BLUE_COLOR,
-                  textTransform: "none",
-                  padding: 0,
-                  "&:hover": {
-                    backgroundColor: "transparent",
-                    textDecoration: "underline",
-                  },
-                }}
-                disableRipple
-              >
-                Forgot password?
-              </Button> */}
+                <Typography
+                  component="button"
+                  type="button"
+                  onClick={() => router.push("/reset-password")}
+                  variant="body2"
+                  sx={{
+                    color: COLORS.BLUE_COLOR,
+                    textTransform: "none",
+                    padding: 0,
+                    "&:hover": {
+                      backgroundColor: alpha(COLORS.BLUE_COLOR, 0.1),
+                      borderRadius: "50px",
+                    },
+                  }}
+                >
+                  Forgot password?
+                </Typography>
               </Stack>
             </Stack>
 

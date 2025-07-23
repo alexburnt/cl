@@ -255,11 +255,9 @@ export interface IPlansBilling {
   };
 }
 export interface IWhatsapp {
-  requested: boolean;
-  cancelled: boolean;
-  id: string;
+  enabled: boolean;
   phoneNumber: string;
-  type: string;
+  type: "CUSTOMER" | "SALES";
 }
 export type IProvisionCard = IWhatsapp & {
   icon: string;

@@ -7,9 +7,11 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { useSendCodeToEmail } from "@/app/api";
 import { toast } from "sonner";
+import { useAppContext } from "@/app/hooks/useAppContext";
 
 const EmailValidation = ({ onSuccess }: { onSuccess: () => void }) => {
   const router = useRouter();
+  const [, dispatch] = useAppContext();
   const [email, setEmail] = React.useState("");
   const {
     mutate: sendCode,
@@ -24,8 +26,24 @@ const EmailValidation = ({ onSuccess }: { onSuccess: () => void }) => {
       return;
     }
     sendCode(email, {
-      onSuccess: ({ display_message }) => {
+      onSuccess: ({ display_message, data }) => {
         toast.success(display_message || "Code sent to email successfully");
+        dispatch({
+          type: "METADATA",
+          payload: {
+            access_token: "",
+            user: {
+              email,
+              id: "",
+              first_name: "",
+              last_name: "",
+              full_name: data?.user?.full_name,
+              verified: false,
+              temp_password: false,
+              tenants: [],
+            },
+          },
+        });
         setEmail("");
         onSuccess();
       },

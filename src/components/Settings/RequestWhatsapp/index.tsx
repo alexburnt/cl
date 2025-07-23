@@ -8,6 +8,7 @@ import { useGetRequestDetails } from "@/app/apis/settings";
 import RequestCard from "./RequestCard";
 import ProvisionCard from "./ProvisionCard";
 import { IProvisionCard } from "@/app/types";
+import Skeleton from "@mui/material/Skeleton";
 
 const cards = {
   SALES: {
@@ -27,26 +28,27 @@ const RequestWhatsApp = () => {
   const [details, setDetails] = useState<{
     provisioned: IProvisionCard[];
     requested: IProvisionCard[];
+    provisionedCount: number;
+    requestedCount: number;
   }>({
     provisioned: [],
     requested: [],
+    provisionedCount: 0,
+    requestedCount: 0,
   });
-  const { data: requestDetails, isSuccess: requestDetailsSuccess } =
-    useGetRequestDetails();
+  const {
+    data: requestDetails,
+    isLoading: requestingDetails,
+    isSuccess: requestDetailsSuccess,
+  } = useGetRequestDetails();
 
-  // useEffect(() => {
-  //   setRequest((prev) => ({ ...prev, salesRep: requestedSalesRepAgent }));
-  // }, [requestedSalesRepAgent]);
-  // useEffect(() => {
-  //   setRequest((prev) => ({ ...prev, customer: requestedCustomerAgent }));
-  // }, [requestedCustomerAgent]);
   useEffect(() => {
     if (requestDetailsSuccess) {
       const data = requestDetails?.data;
       let provisioned: any = [];
       let requested: any = [];
       data?.details?.map((agent) => {
-        if (!!agent.id) {
+        if (!!agent.phoneNumber) {
           provisioned.push({
             ...agent,
             ...cards[agent.type as keyof typeof cards],
@@ -61,12 +63,14 @@ const RequestWhatsApp = () => {
       setDetails({
         provisioned,
         requested,
+        provisionedCount: provisioned.length,
+        requestedCount: requested.length,
       });
     }
   }, [requestDetailsSuccess]);
   return (
     <Stack gap={3}>
-      {details?.provisioned?.length === 0 && (
+      {details?.provisionedCount === 0 && (
         <Stack alignItems={"center"}>
           <Waves>
             <div className={`${styles.circle} ${styles.innerCircle2}`}></div>
@@ -83,16 +87,25 @@ const RequestWhatsApp = () => {
               }}
             />
           </Waves>
-          <Typography
-            variant="h6"
-            fontWeight={300}
-            fontSize={18}
-            maxWidth={427}
-            textAlign={"center"}
-          >
-            You currently have no provisioned WhatsApp number.To request one,
-            please make a request from the below options.
-          </Typography>
+          {requestingDetails ? (
+            <Stack alignContent={"center"}>
+              <Skeleton variant="text" width={427} />
+              <Skeleton variant="text" width={427} />
+              <Skeleton variant="text" sx={{ mx: "auto" }} width={100} />
+            </Stack>
+          ) : (
+            <Typography
+              variant="h6"
+              fontWeight={300}
+              fontSize={18}
+              maxWidth={427}
+              textAlign={"center"}
+            >
+              You currently have no provisioned WhatsApp number.To request one,
+              please make a request from the below options.
+            </Typography>
+          )}
+
           <div
             style={{
               height: 1,
@@ -105,10 +118,10 @@ const RequestWhatsApp = () => {
         </Stack>
       )}
       <Stack gap={4}>
-        {details?.provisioned?.length > 0 && (
+        {details?.provisionedCount > 0 && (
           <Stack gap={2}>
             {details?.provisioned?.map((option, index: number) => (
-              <Fragment key={option.id}>
+              <Fragment key={option.type}>
                 {index !== 0 && (
                   <div
                     style={{
@@ -125,9 +138,9 @@ const RequestWhatsApp = () => {
             ))}
           </Stack>
         )}
-        {details?.requested?.length > 0 && (
+        {details?.requestedCount > 0 && (
           <>
-            {details?.provisioned?.length > 0 && (
+            {details?.provisionedCount > 0 && (
               <div
                 style={{
                   height: 1,
@@ -144,6 +157,24 @@ const RequestWhatsApp = () => {
               ))}
             </Stack>
           </>
+        )}
+        {requestingDetails && (
+          <Stack direction="row" gap={3}>
+            <RequestCard
+              loading={true}
+              enabled={false}
+              phoneNumber=""
+              type="CUSTOMER"
+              {...cards["CUSTOMER"]}
+            />
+            <RequestCard
+              loading={true}
+              enabled={false}
+              phoneNumber=""
+              type="SALES"
+              {...cards["SALES"]}
+            />
+          </Stack>
         )}
       </Stack>
     </Stack>
