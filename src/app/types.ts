@@ -256,8 +256,8 @@ export interface IPlansBilling {
 }
 export interface IWhatsapp {
   enabled: boolean;
-  phoneNumber: string;
-  type: "CUSTOMER" | "SALES";
+  phoneWithCountryCode: string;
+  flowType: "CUSTOMER_FLOW" | "SALES_PERSON_FLOW";
 }
 export type IProvisionCard = IWhatsapp & {
   icon: string;

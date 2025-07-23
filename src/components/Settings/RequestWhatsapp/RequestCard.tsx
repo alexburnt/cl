@@ -14,6 +14,7 @@ const RequestCard = ({
   label,
   description,
   enabled,
+  flowType,
   loading,
 }: IProvisionCard & { loading?: boolean }) => {
   const {
@@ -71,7 +72,7 @@ const RequestCard = ({
           <Button
             size="lg"
             className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20 h-10"
-            onPress={() => requestAgent()}
+            onPress={() => requestAgent(flowType)}
             isLoading={requestingAgent}
           >
             Request

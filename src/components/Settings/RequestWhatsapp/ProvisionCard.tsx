@@ -14,7 +14,7 @@ const ProvisionCard = ({
   icon,
   label,
   description,
-  phoneNumber,
+  phoneWithCountryCode,
   enabled,
 }: IProvisionCard) => {
   return (
@@ -79,7 +79,7 @@ const ProvisionCard = ({
         >
           <WhatsApp color="success" />
           <Stack>
-            <Typography>{phoneNumber}</Typography>
+            <Typography>{phoneWithCountryCode}</Typography>
             <Typography
               variant="caption"
               sx={{ color: COLORS.GREY_TEXT, fontWeight: 300 }}

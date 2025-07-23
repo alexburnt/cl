@@ -50,7 +50,7 @@ const settingsTabs = [
   { label: "Company Info", value: "companyInfo" },
   { label: "Delivery Details", value: "deliveryDetails" },
   { label: "Team", value: "team" },
-  { label: "Order Emails", value: "orderEmails" },
+  { label: "Linked Channels", value: "linkedChannels" },
   { label: "Integrations", value: "integrations" },
 ];
 export { Status, deliveryTimeOptions, integrationStatus, settingsTabs };

@@ -8,9 +8,10 @@ import {
   CUSTOMER_AI_AGENT,
   ORDER_DESK,
   REQUEST_CHANGE,
-  REQUEST_STATUS,
-  SALES_REP_AI_AGENT,
+  WHATSAPP_CHANNEL,
+  SALES_TEAM_CHANNEL,
   VERSION1,
+  ENABLED,
 } from "../utils/apiUrls";
 
 export const usePlansBilling = () => {
@@ -21,22 +22,26 @@ export const usePlansBilling = () => {
   });
 };
 export const useGetRequestDetails = () => {
-  return useQuery<
-    IResponse<{
-      details: IWhatsapp[];
-    }>
-  >({
-    queryKey: ["requestDetails"],
-    queryFn: () => getData(VERSION1 + COMPANY + REQUEST_STATUS),
+  return useQuery<IResponse<IWhatsapp[]>>({
+    queryKey: ["whatsapprequestDetails"],
+    queryFn: () => getData(VERSION1 + COMPANY + WHATSAPP_CHANNEL),
     refetchOnWindowFocus: false,
   });
 };
 export const useRequestAIAgent = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => postData(VERSION1 + AUTH + CUSTOMER_AI_AGENT, "POST"),
+    mutationFn: (flowType: IWhatsapp["flowType"]) =>
+      postData(
+        VERSION1 +
+          COMPANY +
+          WHATSAPP_CHANNEL +
+          ENABLED +
+          `?flowType=${flowType}`,
+        "PUT"
+      ),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["requestDetails"] });
+      queryClient.invalidateQueries({ queryKey: ["whatsapprequestDetails"] });
     },
     onError: (error) => {
       console.error("Failed to request ai agent", error);
@@ -211,6 +216,44 @@ export const useUpdateSchedule = () => {
     }) => postData(VERSION1 + COMPANY + ORDER_DESK, "POST", data),
     onError: (error) => {
       console.error("Failed to update schedule", error);
+    },
+  });
+};
+// add sales team member
+export const useAddSalesTeamMember = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      data,
+    }: {
+      data: { firstName: string; lastName: string; phone: string };
+    }) => postData(VERSION1 + COMPANY + SALES_TEAM_CHANNEL, "POST", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["salesTeamMembers"] });
+    },
+    onError: (error) => {
+      console.error("Failed to add sales team member", error);
+    },
+  });
+};
+// get sales team members
+export const useGetSalesTeamMembers = () => {
+  return useQuery<IResponse<{ id: string; email: string; phone: string }[]>>({
+    queryKey: ["salesTeamMembers"],
+    queryFn: () => getData(VERSION1 + COMPANY + SALES_TEAM_CHANNEL),
+  });
+};
+// delete sales team member
+export const useDeleteSalesTeamMember = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }: { id: string }) =>
+      postData(VERSION1 + COMPANY + SALES_TEAM_CHANNEL + `/${id}`, "DELETE"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["salesTeamMembers"] });
+    },
+    onError: (error) => {
+      console.error("Failed to delete sales team member", error);
     },
   });
 };

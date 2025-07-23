@@ -33,7 +33,7 @@ const Page = () => {
           {selectedTab === settingsTabs[0].value && <Profile />}
           {selectedTab === settingsTabs[1].value && <CompanyInfo />}
           {selectedTab === settingsTabs[2].value && <DeliveryDetails />}
-          {selectedTab === settingsTabs[3].value && <Team />}
+          {selectedTab === settingsTabs[3].value && <LinkedChannels />}
           {selectedTab === settingsTabs[4].value && <OrderEmails />}
           {selectedTab === settingsTabs[5].value && <Integrations />}
         </Stack>

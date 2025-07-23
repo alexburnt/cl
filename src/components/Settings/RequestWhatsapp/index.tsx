@@ -9,15 +9,16 @@ import RequestCard from "./RequestCard";
 import ProvisionCard from "./ProvisionCard";
 import { IProvisionCard } from "@/app/types";
 import Skeleton from "@mui/material/Skeleton";
+import SalesTeam from "../SalesTeam";
 
 const cards = {
-  SALES: {
+  SALES_PERSON_FLOW: {
     icon: "/images/salesrep_ai.png",
     label: "Sales rep to AI agent ",
     description:
       "Customers send their orders to sales reps as usual. The rep then forwards the message to the dedicated AI sales agent on WhatsApp. If the order’s complete, the agent processes it right away. If anything’s missing, it’ll ask questions, get clarity, and place the order for you.",
   },
-  CUSTOMER: {
+  CUSTOMER_FLOW: {
     icon: "/images/customer_ai.png",
     label: "Customer to AI agent",
     description:
@@ -47,16 +48,16 @@ const RequestWhatsApp = () => {
       const data = requestDetails?.data;
       let provisioned: any = [];
       let requested: any = [];
-      data?.details?.map((agent) => {
-        if (!!agent.phoneNumber) {
+      data?.map((agent) => {
+        if (!!agent.phoneWithCountryCode) {
           provisioned.push({
             ...agent,
-            ...cards[agent.type as keyof typeof cards],
+            ...cards[agent.flowType as keyof typeof cards],
           });
         } else {
           requested.push({
             ...agent,
-            ...cards[agent.type as keyof typeof cards],
+            ...cards[agent.flowType as keyof typeof cards],
           });
         }
       });
@@ -121,7 +122,7 @@ const RequestWhatsApp = () => {
         {details?.provisionedCount > 0 && (
           <Stack gap={2}>
             {details?.provisioned?.map((option, index: number) => (
-              <Fragment key={option.type}>
+              <Fragment key={option.flowType}>
                 {index !== 0 && (
                   <div
                     style={{
@@ -153,7 +154,7 @@ const RequestWhatsApp = () => {
             )}
             <Stack direction="row" gap={3}>
               {details?.requested?.map((option) => (
-                <RequestCard key={option.type} {...option} />
+                <RequestCard key={option.flowType} {...option} />
               ))}
             </Stack>
           </>
@@ -163,19 +164,20 @@ const RequestWhatsApp = () => {
             <RequestCard
               loading={true}
               enabled={false}
-              phoneNumber=""
-              type="CUSTOMER"
-              {...cards["CUSTOMER"]}
+              phoneWithCountryCode=""
+              flowType="CUSTOMER_FLOW"
+              {...cards["CUSTOMER_FLOW"]}
             />
             <RequestCard
               loading={true}
               enabled={false}
-              phoneNumber=""
-              type="SALES"
-              {...cards["SALES"]}
+              phoneWithCountryCode=""
+              flowType="SALES_PERSON_FLOW"
+              {...cards["SALES_PERSON_FLOW"]}
             />
           </Stack>
         )}
+        <SalesTeam />
       </Stack>
     </Stack>
   );
