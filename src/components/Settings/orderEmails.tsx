@@ -4,7 +4,6 @@ import {
   useAddOrderDeskEmail,
   useDeleteOrderDeskEmail,
   useGetOrderDeskEmails,
-  useRequestChange,
 } from "@/app/apis/settings";
 import { Button } from "@heroui/button";
 import { ModalDialog } from "@/components/Modals/ModalDialog";
@@ -22,8 +21,6 @@ import { Call } from "@mui/icons-material";
 const OrderEmails = () => {
   const [newEmail, setNewEmail] = useState("");
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const { mutate: requestChange, isPending: requestingChange } =
-    useRequestChange();
   const [emailToDelete, setEmailToDelete] = useState<{
     id?: string;
     email: string;

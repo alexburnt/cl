@@ -41,6 +41,7 @@ const RequestWhatsApp = () => {
     data: requestDetails,
     isLoading: requestingDetails,
     isSuccess: requestDetailsSuccess,
+    isFetching: requestingDetailsFetching,
   } = useGetRequestDetails();
 
   useEffect(() => {
@@ -68,7 +69,7 @@ const RequestWhatsApp = () => {
         requestedCount: requested.length,
       });
     }
-  }, [requestDetailsSuccess]);
+  }, [requestDetailsSuccess, requestingDetailsFetching]);
   return (
     <Stack gap={3} maxWidth={850}>
       {details?.provisionedCount === 0 && (
