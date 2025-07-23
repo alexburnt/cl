@@ -9,7 +9,7 @@ import RequestCard from "./RequestCard";
 import ProvisionCard from "./ProvisionCard";
 import { IProvisionCard } from "@/app/types";
 import Skeleton from "@mui/material/Skeleton";
-import SalesTeam from "../SalesTeam";
+// import SalesTeam from "../SalesTeam";
 
 const cards = {
   SALES_PERSON_FLOW: {
