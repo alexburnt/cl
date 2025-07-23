@@ -5,10 +5,11 @@ import SettingsTabs from "@/components/Settings/SettingsTabs";
 import CompanyInfo from "./companyInfo";
 import DeliveryDetails from "./deliveryDetails";
 import Team from "./team";
-import OrderEmails from "./orderEmails";
+
 import Integrations from "./integrations";
 import Profile from "./profile";
 import { settingsTabs } from "@/app/utils/constants";
+import LinkedChannels from "./LinkedChannels";
 import { useAppContext } from "@/app/hooks/useAppContext";
 const Page = () => {
   const [, dispatch] = useAppContext();
@@ -34,7 +35,7 @@ const Page = () => {
           {selectedTab === settingsTabs[1].value && <CompanyInfo />}
           {selectedTab === settingsTabs[2].value && <DeliveryDetails />}
           {selectedTab === settingsTabs[3].value && <LinkedChannels />}
-          {selectedTab === settingsTabs[4].value && <OrderEmails />}
+
           {selectedTab === settingsTabs[5].value && <Integrations />}
         </Stack>
       </Stack>

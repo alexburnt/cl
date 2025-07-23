@@ -1,3 +1,4 @@
+import { useCancelRequest } from "@/app/apis/settings";
 import { COLORS } from "@/app/Theme";
 import { IProvisionCard } from "@/app/types";
 import { Button } from "@heroui/button";
@@ -9,14 +10,31 @@ import Stack from "@mui/material/Stack";
 import { alpha } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import React from "react";
+import { toast } from "sonner";
 
 const ProvisionCard = ({
   icon,
   label,
   description,
+  flowType,
   phoneWithCountryCode,
   enabled,
 }: IProvisionCard) => {
+  const { mutate: cancelRequest, isPending: cancelingRequest } =
+    useCancelRequest();
+  const handleCancelRequest = () => {
+    cancelRequest(flowType, {
+      onSuccess: ({ display_message }) => {
+        toast.success(
+          display_message || "Cancellation request sent successfully"
+        );
+      },
+      onError: (error) => {
+        console.error(error);
+        toast.error((error as any).display_message);
+      },
+    });
+  };
   return (
     <Stack direction={"row"} gap={5}>
       <Stack flex={1} gap={1}>
@@ -102,6 +120,8 @@ const ProvisionCard = ({
           }`}
           radius="full"
           isDisabled={!enabled}
+          isLoading={cancelingRequest}
+          onPress={handleCancelRequest}
         >
           {!enabled ? "Cancellation requested" : "Cancel"}
         </Button>

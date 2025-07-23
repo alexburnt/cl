@@ -4,6 +4,7 @@ export const AUTH = "/auth";
 export const USER = "/user";
 export const ROLE = "/role";
 export const LOGO = "/logo";
+export const FLOW = "/flow";
 export const USERS = "/users";
 export const LOGIN = "/login";
 export const ITEMS = "/items";

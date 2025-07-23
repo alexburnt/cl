@@ -177,7 +177,7 @@ const RequestWhatsApp = () => {
             />
           </Stack>
         )}
-        <SalesTeam />
+        {/* <SalesTeam /> */}
       </Stack>
     </Stack>
   );

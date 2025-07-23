@@ -12,6 +12,7 @@ import {
   SALES_TEAM_CHANNEL,
   VERSION1,
   ENABLED,
+  FLOW,
 } from "../utils/apiUrls";
 
 export const usePlansBilling = () => {
@@ -33,6 +34,23 @@ export const useRequestAIAgent = () => {
   return useMutation({
     mutationFn: (flowType: IWhatsapp["flowType"]) =>
       postData(
+        VERSION1 + COMPANY + WHATSAPP_CHANNEL + FLOW + `?flowType=${flowType}`,
+        "POST"
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["whatsapprequestDetails"] });
+    },
+    onError: (error) => {
+      console.error("Failed to request ai agent", error);
+    },
+  });
+};
+//cancel request
+export const useCancelRequest = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (flowType: string) =>
+      postData(
         VERSION1 +
           COMPANY +
           WHATSAPP_CHANNEL +
@@ -44,7 +62,7 @@ export const useRequestAIAgent = () => {
       queryClient.invalidateQueries({ queryKey: ["whatsapprequestDetails"] });
     },
     onError: (error) => {
-      console.error("Failed to request ai agent", error);
+      console.error("Failed to cancel request", error);
     },
   });
 };
