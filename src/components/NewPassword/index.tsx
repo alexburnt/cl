@@ -37,10 +37,16 @@ const ChangePassword = ({
     new: false,
     confirm: false,
   });
-  const { mutate: changePassword, isPending: changingPassword } =
-    useChangeTempPassword();
-  const { mutate: resetPassword, isPending: resetingPassword } =
-    useResetPassword();
+  const {
+    mutate: changePassword,
+    isPending: changingPassword,
+    isSuccess: changePasswordSuccess,
+  } = useChangeTempPassword();
+  const {
+    mutate: resetPassword,
+    isPending: resetingPassword,
+    isSuccess: resetPasswordSuccess,
+  } = useResetPassword();
   const togglePasswordVisibility = (field: keyof typeof showPasswords) => {
     setShowPasswords((prev) => ({ ...prev, [field]: !prev[field] }));
   };
@@ -294,7 +300,12 @@ const ChangePassword = ({
               className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
               onPress={isResetFlow ? handleResetPassword : handleSavePassword}
               isLoading={changingPassword || resetingPassword}
-              isDisabled={!newPassword || !confirmPassword}
+              isDisabled={
+                !newPassword ||
+                !confirmPassword ||
+                resetPasswordSuccess ||
+                changePasswordSuccess
+              }
             >
               Change Password
             </Button>

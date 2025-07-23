@@ -75,12 +75,7 @@ const Page = () => {
         ) : activeTab === 1 ? (
           <OTPVerification isResetFlow onSuccess={() => setActiveTab(2)} />
         ) : (
-          <NewPassword
-            isResetFlow
-            onSuccess={() => {
-              router.push("/login");
-            }}
-          />
+          <NewPassword isResetFlow />
         )}
       </Stack>
     </>

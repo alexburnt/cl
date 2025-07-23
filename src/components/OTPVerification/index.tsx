@@ -4,7 +4,11 @@ import React, { KeyboardEvent, useCallback, useEffect, useState } from "react";
 import { Button } from "@heroui/button";
 import { toast } from "sonner";
 import { COLORS } from "@/app/Theme";
-import { useVerifyEmail, useVerifyPasswordReset } from "@/app/api";
+import {
+  useSendCodeToEmail,
+  useVerifyEmail,
+  useVerifyPasswordReset,
+} from "@/app/api";
 import { useRouter } from "next/navigation";
 import { useAppContext } from "@/app/hooks/useAppContext";
 
@@ -26,10 +30,16 @@ const EmailVerification = ({
   const [verificationCode, setVerificationCode] = useState(
     Array(OTPLength).fill("")
   );
+  const [cooldown, setCooldown] = useState(0);
   const [activeBox, setActiveBox] = useState(0);
   const { mutate: verifyEmail, isPending: verifyingEmail } = useVerifyEmail();
   const { mutate: verifyOTP, isPending: verifyingOTP } =
     useVerifyPasswordReset();
+  const {
+    mutate: sendCode,
+    isPending: sendingCode,
+    isSuccess: sentCode,
+  } = useSendCodeToEmail();
 
   const handleChange = (index: number, value: string) => {
     if (/^[0-9]$/.test(value) || value === "") {
@@ -116,6 +126,24 @@ const EmailVerification = ({
     },
     [OTPLength, activeBox, verificationCode]
   );
+  const handleResendCode = () => {
+    if (cooldown === 0) {
+      setCooldown(30); // start cooldown for 30 seconds
+      sendCode(email, {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message || "Code sent to email successfully");
+          setVerificationCode(Array(OTPLength).fill(""));
+          setActiveBox(0);
+        },
+        onError: (error) => {
+          console.error(error);
+          toast.error(
+            (error as any)?.display_message || "Failed to send code."
+          );
+        },
+      });
+    }
+  };
   useEffect(() => {
     if (activeBox > -1 && activeBox < OTPLength) {
       const nextInput = document.getElementById(`code-input-${activeBox}`);
@@ -124,6 +152,25 @@ const EmailVerification = ({
       }
     }
   }, [activeBox]);
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (sentCode) {
+      setCooldown(30); // reset cooldown to 30 seconds
+      timer = setInterval(() => {
+        setCooldown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            return 0; // reset cooldown
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => {
+      clearInterval(timer);
+    };
+  }, [sentCode]);
 
   return (
     <Stack gap={2} sx={{ maxWidth: 424, mx: "auto" }}>
@@ -169,10 +216,14 @@ const EmailVerification = ({
         </Stack>
         <Typography
           variant="body2"
-          className="text-blue-600 cursor-pointer hover:underline"
+          className={`${
+            cooldown === 0 ? "text-blue-600" : "text-gray-500"
+          } cursor-pointer hover:underline`}
           sx={{ my: 2 }}
+          onClick={handleResendCode}
         >
           Resend code
+          {cooldown > 0 ? ` in ${cooldown}s` : ""}
         </Typography>
         <Button
           className="bg-primary-dark text-white text-md my-4"

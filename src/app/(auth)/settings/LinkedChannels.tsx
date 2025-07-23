@@ -1,6 +1,6 @@
 import Stack from "@mui/material/Stack";
 import React, { useState } from "react";
-import OrderEmails from "../../../components/Settings/orderEmails";
+import OrderEmails from "@/components/Settings/orderEmails";
 import VerticalTabs from "@/components/Settings/VerticalTabs";
 import RequestWhatsApp from "@/components/Settings/RequestWhatsapp";
 
@@ -19,7 +19,7 @@ const LinkedChannels = () => {
         tabs={["Order emails", "WhatsApp"]}
       />
 
-      <Stack flex={1} alignItems="center" minWidth={850} maxWidth={850}>
+      <Stack flex={1} alignItems="center" minWidth={850}>
         {value === 0 ? <OrderEmails /> : <RequestWhatsApp />}
       </Stack>
     </Stack>
