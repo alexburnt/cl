@@ -70,7 +70,7 @@ const RequestWhatsApp = () => {
     }
   }, [requestDetailsSuccess]);
   return (
-    <Stack gap={3}>
+    <Stack gap={3} maxWidth={850}>
       {details?.provisionedCount === 0 && (
         <Stack alignItems={"center"}>
           <Waves>
