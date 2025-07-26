@@ -175,7 +175,7 @@ const TeamMember = ({
               </ModalHeader>
               <ModalBody>
                 <Typography>
-                  Are You Sure You Want To Delete {full_name}?
+                  Are you sure you want to delete {full_name}?
                 </Typography>
               </ModalBody>
               <ModalFooter className="pt-0 gap-2">

@@ -264,3 +264,9 @@ export type IProvisionCard = IWhatsapp & {
   label: string;
   description: string;
 };
+export type SALES_TEAM_MEMBER = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  phoneWithCountryCode: string;
+};

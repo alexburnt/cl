@@ -38,8 +38,13 @@ const ProvisionCard = ({
   return (
     <Stack direction={"row"} gap={5}>
       <Stack flex={1} gap={1}>
-        <Stack direction={"row"} justifyContent={"space-between"}>
-          <Stack direction={"row"} alignItems="center" gap={1} mb={1}>
+        <Stack
+          direction={"row"}
+          justifyContent={"space-between"}
+          alignItems={"center"}
+          mb={1}
+        >
+          <Stack direction={"row"} alignItems="center" gap={1}>
             <Box
               component="img"
               src={icon}
@@ -113,18 +118,24 @@ const ProvisionCard = ({
           Want to disconnect your WhatsApp number? Send us a request to cancel
           below and we will be in touch.
         </Typography>
-        <Button
-          size="sm"
-          className={`h-7 min-w-20 text-orange-600 bg-orange-600/10${
-            !enabled ? " italic" : ""
-          }`}
-          radius="full"
-          isDisabled={!enabled}
-          isLoading={cancelingRequest}
-          onPress={handleCancelRequest}
-        >
-          {!enabled ? "Cancellation requested" : "Cancel"}
-        </Button>
+        {enabled ? (
+          <Button
+            size="sm"
+            className={`h-7 min-w-20 text-orange-600 bg-orange-600/10`}
+            radius="full"
+            isLoading={cancelingRequest}
+            onPress={handleCancelRequest}
+          >
+            Cancel
+          </Button>
+        ) : (
+          <Typography
+            variant="body2"
+            sx={{ color: COLORS.RED_COLOR, fontWeight: 600 }}
+          >
+            Cancellation requested
+          </Typography>
+        )}
       </Stack>
     </Stack>
   );

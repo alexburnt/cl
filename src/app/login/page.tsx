@@ -166,7 +166,7 @@ const Login = () => {
                   sx={{
                     color: COLORS.BLUE_COLOR,
                     textTransform: "none",
-                    padding: 0,
+                    padding: "0 5px",
                     "&:hover": {
                       backgroundColor: alpha(COLORS.BLUE_COLOR, 0.1),
                       borderRadius: "50px",

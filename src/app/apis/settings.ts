@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getData, postData } from "../api";
-import { IResponse, IPlansBilling, IWhatsapp, OrderDesk } from "../types";
+import {
+  IResponse,
+  IPlansBilling,
+  IWhatsapp,
+  OrderDesk,
+  SALES_TEAM_MEMBER,
+} from "../types";
 import {
   AUTH,
   BLOCK_EMAILS,
@@ -241,11 +247,14 @@ export const useUpdateSchedule = () => {
 export const useAddSalesTeamMember = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      data,
-    }: {
-      data: { firstName: string; lastName: string; phone: string };
-    }) => postData(VERSION1 + COMPANY + SALES_TEAM_CHANNEL, "POST", data),
+    mutationFn: ({ data }: { data: Omit<SALES_TEAM_MEMBER, "id"> }) =>
+      postData(
+        VERSION1 +
+          COMPANY +
+          SALES_TEAM_CHANNEL +
+          `?firstName=${data.firstName}&lastName=${data.lastName}&phoneWithCountryCode=${data.phoneWithCountryCode}`,
+        "POST"
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["salesTeamMembers"] });
     },
@@ -256,7 +265,7 @@ export const useAddSalesTeamMember = () => {
 };
 // get sales team members
 export const useGetSalesTeamMembers = () => {
-  return useQuery<IResponse<{ id: string; email: string; phone: string }[]>>({
+  return useQuery<IResponse<SALES_TEAM_MEMBER[]>>({
     queryKey: ["salesTeamMembers"],
     queryFn: () => getData(VERSION1 + COMPANY + SALES_TEAM_CHANNEL),
   });
@@ -273,5 +282,17 @@ export const useDeleteSalesTeamMember = () => {
     onError: (error) => {
       console.error("Failed to delete sales team member", error);
     },
+  });
+};
+// search customers
+export const useSearchCustomers = (searchTerm: string) => {
+  return useQuery<IResponse<{ code: string; name: string }[]>>({
+    queryKey: ["searchCustomers", searchTerm],
+    queryFn: () =>
+      getData(
+        `${VERSION1 + COMPANY + ORDER_DESK}/search?searchTerm=${searchTerm}`
+      ),
+    enabled: !!searchTerm,
+    refetchOnWindowFocus: false,
   });
 };

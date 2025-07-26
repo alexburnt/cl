@@ -8,35 +8,7 @@ import NextTierCard from "./NextTierCard";
 import { usePlansBilling } from "@/app/apis/settings";
 import { IPlansBilling } from "@/app/types";
 
-interface PlansBillingProps {
-  ordersProcessed?: number;
-  tierLimit?: number;
-  baseTier?: {
-    name: string;
-    description?: string;
-    orders: number;
-    price: number;
-  };
-  nextTier?: {
-    name: string;
-    orders: number;
-    price: number;
-  };
-  currentTier?: {
-    name: string;
-    description?: string;
-    orders: number;
-    price: number;
-  };
-}
-
-const PlansBilling: React.FC<PlansBillingProps> = ({
-  ordersProcessed,
-  tierLimit,
-  nextTier,
-  currentTier,
-  baseTier,
-}) => {
+const PlansBilling = () => {
   const { data, isSuccess } = usePlansBilling();
   const [tierData, setTierData] = useState<IPlansBilling>();
 

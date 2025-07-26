@@ -9,7 +9,7 @@ import RequestCard from "./RequestCard";
 import ProvisionCard from "./ProvisionCard";
 import { IProvisionCard } from "@/app/types";
 import Skeleton from "@mui/material/Skeleton";
-// import SalesTeam from "../SalesTeam";
+import SalesTeam from "../SalesTeam";
 
 const cards = {
   SALES_PERSON_FLOW: {
@@ -140,6 +140,8 @@ const RequestWhatsApp = () => {
             ))}
           </Stack>
         )}
+        {details?.provisioned?.filter((v) => v.flowType === "SALES_PERSON_FLOW")
+          ?.length > 0 && <SalesTeam />}
         {details?.requestedCount > 0 && (
           <>
             {details?.provisionedCount > 0 && (
@@ -178,7 +180,6 @@ const RequestWhatsApp = () => {
             />
           </Stack>
         )}
-        {/* <SalesTeam /> */}
       </Stack>
     </Stack>
   );

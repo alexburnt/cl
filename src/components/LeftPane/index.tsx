@@ -347,7 +347,7 @@ const Sidebar: React.FC = () => {
                   Logout
                 </ModalHeader>
                 <ModalBody>
-                  Are You Sure You Want To Logout From This Application?
+                  Are you sure you want to logout from this application?
                 </ModalBody>
                 <ModalFooter>
                   <Button className="border bg-transparent" onPress={onClose}>
