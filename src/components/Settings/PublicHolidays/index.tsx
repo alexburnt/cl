@@ -4,47 +4,52 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import PreferencesHeader from "../PreferencesHeader";
+import {
+  useGetPublicHolidays,
+  useUpdatePublicHoliday,
+} from "@/app/apis/settings";
+import { toast } from "sonner";
 
 const PublicHolidays = () => {
-  const isLoading = false;
-  const [holidays] = useState([
-    {
-      id: 1,
-      label: "New Years Day",
-      date: "January 1",
-      value: true,
-    },
-    {
-      id: 2,
-      label: "President's Day",
-      date: "3rd Monday in January",
-      value: false,
-    },
-    {
-      id: 3,
-      label: "Memorial Day",
-      date: "Last Monday in May",
-      value: true,
-    },
-    {
-      id: 4,
-      label: "Independence day",
-      date: "July 4",
-      value: false,
-    },
-    {
-      id: 5,
-      label: "Christmas Day",
-      date: "December 25",
-      value: true,
-    },
-  ]);
+  const [enabledHolidays, setEnabledHolidays] = useState(0);
+  const {
+    data: holidaysData,
+    isLoading: holidaysLoading,
+    isFetching: holidaysFetching,
+    isSuccess: holidaysSuccess,
+  } = useGetPublicHolidays();
+  const { mutate: updateHoliday, isPending: updatingHoliday } =
+    useUpdatePublicHoliday();
+  const handleHolidayToggle = (holidayId: string) => {
+    updateHoliday(
+      { id: holidayId },
+      {
+        onSuccess: ({ display_message }) => {
+          toast.success(display_message);
+        },
+        onError: (error) => {
+          toast.error(
+            (error as any).display_message || (error as any).internal_message
+          );
+          console.error("Failed to update holiday", error);
+        },
+      }
+    );
+  };
+  useEffect(() => {
+    if (holidaysSuccess && holidaysData?.data) {
+      const enabledCount = holidaysData.data.filter(
+        (holiday) => holiday.enabled
+      ).length;
+      setEnabledHolidays(enabledCount);
+    }
+  }, [holidaysSuccess, holidaysFetching]);
   return (
     <Box sx={{ maxWidth: "75%" }}>
       <PreferencesHeader type="BUSINESS_OPERATIONS" />
-      {holidays?.length > 0 || isLoading ? (
+      {holidaysLoading || !!holidaysData?.data?.length ? (
         <Stack
           sx={{
             border: (theme) => `1px solid ${theme.palette.grey[400]}`,
@@ -56,14 +61,14 @@ const PublicHolidays = () => {
           <Stack direction={"row"} alignItems={"flex-start"} gap={1} p={3}>
             <CalendarToday color="success" />
             <Stack>
-              {isLoading ? (
+              {holidaysLoading ? (
                 <Skeleton width={250} />
               ) : (
                 <Typography variant="h6" lineHeight={1}>
                   Public Bank Holidays
                 </Typography>
               )}
-              {isLoading ? (
+              {holidaysLoading ? (
                 <Skeleton width={200} />
               ) : (
                 <Typography
@@ -73,13 +78,14 @@ const PublicHolidays = () => {
                     textTransform: "none",
                   }}
                 >
-                  8 of 10 holidays selected as non-operational days
+                  {enabledHolidays} of {holidaysData?.data?.length || 0}{" "}
+                  holidays selected as non-operational days
                 </Typography>
               )}
             </Stack>
           </Stack>
           <Stack gap={1}>
-            {isLoading ? (
+            {holidaysLoading ? (
               <Stack
                 direction={"row"}
                 flex={1}
@@ -101,7 +107,7 @@ const PublicHolidays = () => {
               </Stack>
             ) : (
               <>
-                {holidays?.map((holiday) => (
+                {holidaysData?.data?.map((holiday) => (
                   <Stack
                     key={holiday?.id}
                     direction={"row"}
@@ -135,7 +141,12 @@ const PublicHolidays = () => {
                         {holiday?.date}
                       </Typography>
                     </Stack>
-                    <AntSwitch checked={holiday?.value} />
+                    <AntSwitch
+                      checked={holiday?.enabled}
+                      onChange={() => {
+                        if (holiday?.id) handleHolidayToggle(holiday.id);
+                      }}
+                    />
                   </Stack>
                 ))}
               </>

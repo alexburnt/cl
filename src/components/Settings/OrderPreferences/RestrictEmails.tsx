@@ -3,30 +3,16 @@ import {
   useGetRestrictedOrderDeskEmails,
   useRestrictedEmail,
 } from "@/app/apis/settings";
+import ListItem from "@/app/lib/ListItem";
 import ListWithAdder from "@/app/lib/ListWithAdder";
-import { ModalDialog } from "@/components/Modals/ModalDialog";
-import { Button } from "@heroui/button";
-import {
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  useDisclosure,
-} from "@heroui/modal";
 import { Block } from "@mui/icons-material";
-import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import React, { useState } from "react";
 import { toast } from "sonner";
 
 const RestrictEmails = () => {
-  const { isOpen, onOpen, onClose } = useDisclosure();
   const [restrictedEmail, setRestrictedEmail] = useState("");
-  const [emailToDelete, setEmailToDelete] = useState<{
-    id?: string;
-    email: string;
-  } | null>(null);
 
   const {
     data: restrictedOrderDeskEmails,
@@ -55,14 +41,13 @@ const RestrictEmails = () => {
       );
     }
   };
-  const handleRestrictedDelete = () => {
-    if (emailToDelete) {
+  const handleRestrictedDelete = (onClose: () => void, email: string) => {
+    if (email) {
       deleteRestrictedOrderDeskEmail(
-        { email: emailToDelete.email },
+        { email },
         {
           onSuccess: ({ display_message }) => {
             toast.success(display_message);
-            setEmailToDelete(null);
           },
           onError: (error) => {
             toast.error((error as any)?.display_message);
@@ -77,10 +62,6 @@ const RestrictEmails = () => {
         }
       );
     }
-  };
-  const handleRestrictEmailDeleteClick = (email: string) => {
-    setEmailToDelete({ email });
-    onOpen();
   };
   return (
     <>
@@ -104,69 +85,20 @@ const RestrictEmails = () => {
           }}
           renderListItem={(email) => (
             <React.Fragment key={email}>
-              <Box
-                display="flex"
-                justifyContent="space-between"
-                alignItems="center"
-              >
-                <Typography color={"text.main"}>{email}</Typography>
-                <Box display="flex" alignItems="center">
-                  <Typography variant="body2" color={"warning.light"} mr={1}>
-                    Restricted
-                  </Typography>
-                  <Button
-                    size="sm"
-                    radius="full"
-                    className="border p-1 bg-transparent"
-                    onPress={() => handleRestrictEmailDeleteClick(email)}
-                    isIconOnly
-                  >
-                    <Box
-                      component="img"
-                      src="/icons/trash.png"
-                      sx={{ width: 18, height: 18, objectFit: "contain" }}
-                    />
-                  </Button>
-                </Box>
-              </Box>
+              <ListItem
+                name={email}
+                description="Restricted"
+                isDeleting={deletingRestrictedEmail}
+                disabled={restrictedOrderDeskEmailsLoading}
+                deleteModalDescription={`Are you sure you want to delete the restricted email ${email}? This action cannot be undone.`}
+                handleDeleteConfirm={(onClose) =>
+                  handleRestrictedDelete(onClose, email)
+                }
+              />
             </React.Fragment>
           )}
         />
       </Stack>
-      {/* Delete email modal */}
-      <ModalDialog open={isOpen} onClose={onClose} isDismissable={true}>
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex items-center gap-1">
-                Delete Confirmation
-              </ModalHeader>
-              <ModalBody>
-                <Typography>
-                  Are you sure you want to delete the email{" "}
-                  <strong>{emailToDelete?.email}</strong>?
-                </Typography>
-              </ModalBody>
-              <ModalFooter className="pt-0 gap-2">
-                <Button
-                  variant="bordered"
-                  className="bg-transparent"
-                  onPress={onClose}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  className="bg-red-400 text-white"
-                  onPress={handleRestrictedDelete}
-                  isLoading={deletingRestrictedEmail}
-                >
-                  {deletingRestrictedEmail ? "Deleting..." : "Yes, Delete"}
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </ModalDialog>
     </>
   );
 };

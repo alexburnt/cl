@@ -296,3 +296,27 @@ export const useSearchCustomers = (searchTerm: string) => {
     refetchOnWindowFocus: false,
   });
 };
+// public holidays
+export const useGetPublicHolidays = () => {
+  return useQuery<
+    IResponse<{ id: string; label: string; date: string; enabled: boolean }[]>
+  >({
+    queryKey: ["publicHolidays"],
+    queryFn: () => getData(VERSION1 + COMPANY + ORDER_DESK + "/holidays"),
+    refetchOnWindowFocus: false,
+  });
+};
+// update public holiday
+export const useUpdatePublicHoliday = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }: { id: string }) =>
+      postData(VERSION1 + COMPANY + ORDER_DESK + "/holidays/" + id, "PUT"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["publicHolidays"] });
+    },
+    onError: (error) => {
+      console.error("Failed to update public holiday", error);
+    },
+  });
+};
