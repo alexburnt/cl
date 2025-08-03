@@ -9,17 +9,19 @@ import Image from "next/image";
 interface UsageCardProps {
   ordersProcessed?: number;
   tierLimit?: number;
+  percentageProcessed?: number;
 }
 
-const UsageCard = ({ ordersProcessed, tierLimit }: UsageCardProps) => {
+const UsageCard = ({
+  ordersProcessed,
+  tierLimit,
+  percentageProcessed,
+}: UsageCardProps) => {
   const formatOrderNumber = (value: number) => {
     return value?.toLocaleString();
   };
 
-  const ordersProcessedPercent =
-    ordersProcessed !== undefined && tierLimit !== undefined
-      ? (ordersProcessed / tierLimit) * 100
-      : 0;
+  const ordersProcessedPercent = percentageProcessed;
 
   return (
     <Card
@@ -56,8 +58,8 @@ const UsageCard = ({ ordersProcessed, tierLimit }: UsageCardProps) => {
               variant="caption"
               sx={{ marginRight: 1, fontWeight: 600 }}
             >
-              {ordersProcessed !== undefined && tierLimit !== undefined
-                ? `${Math.round(ordersProcessedPercent)}%`
+              {ordersProcessedPercent !== undefined
+                ? `${ordersProcessedPercent}%`
                 : ""}
             </Typography>
           </Stack>
@@ -68,6 +70,7 @@ const UsageCard = ({ ordersProcessed, tierLimit }: UsageCardProps) => {
               backgroundColor: "#E0E0E0",
               borderRadius: 4,
               position: "relative",
+              overflow: "hidden",
             }}
           >
             <Box

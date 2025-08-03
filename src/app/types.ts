@@ -234,20 +234,23 @@ export interface OrderDesk {
   order_desk_phone: { id: string; type: string; phone: string }[];
 }
 export interface IPlansBilling {
-  ordersProcessed?: number;
-  tierLimit?: number;
-  currentTier?: {
+  orders_processed?: number;
+  tier_limit?: number;
+  percentage_processed: number;
+  current_tier?: {
     name: string;
     description?: string;
     orders: number;
     price: number;
+    discounted_price: number;
   };
-  nextTier?: {
+  next_tier?: {
     name: string;
     orders: number;
     price: number;
+    description?: string;
   };
-  baseTier?: {
+  base_tier?: {
     name: string;
     description?: string;
     orders: number;

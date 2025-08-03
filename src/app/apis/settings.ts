@@ -8,10 +8,8 @@ import {
   SALES_TEAM_MEMBER,
 } from "../types";
 import {
-  AUTH,
   BLOCK_EMAILS,
   COMPANY,
-  CUSTOMER_AI_AGENT,
   ORDER_DESK,
   REQUEST_CHANGE,
   WHATSAPP_CHANNEL,
@@ -19,12 +17,13 @@ import {
   VERSION1,
   ENABLED,
   FLOW,
+  PRICING,
 } from "../utils/apiUrls";
 
 export const usePlansBilling = () => {
   return useQuery<IResponse<IPlansBilling>>({
     queryKey: ["plansbilling"],
-    queryFn: () => getData(VERSION1 + COMPANY),
+    queryFn: () => getData(VERSION1 + COMPANY + PRICING),
     refetchOnWindowFocus: false,
   });
 };

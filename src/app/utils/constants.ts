@@ -46,7 +46,7 @@ const integrationStatus = {
   FAILED: "Failed to connect",
 };
 const settingsTabs = [
-  { label: "Profile", value: "profile" },
+  { label: "Account", value: "profile" },
   { label: "Company Info", value: "companyInfo" },
   { label: "Delivery Details", value: "deliveryDetails" },
   { label: "Team", value: "team" },

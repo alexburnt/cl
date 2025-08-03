@@ -8,11 +8,12 @@ import Image from "next/image";
 
 interface NextTierCardProps {
   name?: string;
+  description?: string;
   orders?: number;
   price?: number;
 }
 
-const NextTierCard = ({ name, orders, price }: NextTierCardProps) => {
+const NextTierCard = ({ name, price, description }: NextTierCardProps) => {
   const [
     {
       activeCompany: { currency },
@@ -76,10 +77,8 @@ const NextTierCard = ({ name, orders, price }: NextTierCardProps) => {
           ) : (
             <Skeleton variant="text" width={120} height={24} />
           )}
-          {orders !== undefined ? (
-            <Typography variant="caption">
-              Up to {formatOrderNumber(orders)} orders
-            </Typography>
+          {description ? (
+            <Typography variant="caption">{description}</Typography>
           ) : (
             <Skeleton variant="text" width={150} height={16} />
           )}

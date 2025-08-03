@@ -7,10 +7,10 @@ import DeliveryDetails from "./deliveryDetails";
 import Team from "./team";
 
 import Integrations from "./integrations";
-import Profile from "./profile";
 import { settingsTabs } from "@/app/utils/constants";
 import LinkedChannels from "./LinkedChannels";
 import { useAppContext } from "@/app/hooks/useAppContext";
+import Account from "./Account";
 const Page = () => {
   const [, dispatch] = useAppContext();
   const [selectedTab, setSelectedTab] = useState(settingsTabs[0].value);
@@ -31,7 +31,7 @@ const Page = () => {
       />
       <Stack alignItems="center">
         <Stack flex={1} alignItems={"center"} mt={4} sx={{ minWidth: "80%" }}>
-          {selectedTab === settingsTabs[0].value && <Profile />}
+          {selectedTab === settingsTabs[0].value && <Account />}
           {selectedTab === settingsTabs[1].value && <CompanyInfo />}
           {selectedTab === settingsTabs[2].value && <DeliveryDetails />}
           {selectedTab === settingsTabs[3].value && <Team />}

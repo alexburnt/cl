@@ -34,13 +34,8 @@ const Account = () => {
   };
   const tabs = ["Profile", "Plans & Billing"];
   return (
-    <Stack direction="row" width="100%" gap={4}>
-      <VerticalTabs
-        value={activeTab}
-        onChange={handleTabChange}
-        tabs={tabs}
-        styles={{ flex: 0.2 }}
-      />
+    <Stack direction="row" width="100%" gap={1}>
+      <VerticalTabs value={activeTab} onChange={handleTabChange} tabs={tabs} />
       {activeTab === 0 ? (
         <Profile />
       ) : activeTab === 1 ? (

@@ -35,10 +35,10 @@ const PlansBilling = () => {
         </Typography>
       </Stack>
       <PlanCard
-        planDescription={tierData?.baseTier?.description}
-        ordersProcessed={tierData?.ordersProcessed}
-        totalCost={tierData?.baseTier?.price}
-        planName={tierData?.baseTier?.name}
+        planDescription={tierData?.base_tier?.description}
+        ordersProcessed={tierData?.orders_processed}
+        totalCost={tierData?.base_tier?.price}
+        planName={tierData?.base_tier?.name}
         isBase
       />
       <div
@@ -49,20 +49,23 @@ const PlansBilling = () => {
         }}
       />
       <PlanCard
-        planDescription={tierData?.currentTier?.description}
-        ordersProcessed={tierData?.ordersProcessed}
-        totalCost={tierData?.currentTier?.price}
-        planName={tierData?.currentTier?.name}
+        planDescription={tierData?.current_tier?.description}
+        ordersProcessed={tierData?.orders_processed}
+        totalCost={tierData?.current_tier?.price}
+        planName={tierData?.current_tier?.name}
+        discounted_price={tierData?.current_tier?.discounted_price}
       />
       <Stack direction="row" gap={2} justifyContent="space-between">
         <UsageCard
-          ordersProcessed={tierData?.ordersProcessed}
-          tierLimit={tierData?.tierLimit}
+          ordersProcessed={tierData?.orders_processed}
+          tierLimit={tierData?.tier_limit}
+          percentageProcessed={tierData?.percentage_processed}
         />
         <NextTierCard
-          name={tierData?.nextTier?.name}
-          orders={tierData?.nextTier?.orders}
-          price={tierData?.nextTier?.price}
+          name={tierData?.next_tier?.name}
+          orders={tierData?.next_tier?.orders}
+          price={tierData?.next_tier?.price}
+          description={tierData?.next_tier?.description}
         />
       </Stack>
     </Stack>

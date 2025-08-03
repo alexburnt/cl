@@ -8,6 +8,7 @@ import { useAppContext } from "@/app/hooks/useAppContext";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Skeleton from "@mui/material/Skeleton";
+import { COLORS } from "@/app/Theme";
 
 interface PlanCardProps {
   planName?: string;
@@ -15,6 +16,7 @@ interface PlanCardProps {
   ordersProcessed?: number;
   totalCost?: number;
   isBase?: boolean;
+  discounted_price?: number;
 }
 
 const PlanCard = ({
@@ -23,6 +25,7 @@ const PlanCard = ({
   ordersProcessed,
   totalCost,
   isBase = false,
+  discounted_price,
 }: PlanCardProps) => {
   const { formatDecimal } = useHelpers();
   const [
@@ -89,13 +92,35 @@ const PlanCard = ({
           )}
         </Stack>
         <Stack sx={{ flex: 1, alignItems: "flex-end" }}>
+          {discounted_price && (
+            <Stack direction="row" alignItems="center" gap={1}>
+              <Typography
+                variant="caption"
+                className="line-through"
+                sx={{ color: COLORS.DARK_GREY }}
+              >
+                {currency}
+                {formatDecimal(totalCost)}
+              </Typography>
+              <Chip
+                size="small"
+                sx={{
+                  backgroundColor: "#C8EAB92E",
+                  color: COLORS.GREEN_COLOR,
+                  fontWeight: 400,
+                  fontSize: 10,
+                }}
+                label="Discounted"
+              />
+            </Stack>
+          )}
           {totalCost !== undefined ? (
             <Typography
               variant="h5"
               sx={{ color: isBase ? "#333" : "#390AA7", fontWeight: 600 }}
             >
               {currency}
-              {formatDecimal(totalCost)}
+              {formatDecimal(discounted_price || totalCost)}
             </Typography>
           ) : (
             <Skeleton variant="text" width={80} height={32} />

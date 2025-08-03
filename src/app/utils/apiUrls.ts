@@ -15,6 +15,7 @@ export const VERIFY = "/verify";
 export const STATUS = "/status";
 export const CANCEL = "/cancel";
 export const CONFIRM = "/confirm";
+export const PRICING = "/pricing";
 export const COMPANY = "/company";
 export const COUNTRY = "/country";
 export const REFRESH = "/refresh";
