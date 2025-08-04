@@ -1,4 +1,4 @@
-import React, { use, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Typography from "@mui/material/Typography";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
@@ -7,19 +7,25 @@ import { Button } from "@heroui/button";
 import Stack from "@mui/material/Stack";
 import { useGetSchedule, useUpdateSchedule } from "@/app/apis/settings";
 import { toast } from "sonner";
+import Box from "@mui/material/Box";
 
 const ReportsSchedule = () => {
   const [schedule, setSchedule] = useState<
-    "not_required" | "daily" | "weekly"
+    "NOT_REQUIRED" | "DAILY" | "WEEKLY"
   >();
 
+  const {
+    data: scheduleData,
+    isFetching: schedulingDataPending,
+    isSuccess: schedulingDataSuccess,
+  } = useGetSchedule();
   const { mutate: updateSchedule, isPending: updatingSchedule } =
     useUpdateSchedule();
 
   const handleSubmit = () => {
     if (schedule)
       updateSchedule(
-        { data: { schedule } },
+        { schedule },
         {
           onSuccess: ({ display_message }) => {
             toast.success(display_message);
@@ -33,8 +39,9 @@ const ReportsSchedule = () => {
   };
 
   useEffect(() => {
-    setSchedule("not_required");
-  }, []);
+    if (schedulingDataSuccess)
+      setSchedule(scheduleData?.data?.schedule || "NOT_REQUIRED");
+  }, [schedulingDataSuccess]);
 
   return (
     <Stack
@@ -43,29 +50,40 @@ const ReportsSchedule = () => {
       alignItems={"center"}
       mt={2}
     >
+      <Box
+        component={"img"}
+        src="/images/send_schedule.png"
+        alt="Reports"
+        sx={{
+          height: 16,
+          objectFit: "contain",
+          marginRight: 1,
+        }}
+      />
       <Typography variant="body1" fontWeight={600}>
         Send Schedule
       </Typography>
       <RadioGroup
         sx={{ justifyContent: "space-evenly", flex: 1 }}
         name="send_schedule"
-        defaultValue="daily"
         row
-        value={schedule}
-        onChange={(e) => setSchedule(e.target.value as typeof schedule)}
+        value={schedule || ""}
+        onChange={(e) => setSchedule(e.target.value as keyof typeof schedule)}
       >
         <FormControlLabel
-          value="not_required"
+          value="NOT_REQUIRED"
           control={<Radio size="small" />}
           label={<Typography variant="body2">Not Required</Typography>}
+          disabled={updatingSchedule || schedulingDataPending}
         />
         <FormControlLabel
-          value="daily"
+          value="DAILY"
           control={<Radio />}
           label={<Typography variant="body2">Daily</Typography>}
+          disabled={updatingSchedule || schedulingDataPending}
         />
         <FormControlLabel
-          value="weekly"
+          value="WEEKLY"
           control={<Radio />}
           label={
             <Typography variant="body2">
@@ -80,12 +98,15 @@ const ReportsSchedule = () => {
               </Typography>
             </Typography>
           }
+          disabled={updatingSchedule || schedulingDataPending}
         />
       </RadioGroup>
       <Button
-        className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20"
+        className="bg-primary-dark text-white disabled:opacity-20 disabled:hover:opacity-20 min-w-40"
         onPress={handleSubmit}
-        isDisabled={schedule === "not_required"}
+        isDisabled={
+          schedule === scheduleData?.data?.schedule || schedulingDataPending
+        }
         isLoading={updatingSchedule}
       >
         Save changes

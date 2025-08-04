@@ -1,31 +1,26 @@
-import { useCustomers } from "@/app/api";
 import {
   useDeleteValidateCustomer,
   useGetValidateCustomers,
   useUpdateValidateAllCustomer,
   useValidateCustomer,
 } from "@/app/apis/settings";
-import ListItem from "@/app/lib/ListItem";
-import ListWithAdder from "@/app/lib/ListWithAdder";
-import { COLORS } from "@/app/Theme";
-import Switch from "@/components/Switch";
-import Autocomplete from "@mui/material/Autocomplete";
+import { toast } from "sonner";
 import Box from "@mui/material/Box";
+import { COLORS } from "@/app/Theme";
 import Stack from "@mui/material/Stack";
+import { useCustomers } from "@/app/api";
+import Switch from "@/components/Switch";
+import ListItem from "@/app/lib/ListItem";
 import { alpha } from "@mui/material/styles";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import ListWithAdder from "@/app/lib/ListWithAdder";
+import Autocomplete from "@mui/material/Autocomplete";
 import { AnimatePresence, motion } from "framer-motion";
 import React, { ChangeEvent, useEffect, useState } from "react";
-import { toast } from "sonner";
 
 const SelectiveOrderValidation = () => {
-  const [validateCustomer, setValidateCustomer] = useState({
-    id: "0",
-    name: "",
-    account_number: "",
-    name_with_account_number: "",
-  });
+  const [validateCustomer, setValidateCustomer] = useState<any>(null);
 
   const { data: validateCustomers, isFetching: validateCustomersLoading } =
     useGetValidateCustomers();
@@ -68,18 +63,13 @@ const SelectiveOrderValidation = () => {
   };
 
   const handleValidateCustomer = () => {
-    if (validateCustomer) {
+    if (validateCustomer && !!validateCustomer.id) {
       addValidateCustomer(
         { id: validateCustomer.id },
         {
           onSuccess: ({ display_message }) => {
             toast.success(display_message);
-            setValidateCustomer({
-              id: "0",
-              name: "",
-              account_number: "",
-              name_with_account_number: "",
-            });
+            setValidateCustomer(null);
           },
           onError: (error) => {
             toast.error((error as any)?.display_message);
@@ -145,7 +135,7 @@ const SelectiveOrderValidation = () => {
     },
     defaultSettings = {
       inputProps: {
-        // value: validateCustomer?.name,
+        value: validateCustomer?.name_with_account_number || null,
         onChange: handleSearchChange,
       },
       buttonProps: {
@@ -178,7 +168,7 @@ const SelectiveOrderValidation = () => {
             <Typography>Validate All Orders</Typography>
           </Box>
           <Switch
-            checked={validateCustomers?.data?.is_validate_all_orders}
+            checked={validateCustomers?.data?.is_validate_all_orders || false}
             onChange={() =>
               updateValidateCustomer({
                 status: !validateCustomers?.data?.is_validate_all_orders,
@@ -235,16 +225,15 @@ const SelectiveOrderValidation = () => {
                 />
               )}
               aria-label="customer autocomplete"
-              options={customers?.data || []}
+              options={searchTerm ? customers?.data || [] : []}
               onInputChange={(_, newInputValue) => {
                 setSearchTerm(newInputValue);
               }}
               loading={searching}
-              // {...props}
               value={validateCustomer}
               onChange={(_, option) => handleOptionSelect(option)}
               getOptionLabel={(customer: any) =>
-                customer?.name_with_account_number
+                customer?.name_with_account_number || ""
               }
             />
           }

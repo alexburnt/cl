@@ -1,35 +1,35 @@
 import ListWithAdder from "@/app/lib/ListWithAdder";
-import { ModalDialog } from "@/components/Modals/ModalDialog";
-import { Button } from "@heroui/button";
-import {
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  useDisclosure,
-} from "@heroui/modal";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import React from "react";
 import { toast } from "sonner";
-import { useDeleteReportsRecipients } from "@/app/apis/settings";
+import {
+  useAddReportsRecipients,
+  useDeleteReportsRecipients,
+  useGetReportsRecipients,
+} from "@/app/apis/settings";
+import ListItem from "@/app/lib/ListItem";
 
 const EmailRecipients = () => {
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const [emailToDelete, setEmailToDelete] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const { data: reportsRecipients, isPending: loadingReportsRecipients } =
+    useGetReportsRecipients();
+  const {
+    mutate: addReportsRecipients,
+    isPending: loadingAddReportsRecipients,
+  } = useAddReportsRecipients();
   const {
     mutate: deleteReportsRecipients,
     isPending: deletingReportsRecipients,
   } = useDeleteReportsRecipients();
-  const handleEmailDelete = () => {
-    if (emailToDelete) {
+  const handleEmailDelete = (onClose: () => void, email: string) => {
+    if (email) {
       deleteReportsRecipients(
-        { email: emailToDelete },
+        { email },
         {
           onSuccess: ({ display_message }) => {
             toast.success(display_message);
-            setEmailToDelete("");
           },
           onError: (error) => {
             toast.error((error as any)?.display_message);
@@ -42,9 +42,22 @@ const EmailRecipients = () => {
       );
     }
   };
-  const handleEmailDeleteClick = (email: string) => {
-    setEmailToDelete(email);
-    onOpen();
+  const handleEmailAdd = (email: string) => {
+    if (email) {
+      addReportsRecipients(
+        { email },
+        {
+          onSuccess: ({ display_message }) => {
+            toast.success(display_message);
+            setEmail("");
+          },
+          onError: (error) => {
+            toast.error((error as any)?.display_message);
+            console.error("Failed to add reports recipient", error);
+          },
+        }
+      );
+    }
   };
   return (
     <>
@@ -60,70 +73,32 @@ const EmailRecipients = () => {
         <ListWithAdder
           placeholderText="Add team member email"
           buttonLabel="Add"
-          list={["email@email.com", "gmail@gmail.com"]}
+          inputProps={{
+            value: email,
+            onChange: (e) => setEmail(e.target.value),
+            type: "email",
+          }}
+          buttonProps={{
+            isDisabled: loadingReportsRecipients,
+            isLoading: loadingAddReportsRecipients,
+            onPress: () => handleEmailAdd(email),
+          }}
+          list={reportsRecipients?.data?.emails || []}
           renderListItem={(email) => (
             <React.Fragment key={email}>
-              <Box
-                display="flex"
-                justifyContent="space-between"
-                alignItems="center"
-              >
-                <Typography color={"text.main"}>{email}</Typography>
-                <Box display="flex" alignItems="center">
-                  <Button
-                    size="sm"
-                    radius="full"
-                    className="border p-1 bg-transparent"
-                    onPress={() => handleEmailDeleteClick(email)}
-                    isIconOnly
-                  >
-                    <Box
-                      component="img"
-                      src="/icons/trash.png"
-                      sx={{ width: 18, height: 18, objectFit: "contain" }}
-                    />
-                  </Button>
-                </Box>
-              </Box>
+              <ListItem
+                name={email}
+                description=""
+                deleteModalDescription={`Are you sure you want to delete the email ${email}? This action cannot be undone.`}
+                handleDeleteConfirm={(onClose) =>
+                  handleEmailDelete(onClose, email)
+                }
+                isDeleting={deletingReportsRecipients}
+              />
             </React.Fragment>
           )}
         />
       </Stack>
-
-      {/* Delete email modal */}
-      <ModalDialog open={isOpen} onClose={onClose} isDismissable={true}>
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex items-center gap-1">
-                Delete Confirmation
-              </ModalHeader>
-              <ModalBody>
-                <Typography>
-                  Are you sure you want to delete the email{" "}
-                  <strong>{emailToDelete}</strong>?
-                </Typography>
-              </ModalBody>
-              <ModalFooter className="pt-0 gap-2">
-                <Button
-                  variant="bordered"
-                  className="bg-transparent"
-                  onPress={onClose}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  className="bg-red-400 text-white"
-                  onPress={handleEmailDelete}
-                  isLoading={deletingReportsRecipients}
-                >
-                  {deletingReportsRecipients ? "Deleting..." : "Yes, Delete"}
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </ModalDialog>
     </>
   );
 };

@@ -8,9 +8,10 @@ import {
   useDisclosure,
 } from "@heroui/modal";
 import Box from "@mui/material/Box";
+import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import React from "react";
+import React, { useState } from "react";
 
 const ListItem = ({
   name,
@@ -29,13 +30,21 @@ const ListItem = ({
   deleteModalDescription?: string;
   handleDeleteConfirm: (onClose: () => void) => void;
 }) => {
+  const [hovered, setHovered] = useState(false);
   const { isOpen, onOpen, onClose } = useDisclosure();
   const handleDeleteClick = () => {
     onOpen();
   };
   return (
     <>
-      <Box display="flex" justifyContent="space-between" alignItems="center">
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        gap={3}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
         <Stack>
           <Typography color={disabled ? "text.disabled" : "text.main"}>
             {name}
@@ -50,6 +59,7 @@ const ListItem = ({
             </Typography>
           )}
         </Stack>
+        {hovered && <Divider sx={{ flex: 1 }} />}
         <Box display="flex" alignItems="center">
           <Typography
             variant="body2"

@@ -23,6 +23,9 @@ import {
   ORDER_PREFERENCES,
   REQUIRE_VALIDATION_ALWAYS,
   VALIDATION,
+  AUTOMATION_REPORT,
+  EMAILS,
+  SCHEDULE,
 } from "../utils/apiUrls";
 
 export const usePlansBilling = () => {
@@ -239,9 +242,9 @@ export const useDeleteValidateCustomer = () => {
 };
 // get reports recipients email
 export const useGetReportsRecipients = () => {
-  return useQuery<IResponse<string[]>>({
+  return useQuery<IResponse<{ emails: string[] }>>({
     queryKey: ["reportsRecipients"],
-    queryFn: () => getData(VERSION1 + COMPANY + ORDER_DESK + "/reports"),
+    queryFn: () => getData(VERSION1 + COMPANY + AUTOMATION_REPORT + EMAILS),
     refetchOnWindowFocus: false,
   });
 };
@@ -250,7 +253,10 @@ export const useAddReportsRecipients = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ email }: { email: string }) =>
-      postData(VERSION1 + COMPANY + ORDER_DESK + "/reports", "POST", { email }),
+      postData(
+        VERSION1 + COMPANY + AUTOMATION_REPORT + EMAILS + `?email=${email}`,
+        "POST"
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["reportsRecipients"] });
     },
@@ -264,7 +270,10 @@ export const useDeleteReportsRecipients = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ email }: { email: string }) =>
-      postData(VERSION1 + COMPANY + ORDER_DESK + `/${email}`, "DELETE"),
+      postData(
+        VERSION1 + COMPANY + AUTOMATION_REPORT + EMAILS + `?email=${email}`,
+        "DELETE"
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["reportsRecipients"] });
     },
@@ -275,21 +284,33 @@ export const useDeleteReportsRecipients = () => {
 };
 // get schedule
 export const useGetSchedule = () => {
-  return useQuery<IResponse<{ schedule: string }>>({
-    queryKey: ["schedule"],
-    queryFn: () => getData(VERSION1 + COMPANY + ORDER_DESK),
-  });
+  return useQuery<IResponse<{ schedule: "NOT_REQUIRED" | "DAILY" | "WEEKLY" }>>(
+    {
+      queryKey: ["schedule"],
+      queryFn: () => getData(VERSION1 + COMPANY + AUTOMATION_REPORT + SCHEDULE),
+    }
+  );
 };
 // update schedule
 export const useUpdateSchedule = () => {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
-      data,
+      schedule,
     }: {
-      data: {
-        schedule: string;
-      };
-    }) => postData(VERSION1 + COMPANY + ORDER_DESK, "POST", data),
+      schedule: "NOT_REQUIRED" | "DAILY" | "WEEKLY";
+    }) =>
+      postData(
+        VERSION1 +
+          COMPANY +
+          AUTOMATION_REPORT +
+          SCHEDULE +
+          `?scheduleType=${schedule}`,
+        "PUT"
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["schedule"] });
+    },
     onError: (error) => {
       console.error("Failed to update schedule", error);
     },
