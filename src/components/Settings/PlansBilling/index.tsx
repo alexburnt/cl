@@ -20,16 +20,6 @@ const PlansBilling = () => {
   return (
     <Stack flex={1} gap={4}>
       <Stack direction="row" alignItems="center" gap={1}>
-        <Image
-          src="/images/reason.png"
-          alt="Reason Logo"
-          width={16}
-          height={16}
-          style={{
-            objectFit: "contain",
-          }}
-          priority
-        />
         <Typography variant="body1">
           Monitor your usage and manage your subscription
         </Typography>

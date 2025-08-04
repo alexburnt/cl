@@ -6,15 +6,16 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import React, { useState } from "react";
-import Check from "@mui/icons-material/Check";
-import Close from "@mui/icons-material/Close";
+import React, { useEffect, useState } from "react";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { Button } from "@heroui/button";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useAppContext } from "@/app/hooks/useAppContext";
 import { useChangeTempPassword, useResetPassword } from "@/app/api";
+import PasswordRules, {
+  validatePassword,
+} from "../Settings/Profile/PasswordRules";
 
 const ChangePassword = ({
   onSuccess,
@@ -33,10 +34,7 @@ const ChangePassword = ({
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
-  const [showPasswords, setShowPasswords] = useState({
-    new: false,
-    confirm: false,
-  });
+  const [showPasswords, setShowPasswords] = useState(false);
   const {
     mutate: changePassword,
     isPending: changingPassword,
@@ -47,33 +45,12 @@ const ChangePassword = ({
     isPending: resetingPassword,
     isSuccess: resetPasswordSuccess,
   } = useResetPassword();
-  const togglePasswordVisibility = (field: keyof typeof showPasswords) => {
-    setShowPasswords((prev) => ({ ...prev, [field]: !prev[field] }));
+  const togglePasswordVisibility = () => {
+    setShowPasswords((prev) => !prev);
   };
 
-  const validatePassword = () => {
-    if (newPassword !== confirmPassword) {
-      return "Passwords do not match";
-    }
-    if (newPassword.length < 8) {
-      return "Password must be at least 8 characters long";
-    }
-    if (!/[0-9]/.test(newPassword)) {
-      return "Password must contain at least 1 number";
-    }
-    if (!/[a-z]/.test(newPassword)) {
-      return "Password must contain at least 1 lowercase letter";
-    }
-    if (!/[A-Z]/.test(newPassword)) {
-      return "Password must contain at least 1 uppercase letter";
-    }
-    if (!/[^a-zA-Z0-9]/.test(newPassword)) {
-      return "Password must contain at least 1 special character";
-    }
-    return "";
-  };
   const handleSavePassword = () => {
-    let errorMessage = validatePassword();
+    let errorMessage = validatePassword({ newPassword, confirmPassword });
 
     if (errorMessage) {
       setError(errorMessage);
@@ -100,7 +77,10 @@ const ChangePassword = ({
     setError("");
   };
   const handleResetPassword = () => {
-    let errorMessage = validatePassword();
+    let errorMessage = validatePassword({
+      newPassword,
+      confirmPassword,
+    });
     if (errorMessage) {
       setError(errorMessage);
       return;
@@ -123,6 +103,9 @@ const ChangePassword = ({
     );
     setError("");
   };
+  useEffect(() => {
+    setError("");
+  }, [newPassword, confirmPassword]);
   return (
     <Stack gap={2} sx={{ minWidth: "70%" }}>
       <Typography variant="h5" fontWeight={500}>
@@ -138,99 +121,14 @@ const ChangePassword = ({
           </Stack>
 
           <Stack gap={0.25}>
-            <Typography variant="h6" fontWeight={500}>
-              Password Requirements
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                color: newPassword.length > 7 ? "success.main" : "error.main",
-              }}
-            >
-              {newPassword.length > 7 ? (
-                <Check fontSize="small" />
-              ) : (
-                <Close fontSize="small" />
-              )}
-              Minimum 8 Characters
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                color: newPassword.match(/[0-9]/)
-                  ? "success.main"
-                  : "error.main",
-              }}
-            >
-              {newPassword.match(/[0-9]/) ? (
-                <Check fontSize="small" />
-              ) : (
-                <Close fontSize="small" />
-              )}
-              Contains At Least 1 Number
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                color: newPassword.match(/[!@#$%^&*]/)
-                  ? "success.main"
-                  : "error.main",
-              }}
-            >
-              {newPassword.match(/[!@#$%^&*]/) ? (
-                <Check fontSize="small" />
-              ) : (
-                <Close fontSize="small" />
-              )}
-              Contains At Least 1 Special Character
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                color: newPassword.match(/[A-Z]/)
-                  ? "success.main"
-                  : "error.main",
-              }}
-            >
-              {newPassword.match(/[A-Z]/) ? (
-                <Check fontSize="small" />
-              ) : (
-                <Close fontSize="small" />
-              )}
-              Contains At Least 1 Uppercase Letter
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                color: newPassword.match(/[a-z]/)
-                  ? "success.main"
-                  : "error.main",
-              }}
-            >
-              {newPassword.match(/[a-z]/) ? (
-                <Check fontSize="small" />
-              ) : (
-                <Close fontSize="small" />
-              )}
-              Contains At Least 1 Lowercase Letter
-            </Typography>
+            <PasswordRules newPassword={newPassword} />
           </Stack>
         </Stack>
         <Divider orientation="vertical" sx={{ mx: 5 }} flexItem />
         <Stack gap={2} flex={2} justifyContent={"center"} className="py-6">
           <TextField
             label="New Password"
-            type={showPasswords.new ? "text" : "password"}
+            type={showPasswords ? "text" : "password"}
             size="small"
             fullWidth
             name="new-password"
@@ -240,17 +138,17 @@ const ChangePassword = ({
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
-                  {showPasswords.new ? (
+                  {showPasswords ? (
                     <VisibilityOff
                       fontSize="small"
                       className="cursor-pointer"
-                      onClick={() => togglePasswordVisibility("new")}
+                      onClick={() => togglePasswordVisibility()}
                     />
                   ) : (
                     <Visibility
                       fontSize="small"
                       className="cursor-pointer"
-                      onClick={() => togglePasswordVisibility("new")}
+                      onClick={() => togglePasswordVisibility()}
                     />
                   )}
                 </InputAdornment>
@@ -260,7 +158,7 @@ const ChangePassword = ({
           />
           <TextField
             label="Confirm Password"
-            type={showPasswords.confirm ? "text" : "password"}
+            type={showPasswords ? "text" : "password"}
             size="small"
             fullWidth
             name="confirm-password"
@@ -270,17 +168,17 @@ const ChangePassword = ({
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
-                  {showPasswords.confirm ? (
+                  {showPasswords ? (
                     <VisibilityOff
                       fontSize="small"
                       className="cursor-pointer"
-                      onClick={() => togglePasswordVisibility("confirm")}
+                      onClick={() => togglePasswordVisibility()}
                     />
                   ) : (
                     <Visibility
                       fontSize="small"
                       className="cursor-pointer"
-                      onClick={() => togglePasswordVisibility("confirm")}
+                      onClick={() => togglePasswordVisibility()}
                     />
                   )}
                 </InputAdornment>

@@ -44,6 +44,7 @@ const PlanCard = ({
         borderTop: (theme) =>
           `15px solid ${isBase ? theme.palette.primary.light : "#F3F2FE"}`,
         borderRadius: 4,
+        boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
       }}
     >
       <Stack direction="row" p={2} alignItems="center" height="100%" gap={2}>
@@ -70,19 +71,23 @@ const PlanCard = ({
               <Skeleton variant="text" width={120} height={24} />
             )}
             {planDescription ? (
-              <Typography variant="caption">{planDescription}</Typography>
+              <Typography variant="caption" lineHeight={0.5}>
+                {planDescription}
+              </Typography>
             ) : (
               <Skeleton variant="text" width={180} height={16} />
             )}
             <Chip
               size="small"
               label={planName}
-              sx={{ fontSize: 12, color: "#3A0BA7", fontWeight: 600 }}
+              sx={{ fontSize: 12, color: "#3A0BA7", fontWeight: 600, mt: 2 }}
             />
           </Stack>
         </Stack>
         <Stack flex={1} alignItems="center">
-          <Typography variant="caption">Orders processed this month</Typography>
+          <Typography variant="caption">
+            {isBase ? "Up to" : "Orders processed this month"}
+          </Typography>
           {ordersProcessed !== undefined ? (
             <Typography variant="h5" sx={{ color: "#333" }}>
               {formatOrderNumber(ordersProcessed)}
@@ -90,6 +95,7 @@ const PlanCard = ({
           ) : (
             <Skeleton variant="text" width={80} height={32} />
           )}
+          {isBase && <Typography variant="caption">orders a month</Typography>}
         </Stack>
         <Stack sx={{ flex: 1, alignItems: "flex-end" }}>
           {discounted_price && (

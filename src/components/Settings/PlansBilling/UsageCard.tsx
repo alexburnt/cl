@@ -67,7 +67,7 @@ const UsageCard = ({
             sx={{
               width: "100%",
               height: 18,
-              backgroundColor: "#E0E0E0",
+              backgroundColor: (theme) => theme.palette.grey[50],
               borderRadius: 4,
               position: "relative",
               overflow: "hidden",

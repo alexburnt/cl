@@ -58,9 +58,12 @@ const NextTierCard = ({ name, price, description }: NextTierCardProps) => {
           priority
         />
       </Stack>
+      <Typography variant="caption" color={"text.secondary"} mb={0.5}>
+        The next tier kicks in as soon as you surpass your current plan's order
+        capacity.
+      </Typography>
       <Stack
-        px={2}
-        py={4}
+        p={2}
         direction="row"
         justifyContent="space-between"
         sx={{ border: "1px solid #FF5A5F73", borderRadius: 4 }}
@@ -95,7 +98,9 @@ const NextTierCard = ({ name, price, description }: NextTierCardProps) => {
           ) : (
             <Skeleton variant="text" width={80} height={32} />
           )}
-          <Typography variant="caption">/ month</Typography>
+          <Typography variant="caption" textAlign="right">
+            a month
+          </Typography>
         </Stack>
       </Stack>
     </Card>

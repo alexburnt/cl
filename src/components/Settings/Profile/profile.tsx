@@ -16,6 +16,7 @@ import {
   useUserById,
 } from "@/app/api";
 import { toast } from "sonner";
+import PasswordRules, { validatePassword } from "./PasswordRules";
 
 const Profile = () => {
   const [
@@ -71,8 +72,10 @@ const Profile = () => {
     );
   };
   const handleSavePassword = () => {
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match");
+    let errorMessage = validatePassword({ newPassword, confirmPassword });
+
+    if (errorMessage) {
+      setError(errorMessage);
       return;
     }
     updatePassword(
@@ -174,79 +177,8 @@ const Profile = () => {
           </Typography>
 
           <Stack direction="row" gap={2}>
-            <Stack flex={1}>
-              <Typography variant="body1" fontWeight={600}>
-                Password requirements
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  color: newPassword.match(/[0-9]/)
-                    ? "success.main"
-                    : "error.main",
-                }}
-              >
-                {newPassword.match(/[0-9]/) ? (
-                  <Check fontSize="small" />
-                ) : (
-                  <Close fontSize="small" />
-                )}
-                Contains At Least 1 Number
-              </Typography>
-
-              <Typography
-                variant="body2"
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  color: newPassword.match(/[!@#$%^&*]/)
-                    ? "success.main"
-                    : "error.main",
-                }}
-              >
-                {newPassword.match(/[!@#$%^&*]/) ? (
-                  <Check fontSize="small" />
-                ) : (
-                  <Close fontSize="small" />
-                )}
-                Contains At Least 1 Special Character
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  color: newPassword.match(/[A-Z]/)
-                    ? "success.main"
-                    : "error.main",
-                }}
-              >
-                {newPassword.match(/[A-Z]/) ? (
-                  <Check fontSize="small" />
-                ) : (
-                  <Close fontSize="small" />
-                )}
-                Contains At Least 1 Uppercase Letter
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  color: newPassword.match(/[a-z]/)
-                    ? "success.main"
-                    : "error.main",
-                }}
-              >
-                {newPassword.match(/[a-z]/) ? (
-                  <Check fontSize="small" />
-                ) : (
-                  <Close fontSize="small" />
-                )}
-                Contains At Least 1 Lowercase Letter
-              </Typography>
+            <Stack flex={1.2}>
+              <PasswordRules newPassword={newPassword} />
             </Stack>
             <Divider orientation="vertical" flexItem />
             <Stack gap={2} flex={2}>
