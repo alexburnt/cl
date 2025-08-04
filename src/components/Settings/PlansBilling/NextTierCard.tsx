@@ -59,8 +59,8 @@ const NextTierCard = ({ name, price, description }: NextTierCardProps) => {
         />
       </Stack>
       <Typography variant="caption" color={"text.secondary"} mb={0.5}>
-        The next tier kicks in as soon as you surpass your current plan's order
-        capacity.
+        The next tier kicks in as soon as you surpass your current plan&apos;s
+        order capacity.
       </Typography>
       <Stack
         p={2}
