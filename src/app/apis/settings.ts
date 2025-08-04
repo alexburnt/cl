@@ -18,6 +18,11 @@ import {
   ENABLED,
   FLOW,
   PRICING,
+  CUSTOMERS,
+  SETTINGS,
+  ORDER_PREFERENCES,
+  REQUIRE_VALIDATION_ALWAYS,
+  VALIDATION,
 } from "../utils/apiUrls";
 
 export const usePlansBilling = () => {
@@ -163,21 +168,23 @@ export const useDeleteRestrictedOrderDeskEmail = () => {
 
 // get validating customers
 export const useGetValidateCustomers = () => {
-  return useQuery<IResponse<{ blocked_emails: string[] }>>({
+  return useQuery<
+    IResponse<{
+      is_validate_all_orders: boolean;
+      selective_validate_customers: { name: string; id: string }[];
+    }>
+  >({
     queryKey: ["ValidateCustomers"],
-    queryFn: () => getData(VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS),
+    queryFn: () => getData(VERSION1 + COMPANY + SETTINGS + ORDER_PREFERENCES),
   });
 };
-// add always validate customer
+// add validate customer
 export const useValidateCustomer = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ data }: { data: { code: string } }) =>
-      postData(
-        VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS + `?email=${data.code}`,
-        "POST"
-      ),
-    onSuccess: (data) => {
+    mutationFn: ({ id }: { id: string }) =>
+      postData(VERSION1 + COMPANY + VALIDATION + CUSTOMERS + `/${id}`, "PUT"),
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["ValidateCustomers"],
       });
@@ -187,14 +194,19 @@ export const useValidateCustomer = () => {
     },
   });
 };
-// delete always validate customer
-export const useDeleteValidateCustomer = () => {
+// update always validate customer
+export const useUpdateValidateAllCustomer = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ code }: { code: string }) =>
+    mutationFn: ({ status }: { status: boolean }) =>
       postData(
-        VERSION1 + COMPANY + ORDER_DESK + BLOCK_EMAILS + `?email=${code}`,
-        "DELETE"
+        VERSION1 +
+          COMPANY +
+          SETTINGS +
+          ORDER_PREFERENCES +
+          REQUIRE_VALIDATION_ALWAYS +
+          `?requireValidationAlways=${status}`,
+        "PUT"
       ),
     onSuccess: (data) => {
       queryClient.invalidateQueries({
@@ -202,7 +214,48 @@ export const useDeleteValidateCustomer = () => {
       });
     },
     onError: (error) => {
+      console.error("Failed to update restricted order desk email", error);
+    },
+  });
+};
+// delete always validate customer
+export const useDeleteValidateCustomer = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }: { id: string }) =>
+      postData(
+        VERSION1 + COMPANY + VALIDATION + CUSTOMERS + `/${id}`,
+        "DELETE"
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["ValidateCustomers"],
+      });
+    },
+    onError: (error) => {
       console.error("Failed to delete restricted order desk email", error);
+    },
+  });
+};
+// get reports recipients email
+export const useGetReportsRecipients = () => {
+  return useQuery<IResponse<string[]>>({
+    queryKey: ["reportsRecipients"],
+    queryFn: () => getData(VERSION1 + COMPANY + ORDER_DESK + "/reports"),
+    refetchOnWindowFocus: false,
+  });
+};
+// add reports email
+export const useAddReportsRecipients = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ email }: { email: string }) =>
+      postData(VERSION1 + COMPANY + ORDER_DESK + "/reports", "POST", { email }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["reportsRecipients"] });
+    },
+    onError: (error) => {
+      console.error("Failed to add report recipient email", error);
     },
   });
 };
@@ -281,18 +334,6 @@ export const useDeleteSalesTeamMember = () => {
     onError: (error) => {
       console.error("Failed to delete sales team member", error);
     },
-  });
-};
-// search customers
-export const useSearchCustomers = (searchTerm: string) => {
-  return useQuery<IResponse<{ code: string; name: string }[]>>({
-    queryKey: ["searchCustomers", searchTerm],
-    queryFn: () =>
-      getData(
-        `${VERSION1 + COMPANY + ORDER_DESK}/search?searchTerm=${searchTerm}`
-      ),
-    enabled: !!searchTerm,
-    refetchOnWindowFocus: false,
   });
 };
 // public holidays

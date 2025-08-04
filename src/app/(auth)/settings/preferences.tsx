@@ -1,10 +1,10 @@
 import Stack from "@mui/material/Stack";
 import React, { useState } from "react";
-// import VerticalTabs from "@/components/Settings/VerticalTabs";
-// import Reports from "@/components/Settings/Reports";
-// import DeliveryDetails from "@/components/Settings/deliveryDetails";
-// import OrderPreferences from "@/components/Settings/OrderPreferences";
-// import PublicHolidays from "@/components/Settings/PublicHolidays";
+import VerticalTabs from "@/components/Settings/VerticalTabs";
+import Reports from "@/components/Settings/Reports";
+import DeliveryDetails from "@/components/Settings/deliveryDetails";
+import OrderPreferences from "@/components/Settings/OrderPreferences";
+import PublicHolidays from "@/components/Settings/PublicHolidays";
 
 const Preferences = () => {
   const [activeTab, setActiveTab] = useState(0);
@@ -25,7 +25,7 @@ const Preferences = () => {
       gap={4}
       justifyContent={"space-between"}
     >
-      {/* <VerticalTabs value={activeTab} onChange={handleTabChange} tabs={tabs} />
+      <VerticalTabs value={activeTab} onChange={handleTabChange} tabs={tabs} />
       <Stack flex={1} width={800}>
         {activeTab === 0 ? (
           <DeliveryDetails />
@@ -36,7 +36,7 @@ const Preferences = () => {
         ) : activeTab === 3 ? (
           <Reports />
         ) : null}
-      </Stack> */}
+      </Stack>
     </Stack>
   );
 };

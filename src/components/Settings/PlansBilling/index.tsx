@@ -26,7 +26,7 @@ const PlansBilling = () => {
       </Stack>
       <PlanCard
         planDescription={tierData?.base_tier?.description}
-        ordersProcessed={tierData?.orders_processed}
+        ordersProcessed={tierData?.base_tier?.orders}
         totalCost={tierData?.base_tier?.price}
         planName={tierData?.base_tier?.name}
         isBase
